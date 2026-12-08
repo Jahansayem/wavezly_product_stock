@@ -459,8 +459,11 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
   // BOTTOM CART SHEET (Fixed)
   // =======================================================================
   Widget _buildBottomCartSheet() {
+    // Scaffold does not pad a plain bottomNavigationBar for the system
+    // navigation bar, so grow the sheet by the inset and lift its content.
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Container(
-      height: 92,
+      height: 92 + bottomInset,
       decoration: BoxDecoration(
         color: primary,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
@@ -472,7 +475,7 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
           ),
         ],
       ),
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+      padding: EdgeInsets.fromLTRB(24, 20, 24, 20 + bottomInset),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

@@ -14,6 +14,10 @@ from typing import List, Optional, Dict
 from zeroconf import IPVersion, ServiceBrowser, ServiceStateChange, Zeroconf
 
 
+# Flutter project folder: the directory this script lives in.
+# Lets the script work from a taskbar/desktop shortcut or any working directory.
+PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
+
 MDNS_LINE_RE = re.compile(
     r"^(?P<name>\S+)\s+(?P<type>_adb-tls-(?:connect|pairing)\._tcp\.?)\s+(?P<ip>\d+\.\d+\.\d+\.\d+):(?P<port>\d+)\s*$"
 )
@@ -174,8 +178,8 @@ def flutter_run(device_serial: str, extra_flutter_args: List[str]) -> int:
     args = [flutter, "run", "-d", device_serial] + extra_flutter_args
     print("\nRunning:", " ".join(args), "\n")
     if os.name == "nt" and flutter.lower().endswith((".bat", ".cmd")):
-        return subprocess.call([os.environ.get("COMSPEC", "cmd.exe"), "/d", "/c", *args], env=env)
-    return subprocess.call(args, env=env)
+        return subprocess.call([os.environ.get("COMSPEC", "cmd.exe"), "/d", "/c", *args], env=env, cwd=PROJECT_DIR)
+    return subprocess.call(args, env=env, cwd=PROJECT_DIR)
 
 
 def windows_allow_mdns_firewall(adb_exe: str) -> None:
@@ -205,6 +209,13 @@ foreach ($r in $rules) {{
 
 
 def main() -> int:
+    os.chdir(PROJECT_DIR)
+    if not os.path.isfile(os.path.join(PROJECT_DIR, "pubspec.yaml")):
+        print(f"[!] No pubspec.yaml found in {PROJECT_DIR}")
+        print("    Place this script in the Flutter project folder (next to pubspec.yaml).")
+        return 2
+    print(f"Project: {PROJECT_DIR}")
+
     adb_exe = tool_path("adb")
     if not adb_exe:
         print("[!] adb not found in PATH.")
