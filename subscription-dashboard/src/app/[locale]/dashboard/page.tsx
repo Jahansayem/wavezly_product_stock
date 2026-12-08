@@ -1,0 +1,372 @@
+"use client";
+
+import { useDashboardStats } from "@/hooks/use-dashboard";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import Link from "next/link";
+import {
+  LayoutGrid,
+  Layers,
+  Users,
+  CreditCard,
+  TrendingUp,
+  TrendingDown,
+  AlertTriangle,
+  Clock,
+  ArrowRight,
+  Banknote,
+} from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { useTranslations } from "next-intl";
+import { ClientDetailSheet } from "@/components/clients/client-detail-sheet";
+import { useState } from "react";
+import { formatCurrency } from "@/lib/currency";
+import { useSession } from "next-auth/react";
+
+
+function StatCard({
+  title,
+  value,
+  description,
+  icon: Icon,
+  trend,
+}: {
+  title: string;
+  value: string | number;
+  description?: string;
+  icon: React.ComponentType<{ className?: string }>;
+  trend?: "up" | "down" | "neutral";
+}) {
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between pb-2">
+        <CardTitle className="text-sm font-medium text-muted-foreground">
+          {title}
+        </CardTitle>
+        <Icon className="size-4 text-muted-foreground" />
+      </CardHeader>
+      <CardContent>
+        <p
+          className={`text-2xl font-bold ${
+            trend === "up"
+              ? "text-green-600 dark:text-green-400"
+              : trend === "down"
+              ? "text-red-600 dark:text-red-400"
+              : ""
+          }`}
+        >
+          {value}
+        </p>
+        {description && (
+          <p className="text-xs text-muted-foreground">{description}</p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+export default function DashboardPage() {
+  const { data: session } = useSession();
+  const { data: stats, isLoading } = useDashboardStats();
+  const t = useTranslations("dashboard");
+  const tc = useTranslations("common");
+  const [sheetClientId, setSheetClientId] = useState<string | null>(null);
+
+  const currency = ((session?.user as { currency?: string })?.currency || "EUR");
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+          <p className="text-muted-foreground">{t("subtitle")}</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {[...Array(8)].map((_, i) => (
+            <Card key={i} className={`animate-fade-in delay-${i + 1}`}>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="size-4 rounded" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-7 w-16 mb-1" />
+                <Skeleton className="h-3 w-28" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (!stats) {
+    return (
+      <div className="py-12 text-center text-muted-foreground">
+        {t("failedToLoad")}
+      </div>
+    );
+  }
+
+  const profit = stats.profit;
+  const profitTrend = profit >= 0 ? "up" : "down";
+
+  return (
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+        <p className="text-muted-foreground">{t("subtitle")}</p>
+      </div>
+
+      {/* Stats Grid */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="animate-fade-in delay-1">
+        <StatCard
+          title={t("platforms")}
+          value={stats.platformCount}
+          icon={LayoutGrid}
+          description={tc("activePlans", { count: stats.activePlanCount })}
+        />
+        </div>
+        <div className="animate-fade-in delay-2">
+        <StatCard
+          title={t("clients")}
+          value={stats.clientCount}
+          icon={Users}
+          description={tc("activeSeats", { count: stats.activeSeatCount })}
+        />
+        </div>
+        <div className="animate-fade-in delay-3">
+        <StatCard
+          title={t("subscriptions")}
+          value={stats.activeSubscriptionCount}
+          icon={Layers}
+          description={t("activeSubscriptions")}
+        />
+        </div>
+        <div className="animate-fade-in delay-4">
+        <StatCard
+          title={t("activeSeats")}
+          value={stats.activeSeatCount}
+          icon={CreditCard}
+          description={t("acrossAllSubscriptions")}
+        />
+        </div>
+      </div>
+
+      {/* Financial Summary */}
+          <div className="grid gap-4 md:grid-cols-3">
+        <StatCard
+          title={t("monthlyRevenue")}
+          value={formatCurrency(stats.monthlyRevenue, currency)}
+          icon={TrendingUp}
+          trend="up"
+          description={t("totalFromActiveSeats")}
+        />
+        <StatCard
+          title={t("monthlyCost")}
+          value={formatCurrency(stats.monthlyCost, currency)}
+          icon={CreditCard}
+          description={t("totalSubscriptionCosts")}
+        />
+        <StatCard
+          title={t("netProfit")}
+          value={formatCurrency(profit, currency)}
+          icon={profit >= 0 ? TrendingUp : TrendingDown}
+          trend={profitTrend}
+          description={
+            stats.monthlyRevenue > 0
+              ? tc("margin", { percent: ((profit / stats.monthlyRevenue) * 100).toFixed(0) })
+              : tc("noRevenueYet")
+          }
+        />
+      </div>
+
+      {/* Financial Health — This Month Actual */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Banknote className="size-5 text-emerald-500" />
+            {t("financialHealth")}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-lg border bg-muted/30 p-4">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{t("revenue")}</p>
+              <p className="mt-1 text-2xl font-bold text-green-600 dark:text-green-400">
+                {formatCurrency(stats.thisMonthRevenue ?? 0, currency)}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {t("fromClientRenewals")}
+              </p>
+            </div>
+            <div className="rounded-lg border bg-muted/30 p-4">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{t("cost")}</p>
+              <p className="mt-1 text-2xl font-bold">
+                {formatCurrency(stats.thisMonthCost ?? 0, currency)}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {t("platformRenewalsPaid")}
+              </p>
+            </div>
+            <div className="rounded-lg border bg-muted/30 p-4">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{t("net")}</p>
+              <p className={`mt-1 text-2xl font-bold ${(stats.thisMonthProfit ?? 0) >= 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
+                {formatCurrency(stats.thisMonthProfit ?? 0, currency)}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {t("actualCashFlow")}
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Overdue & Expiring Soon */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Overdue Seats */}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle className="flex items-center gap-2">
+              <AlertTriangle className="size-5 text-red-500" />
+              {t("overdueSeats")}
+            </CardTitle>
+            {stats.overdueSeats.length > 0 && (
+              <Badge variant="destructive">{stats.overdueSeats.length}</Badge>
+            )}
+          </CardHeader>
+          <CardContent>
+            {stats.overdueSeats.length === 0 ? (
+              <div className="py-6 text-center">
+                <p className="text-muted-foreground">{t("noOverdueSeats")}</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {t("allClientsUpToDate")}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {stats.overdueSeats.map((seat) => (
+                  <div
+                    key={seat.id}
+                    className="flex items-center justify-between rounded-md border border-red-200 bg-red-50 dark:border-red-900/40 dark:bg-red-950/20 px-3 py-2"
+                  >
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-sm font-medium">
+                        {seat.clientName}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {seat.platform} · {seat.plan}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="destructive" className="text-xs">
+                        {tc("daysOverdue", { count: seat.daysOverdue })}
+                      </Badge>
+                      <button
+                        onClick={() => setSheetClientId(seat.clientId)}
+                        className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all cursor-pointer disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 hover:bg-accent hover:text-accent-foreground size-8"
+                      >
+                        <ArrowRight className="size-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Expiring Soon */}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle className="flex items-center gap-2">
+              <Clock className="size-5 text-yellow-500" />
+              {t("expiringSoon")}
+            </CardTitle>
+            {stats.expiringSoonSeats.length > 0 && (
+              <Badge variant="secondary">{stats.expiringSoonSeats.length}</Badge>
+            )}
+          </CardHeader>
+          <CardContent>
+            {stats.expiringSoonSeats.length === 0 ? (
+              <div className="py-6 text-center">
+                <p className="text-muted-foreground">
+                  {t("noExpiringSoon")}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {stats.expiringSoonSeats.map((seat) => (
+                  <div
+                    key={seat.id}
+                    className="flex items-center justify-between rounded-md border border-yellow-200 bg-yellow-50 dark:border-yellow-900/40 dark:bg-yellow-950/20 px-3 py-2"
+                  >
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-sm font-medium">
+                        {seat.clientName}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {seat.platform} · {seat.subscriptionLabel}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="text-xs">
+                        {seat.daysLeft === 0
+                          ? tc("today")
+                          : tc("daysLeft", { count: seat.daysLeft })}
+                      </Badge>
+                      <button
+                        onClick={() => setSheetClientId(seat.clientId)}
+                        className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all cursor-pointer disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 hover:bg-accent hover:text-accent-foreground size-8"
+                      >
+                        <ArrowRight className="size-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Quick Links */}
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("quickActions")}</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link href="/dashboard/platforms">{t("managePlatforms")}</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/dashboard/subscriptions">{t("viewSubscriptions")}</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/dashboard/plans">{t("viewPlans")}</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/dashboard/clients">{t("viewClients")}</Link>
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* Footer note */}
+      <p className="text-xs text-muted-foreground text-center">
+        {tc("dataRefresh", { time: formatDistanceToNow(new Date(), { addSuffix: true }) })}
+      </p>
+
+      {/* Global Modals for Dashboard Context */}
+      <ClientDetailSheet
+        clientId={sheetClientId}
+        open={!!sheetClientId}
+        onOpenChange={(open) => {
+          if (!open) setSheetClientId(null);
+        }}
+      />
+    </div>
+  );
+}
