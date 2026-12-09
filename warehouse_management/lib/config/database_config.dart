@@ -12,7 +12,7 @@ import 'supabase_config.dart';
 class DatabaseConfig {
   static Database? _database;
   static const String _databaseName = 'wavezly.db';
-  static const int _databaseVersion = 13;
+  static const int _databaseVersion = 14;
 
   static Future<void> initialize() async {
     if (_database != null) return;
@@ -338,6 +338,36 @@ class DatabaseConfig {
       await _migrateSyncQueueToPerUser(db);
       print('Database migrated to version 13: Scoped sync queue items by user');
     }
+
+    if (oldVersion < 14) {
+      await _createSaleReturnsTable(db);
+      print('Database migrated to version 14: Added sale_returns table');
+    }
+  }
+
+  static Future<void> _createSaleReturnsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS sale_returns (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        sale_id TEXT,
+        sale_number TEXT,
+        customer_id TEXT,
+        customer_name TEXT,
+        amount REAL NOT NULL DEFAULT 0,
+        profit_reversed REAL NOT NULL DEFAULT 0,
+        items_json TEXT,
+        note TEXT,
+        return_date TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        is_synced INTEGER DEFAULT 0,
+        last_synced_at TEXT
+      )
+    ''');
+    await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_sale_returns_user_date ON sale_returns(user_id, return_date DESC)');
+    await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_sale_returns_sale_id ON sale_returns(sale_id)');
   }
 
   static Future<void> _addColumnIfMissing(
@@ -889,6 +919,8 @@ class DatabaseConfig {
         'CREATE INDEX IF NOT EXISTS idx_purchase_items_product_id ON purchase_items(product_id)');
     await db.execute(
         'CREATE INDEX IF NOT EXISTS idx_purchase_items_sync ON purchase_items(is_synced)');
+
+    await _createSaleReturnsTable(db);
 
     // Initialize default settings
     await db.insert(

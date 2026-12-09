@@ -7,6 +7,7 @@ import 'package:wavezly/models/customer_transaction.dart';
 import 'package:wavezly/models/product.dart';
 import 'package:wavezly/models/purchase.dart';
 import 'package:wavezly/models/sale.dart';
+import 'package:wavezly/services/reports_service.dart';
 import 'package:wavezly/services/user_service.dart';
 
 class PdfExportService {
@@ -328,6 +329,78 @@ class PdfExportService {
     );
 
     await _openDocument(document, 'product-list');
+  }
+
+  /// Cash-flow business report (ব্যবসার রিপোর্ট) for one period.
+  Future<void> exportBusinessReport({
+    required BusinessReportSummary summary,
+    required String dateRangeLabel,
+  }) async {
+    // Labels stay in English like the other exports: the pdf package does
+    // not shape Bangla conjuncts reliably.
+    const labels = [
+      'Cash sales (excluding customer due)',
+      'Due collected from customers',
+      'Other income',
+      'Cash purchases (excluding supplier due)',
+      'Due paid to suppliers',
+      'Other expenses',
+    ];
+    final rows = summary.rows;
+
+    final document = await _buildDocument(
+      title: 'Business Report',
+      subtitle: 'Cash flow for $dateRangeLabel',
+      build: (styles) => [
+        _buildSummarySection(
+          styles,
+          entries: [
+            _PdfSummaryEntry(label: 'Period', value: dateRangeLabel),
+            _PdfSummaryEntry(
+              label: 'Grand Balance',
+              value: _formatAmount(summary.grandBalance),
+            ),
+            _PdfSummaryEntry(
+              label: 'Profit from Product Sales',
+              value: _formatAmount(summary.productProfit),
+            ),
+          ],
+        ),
+        pw.SizedBox(height: 16),
+        _buildTable(
+          styles,
+          headers: const ['Item', 'Cash', 'Due', 'Total'],
+          rows: [
+            for (var i = 0; i < rows.length; i++)
+              [
+                '${rows[i].isIncome ? '(+)' : '(-)'} ${labels[i]}',
+                _formatAmount(rows[i].cash),
+                rows[i].due == 0 ? '-' : _formatAmount(rows[i].due),
+                _formatAmount(rows[i].total),
+              ],
+            [
+              'Grand Balance',
+              _formatAmount(summary.grandBalance),
+              '',
+              '',
+            ],
+          ],
+        ),
+        pw.SizedBox(height: 8),
+        pw.Text(
+          'Grand Balance = (Cash sales + Due collected + Other income) - '
+          '(Cash purchases + Due paid to suppliers + Other expenses)',
+          style: styles.metaStyle,
+        ),
+        pw.SizedBox(height: 4),
+        pw.Text(
+          'Profit from product sales = sale price - buy price of the items sold.',
+          style: styles.metaStyle,
+        ),
+      ],
+    );
+
+    await _openDocument(document, 'business-report');
   }
 
   Future<pw.Document> _buildDocument({

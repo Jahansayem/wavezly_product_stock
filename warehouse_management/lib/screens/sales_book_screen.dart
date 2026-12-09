@@ -12,6 +12,7 @@ import 'package:wavezly/services/sales_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/date_formatter.dart';
 import 'package:wavezly/widgets/sale_card.dart';
+import 'package:wavezly/widgets/sale_return_sheet.dart';
 import 'package:wavezly/widgets/ledger/ledger_date_total_card.dart';
 import 'package:wavezly/widgets/ledger/ledger_filter_chips.dart';
 
@@ -57,6 +58,13 @@ class _SalesBookScreenState extends State<SalesBookScreen> {
     _searchController.dispose();
     _searchDebounce?.cancel();
     super.dispose();
+  }
+
+  Future<void> _openReturnSheet(Sale sale) async {
+    final refunded = await SaleReturnSheet.show(context, sale);
+    if (refunded != null && mounted) {
+      showTextToast('বিক্রি ফেরত সংরক্ষণ হয়েছে');
+    }
   }
 
   Future<void> _loadSales() async {
@@ -463,11 +471,7 @@ class _SalesBookScreenState extends State<SalesBookScreen> {
                                   children: _displayedSales
                                       .map((sale) => SaleCard(
                                             sale: sale,
-                                            onTap: () {
-                                              // TODO: Navigate to sale details screen if needed
-                                              showTextToast(
-                                                  'বিক্রয় বিবরণ শীঘ্রই আসছে');
-                                            },
+                                            onTap: () => _openReturnSheet(sale),
                                           ))
                                       .toList(),
                                 ),
