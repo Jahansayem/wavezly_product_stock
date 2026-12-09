@@ -189,6 +189,8 @@ class AppStrings {
   String get periodCustom => _text('কাস্টম', 'Custom');
   String get searchByProductName =>
       _text('পণ্যের নাম দিয়ে খুঁজুন', 'Search by product name');
+  String get allProducts => _text('সব পণ্য', 'All products');
+  String get selectProduct => _text('পণ্য বাছাই করুন', 'Select product');
   String get stockMovementSale => _text('বিক্রি', 'Sale');
   String get stockMovementPurchase => _text('কেনা', 'Purchase');
   String get stockMovementReturn => _text('ফেরত', 'Return');

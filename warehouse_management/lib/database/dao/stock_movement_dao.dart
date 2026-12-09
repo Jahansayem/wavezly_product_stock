@@ -40,15 +40,21 @@ class StockMovementDao {
   }
 
   /// Movements of [userId], newest first. [from] is inclusive and [to]
-  /// exclusive; [search] matches the product name.
+  /// exclusive; [productId] limits them to one product; [search] matches the
+  /// product name.
   Future<List<StockMovement>> getMovements(
     String userId, {
     DateTime? from,
     DateTime? to,
+    String? productId,
     String? search,
   }) async {
     final where = <String>['user_id = ?'];
     final args = <Object?>[userId];
+    if (productId != null) {
+      where.add('product_id = ?');
+      args.add(productId);
+    }
     if (from != null) {
       where.add('created_at >= ?');
       args.add(from.toUtc().toIso8601String());

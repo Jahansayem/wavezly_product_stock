@@ -4,6 +4,7 @@ import '../models/product.dart';
 import '../services/product_service.dart';
 import '../widgets/gradient_app_bar.dart';
 import 'edit_product_screen.dart';
+import 'stock_history_screen.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final Product product;
@@ -173,13 +174,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   }
 
   void _handleHistory() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'History feature coming soon',
-          style: GoogleFonts.anekBangla(),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => StockHistoryScreen(
+          productId: widget.product.id ?? widget.docID,
+          productName: widget.product.name,
         ),
-        behavior: SnackBarBehavior.floating,
       ),
     );
   }

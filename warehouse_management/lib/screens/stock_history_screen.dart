@@ -5,7 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/models/product.dart';
 import 'package:wavezly/models/stock_movement.dart';
+import 'package:wavezly/services/product_service.dart';
 import 'package:wavezly/services/stock_movement_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
@@ -13,10 +15,16 @@ import 'package:wavezly/utils/number_formatter.dart';
 enum _Period { day, month, year, all, custom }
 
 /// P1-5: every stock movement (sales, purchases, returns, manual updates),
-/// newest first, with a date-range filter and a product-name search.
+/// newest first, with a date-range filter and a product picker.
 /// Reads the local `stock_movements` ledger (offline-first).
+///
+/// Pass [productId] (and [productName] for the label) to open it filtered to
+/// one product, e.g. from the product details screen.
 class StockHistoryScreen extends StatefulWidget {
-  const StockHistoryScreen({super.key});
+  const StockHistoryScreen({super.key, this.productId, this.productName});
+
+  final String? productId;
+  final String? productName;
 
   @override
   State<StockHistoryScreen> createState() => _StockHistoryScreenState();
@@ -24,15 +32,14 @@ class StockHistoryScreen extends StatefulWidget {
 
 class _StockHistoryScreenState extends State<StockHistoryScreen> {
   final StockMovementService _service = StockMovementService();
-  final TextEditingController _searchController = TextEditingController();
 
   StreamSubscription<int>? _changesSub;
-  Timer? _searchDebounce;
 
   _Period _period = _Period.month;
   DateTime _anchor = DateTime.now();
   DateTimeRange? _customRange;
-  String _search = '';
+  String? _productId;
+  String? _productName;
 
   List<StockMovement> _movements = const [];
   bool _loading = true;
@@ -42,6 +49,10 @@ class _StockHistoryScreenState extends State<StockHistoryScreen> {
   @override
   void initState() {
     super.initState();
+    _productId = widget.productId;
+    _productName = widget.productName;
+    // A single product's history is short: show all of it by default.
+    if (_productId != null) _period = _Period.all;
     _changesSub = _service.watchChanges().listen((_) => _load());
     _load();
   }
@@ -49,8 +60,6 @@ class _StockHistoryScreenState extends State<StockHistoryScreen> {
   @override
   void dispose() {
     _changesSub?.cancel();
-    _searchDebounce?.cancel();
-    _searchController.dispose();
     super.dispose();
   }
 
@@ -93,7 +102,7 @@ class _StockHistoryScreenState extends State<StockHistoryScreen> {
       final rows = await _service.getMovements(
         from: range?.start,
         to: range?.end,
-        search: _search,
+        productId: _productId,
       );
       if (!mounted || token != _loadToken) return;
       setState(() {
@@ -109,13 +118,31 @@ class _StockHistoryScreenState extends State<StockHistoryScreen> {
     }
   }
 
-  void _onSearchChanged(String value) {
-    _searchDebounce?.cancel();
-    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
-      _search = value;
-      _load();
+  void _setProduct(String? id, String? name) {
+    if (id == _productId) return;
+    setState(() {
+      _productId = id;
+      _productName = id == null ? null : name;
+      _movements = const [];
     });
-    setState(() {}); // refresh the clear button
+    _load();
+  }
+
+  Future<void> _pickProduct(AppStrings s) async {
+    final picked = await showModalBottomSheet<_ProductChoice>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: ColorPalette.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => _ProductPickerSheet(
+        strings: s,
+        selectedId: _productId,
+      ),
+    );
+    if (picked == null || !mounted) return;
+    _setProduct(picked.id, picked.name);
   }
 
   void _setPeriod(_Period period) {
@@ -389,49 +416,65 @@ class _StockHistoryScreenState extends State<StockHistoryScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          // Product search
-          Container(
-            height: 44,
-            decoration: BoxDecoration(
-              color: ColorPalette.white,
-              border: Border.all(color: ColorPalette.slate200),
+          // Product picker
+          Material(
+            color: ColorPalette.white,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
               borderRadius: BorderRadius.circular(12),
-            ),
-            child: TextField(
-              controller: _searchController,
-              onChanged: _onSearchChanged,
-              style: GoogleFonts.anekBangla(
-                fontSize: 14,
-                color: ColorPalette.slate900,
-              ),
-              decoration: InputDecoration(
-                hintText: s.searchByProductName,
-                hintStyle: GoogleFonts.anekBangla(
-                  fontSize: 14,
-                  color: ColorPalette.slate600,
+              onTap: () => _pickProduct(s),
+              child: Container(
+                height: 44,
+                padding: const EdgeInsets.only(left: 12, right: 4),
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: _productId == null
+                        ? ColorPalette.slate200
+                        : ColorPalette.tealAccent,
+                  ),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                prefixIcon: const Icon(
-                  Icons.search,
-                  color: ColorPalette.slate600,
-                  size: 20,
-                ),
-                suffixIcon: _searchController.text.isEmpty
-                    ? null
-                    : IconButton(
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.inventory_2_outlined,
+                      color: ColorPalette.slate600,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _productName ?? s.allProducts,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.anekBangla(
+                          fontSize: 14,
+                          fontWeight: _productId == null
+                              ? FontWeight.w400
+                              : FontWeight.w600,
+                          color: ColorPalette.slate900,
+                        ),
+                      ),
+                    ),
+                    if (_productId != null)
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
                         icon: const Icon(
                           Icons.close,
                           color: ColorPalette.slate600,
                           size: 20,
                         ),
-                        onPressed: () {
-                          _searchController.clear();
-                          _onSearchChanged('');
-                        },
+                        onPressed: () => _setProduct(null, null),
+                      )
+                    else
+                      const Padding(
+                        padding: EdgeInsets.only(right: 8),
+                        child: Icon(
+                          Icons.keyboard_arrow_down,
+                          color: ColorPalette.slate600,
+                        ),
                       ),
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
+                  ],
                 ),
               ),
             ),
@@ -721,6 +764,166 @@ class _MovementTile extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ProductChoice {
+  const _ProductChoice(this.id, this.name);
+
+  /// Null means "all products".
+  final String? id;
+  final String? name;
+}
+
+/// Bottom sheet listing the shop's products (local, offline-first) with a
+/// name search; the first row clears the filter.
+class _ProductPickerSheet extends StatefulWidget {
+  const _ProductPickerSheet({required this.strings, this.selectedId});
+
+  final AppStrings strings;
+  final String? selectedId;
+
+  @override
+  State<_ProductPickerSheet> createState() => _ProductPickerSheetState();
+}
+
+class _ProductPickerSheetState extends State<_ProductPickerSheet> {
+  late final Future<List<Product>> _products =
+      ProductService().getAllProductsLocalOnly().first;
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.strings;
+    final media = MediaQuery.of(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+      child: SizedBox(
+        height: media.size.height * 0.75,
+        child: Column(
+          children: [
+            const SizedBox(height: 8),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: ColorPalette.slate200,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Text(
+                s.selectProduct,
+                style: GoogleFonts.anekBangla(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                  color: ColorPalette.slate900,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: TextField(
+                onChanged: (v) =>
+                    setState(() => _query = v.trim().toLowerCase()),
+                style: GoogleFonts.anekBangla(fontSize: 14),
+                decoration: InputDecoration(
+                  hintText: s.searchByProductName,
+                  hintStyle: GoogleFonts.anekBangla(
+                    fontSize: 14,
+                    color: ColorPalette.slate600,
+                  ),
+                  prefixIcon: const Icon(Icons.search, size: 20),
+                  isDense: true,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: ColorPalette.slate200),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: ColorPalette.slate200),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: FutureBuilder<List<Product>>(
+                future: _products,
+                builder: (context, snapshot) {
+                  if (!snapshot.hasData) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          ColorPalette.tealAccent,
+                        ),
+                      ),
+                    );
+                  }
+                  final products = snapshot.data!
+                      .where((p) => p.id != null)
+                      .where(
+                        (p) =>
+                            _query.isEmpty ||
+                            (p.name ?? '').toLowerCase().contains(_query),
+                      )
+                      .toList()
+                    ..sort((a, b) => (a.name ?? '').compareTo(b.name ?? ''));
+                  return ListView.builder(
+                    itemCount: products.length + 1,
+                    itemBuilder: (context, i) {
+                      if (i == 0) {
+                        return _row(
+                          context,
+                          label: s.allProducts,
+                          selected: widget.selectedId == null,
+                          choice: const _ProductChoice(null, null),
+                          bold: true,
+                        );
+                      }
+                      final p = products[i - 1];
+                      return _row(
+                        context,
+                        label: p.name ?? '',
+                        selected: p.id == widget.selectedId,
+                        choice: _ProductChoice(p.id, p.name),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _row(
+    BuildContext context, {
+    required String label,
+    required bool selected,
+    required _ProductChoice choice,
+    bool bold = false,
+  }) {
+    return ListTile(
+      dense: true,
+      title: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: GoogleFonts.anekBangla(
+          fontSize: 15,
+          fontWeight: bold || selected ? FontWeight.w600 : FontWeight.w400,
+          color: ColorPalette.slate900,
+        ),
+      ),
+      trailing: selected
+          ? const Icon(Icons.check, color: ColorPalette.tealAccent)
+          : null,
+      onTap: () => Navigator.of(context).pop(choice),
     );
   }
 }

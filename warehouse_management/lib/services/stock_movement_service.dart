@@ -35,11 +35,18 @@ class StockMovementService {
   Future<List<StockMovement>> getMovements({
     DateTime? from,
     DateTime? to,
+    String? productId,
     String? search,
   }) async {
     final userId = _userId;
     if (userId == null) return [];
-    return _dao.getMovements(userId, from: from, to: to, search: search);
+    return _dao.getMovements(
+      userId,
+      from: from,
+      to: to,
+      productId: productId,
+      search: search,
+    );
   }
 
   /// Records one ledger row per [changes] entry whose quantity changed.
