@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:sqflite/sqflite.dart';
 import '../../models/product.dart';
+import '../../models/stock_movement.dart';
 import '../../config/database_config.dart';
 import 'base_dao.dart';
 
@@ -500,17 +501,19 @@ class ProductDao extends BaseDao<Product> {
   /// Does NOT queue for sync - server already has correct stock
   /// Updates local cache to match server state immediately
   /// OVERSELL SUPPORT: Allows negative stock values
-  Future<void> applyLocalStockDeductions(
+  Future<List<StockChange>> applyLocalStockDeductions(
     String userId,
     Map<String, int> deductions,
   ) async {
-    if (deductions.isEmpty) return;
+    if (deductions.isEmpty) return const [];
 
+    final changes = <StockChange>[];
     try {
       await _db.transaction((txn) async {
         for (final entry in deductions.entries) {
           final productId = entry.key;
           final soldQty = entry.value;
+          final before = await _readStock(txn, productId, userId);
 
           // Update quantity: COALESCE(quantity, 0) - soldQty
           // NO MAX CLAMP - allow negative stock for overselling
@@ -529,12 +532,21 @@ class ProductDao extends BaseDao<Product> {
               userId,
             ],
           );
+          if (before != null) {
+            changes.add(StockChange(
+              productId: productId,
+              productName: before.name,
+              before: before.quantity,
+              after: before.quantity - soldQty,
+            ));
+          }
         }
       });
 
       // Notify stream listeners to refresh UI
       await notifyProductsChanged(userId);
       print('✅ [ProductDao] Local stock deductions applied for ${deductions.length} products (oversell enabled)');
+      return changes;
     } catch (e) {
       print('❌ [ProductDao] Error applying local stock deductions: $e');
       rethrow;
@@ -544,17 +556,19 @@ class ProductDao extends BaseDao<Product> {
   /// Apply local stock increments after purchase completion
   /// Does NOT queue for sync - server already has correct stock
   /// Updates local cache to match server state immediately
-  Future<void> applyLocalStockIncrements(
+  Future<List<StockChange>> applyLocalStockIncrements(
     String userId,
     Map<String, int> increments,
   ) async {
-    if (increments.isEmpty) return;
+    if (increments.isEmpty) return const [];
 
+    final changes = <StockChange>[];
     try {
       await _db.transaction((txn) async {
         for (final entry in increments.entries) {
           final productId = entry.key;
           final purchasedQty = entry.value;
+          final before = await _readStock(txn, productId, userId);
 
           // Update quantity: COALESCE(quantity, 0) + purchasedQty
           // Keep is_synced unchanged (do not queue sync)
@@ -572,16 +586,51 @@ class ProductDao extends BaseDao<Product> {
               userId,
             ],
           );
+          if (before != null) {
+            changes.add(StockChange(
+              productId: productId,
+              productName: before.name,
+              before: before.quantity,
+              after: before.quantity + purchasedQty,
+            ));
+          }
         }
       });
 
       // Notify stream listeners to refresh UI
       await notifyProductsChanged(userId);
       print('✅ [ProductDao] Local stock increments applied for ${increments.length} products');
+      return changes;
     } catch (e) {
       print('❌ [ProductDao] Error applying local stock increments: $e');
       rethrow;
     }
+  }
+
+  /// Current quantity and name of a product, for the stock ledger.
+  Future<({int quantity, String name})?> readStock(
+    String productId,
+    String userId,
+  ) =>
+      _readStock(_db, productId, userId);
+
+  Future<({int quantity, String name})?> _readStock(
+    DatabaseExecutor executor,
+    String productId,
+    String userId,
+  ) async {
+    final rows = await executor.query(
+      tableName,
+      columns: ['quantity', 'name'],
+      where: 'id = ? AND user_id = ?',
+      whereArgs: [productId, userId],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return (
+      quantity: (rows.first['quantity'] as num?)?.toInt() ?? 0,
+      name: (rows.first['name'] as String?) ?? '',
+    );
   }
 
   /// Get recent usage map for products (product_id -> last sale timestamp)

@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'package:uuid/uuid.dart';
 import '../models/product.dart';
+import '../models/stock_movement.dart';
+import '../services/stock_movement_service.dart';
 import '../database/dao/product_dao.dart';
 import '../services/billing_access_service.dart';
 import '../sync/sync_service.dart';
@@ -14,6 +16,7 @@ class ProductRepository {
   final SyncService _syncService = SyncService();
   final ConnectivityService _connectivity = ConnectivityService();
   final ImageStorageService _imageService = ImageStorageService();
+  final StockMovementService _stockMovements = StockMovementService();
   static final RegExp _uuidV4Like = RegExp(
     r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
   );
@@ -91,6 +94,22 @@ class ProductRepository {
       print('💾 [ProductRepository] Inserting to local SQLite with userId: $userId');
       await _productDao.insertProduct(product, userId);
 
+      // Opening stock goes into the stock ledger.
+      final openingQty = product.quantity ?? 0;
+      if (openingQty != 0) {
+        await _stockMovements.recordChanges(
+          [
+            StockChange(
+              productId: product.id!,
+              productName: product.name ?? '',
+              before: 0,
+              after: openingQty,
+            ),
+          ],
+          type: StockMovementType.opening,
+        );
+      }
+
       // Queue for sync
       final data = product.toMap();
       data['user_id'] = userId;
@@ -149,12 +168,28 @@ class ProductRepository {
 
     // PRIMARY SUCCESS PATH: Update local database
     // If this fails, it's a real error - rethrow
+    final stockBefore = await _productDao.readStock(id, userId);
     try {
       await _productDao.updateProduct(id, product, userId);
       print('✅ [ProductRepository] Local product update successful for id: $id');
     } catch (e) {
       print('❌ [ProductRepository] Local product update FAILED: $e');
       rethrow; // Real failure - local DB update failed
+    }
+
+    // A quantity edited on the product form is a manual adjustment.
+    if (stockBefore != null && product.quantity != null) {
+      await _stockMovements.recordChanges(
+        [
+          StockChange(
+            productId: id,
+            productName: product.name ?? stockBefore.name,
+            before: stockBefore.quantity,
+            after: product.quantity!,
+          ),
+        ],
+        type: StockMovementType.adjustment,
+      );
     }
 
     // SECONDARY: Queue for sync (best-effort, offline-first)
@@ -211,13 +246,41 @@ class ProductRepository {
   /// Quantity-only update path for stock screens.
   /// Keeps sync payload minimal to avoid SQL errors from unrelated nullable fields.
   /// OVERSELL SUPPORT: Allows negative quantities for overselling scenarios.
-  Future<void> updateProductQuantity(String id, int newQuantity) async {
+  ///
+  /// Every change is written to the stock ledger as [movementType]
+  /// (a manual adjustment unless the caller says otherwise).
+  Future<void> updateProductQuantity(
+    String id,
+    int newQuantity, {
+    String movementType = StockMovementType.adjustment,
+    String? referenceId,
+    String? referenceLabel,
+    String? note,
+  }) async {
     try {
       await BillingAccessService.instance.ensureCanWrite();
       final userId = _userId;
+      final stockBefore = await _productDao.readStock(id, userId);
 
       // Update local first (allow negative quantities)
       await _productDao.updateProductQuantity(id, newQuantity, userId);
+
+      if (stockBefore != null) {
+        await _stockMovements.recordChanges(
+          [
+            StockChange(
+              productId: id,
+              productName: stockBefore.name,
+              before: stockBefore.quantity,
+              after: newQuantity,
+            ),
+          ],
+          type: movementType,
+          referenceId: referenceId,
+          referenceLabel: referenceLabel,
+          note: note,
+        );
+      }
 
       // If legacy/non-UUID id exists locally, avoid sending invalid SQL to Supabase.
       if (!_uuidV4Like.hasMatch(id)) {
@@ -475,17 +538,43 @@ class ProductRepository {
   /// Apply local stock deductions after sale completion
   /// Local-only operation - does not queue for sync
   /// Used to immediately update local cache after server sale
-  Future<void> applyLocalStockDeductions(Map<String, int> deductions) async {
+  ///
+  /// The deductions are recorded in the stock ledger as a sale.
+  Future<void> applyLocalStockDeductions(
+    Map<String, int> deductions, {
+    String? saleId,
+    String? saleNumber,
+  }) async {
     final userId = _userId;
-    await _productDao.applyLocalStockDeductions(userId, deductions);
+    final changes =
+        await _productDao.applyLocalStockDeductions(userId, deductions);
+    await _stockMovements.recordChanges(
+      changes,
+      type: StockMovementType.sale,
+      referenceId: saleId,
+      referenceLabel: saleNumber,
+    );
   }
 
   /// Apply local stock increments after purchase completion
   /// Local-only operation - does not queue for sync
   /// Used to immediately update local cache after server purchase
-  Future<void> applyLocalStockIncrements(Map<String, int> increments) async {
+  ///
+  /// The increments are recorded in the stock ledger as a purchase.
+  Future<void> applyLocalStockIncrements(
+    Map<String, int> increments, {
+    String? purchaseId,
+    String? purchaseNumber,
+  }) async {
     final userId = _userId;
-    await _productDao.applyLocalStockIncrements(userId, increments);
+    final changes =
+        await _productDao.applyLocalStockIncrements(userId, increments);
+    await _stockMovements.recordChanges(
+      changes,
+      type: StockMovementType.purchase,
+      referenceId: purchaseId,
+      referenceLabel: purchaseNumber,
+    );
   }
 
   /// Get recent usage map for products (product_id -> last sale timestamp)

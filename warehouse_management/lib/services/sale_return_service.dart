@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import 'package:wavezly/config/database_config.dart';
 import 'package:wavezly/config/supabase_config.dart';
 import 'package:wavezly/models/sale.dart';
+import 'package:wavezly/models/stock_movement.dart';
 import 'package:wavezly/repositories/product_repository.dart';
 import 'package:wavezly/services/billing_access_service.dart';
 
@@ -187,6 +188,10 @@ class SaleReturnService {
       await _productRepository.updateProductQuantity(
         productId,
         current + (line['quantity'] as int),
+        movementType: StockMovementType.saleReturn,
+        referenceId: sale.id,
+        referenceLabel: sale.saleNumber,
+        note: note,
       );
     }
 

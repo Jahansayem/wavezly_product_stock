@@ -840,7 +840,11 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
           }
         }
         if (increments.isNotEmpty) {
-          await _productService.applyLocalStockIncrements(increments);
+          await _productService.applyLocalStockIncrements(
+            increments,
+            purchaseId: purchase.id,
+            purchaseNumber: purchase.purchaseNumber,
+          );
           print('✅ Local stock increments applied: $increments');
         }
       } catch (e) {

@@ -83,13 +83,29 @@ class ProductService {
 
   /// Apply local stock deductions after sale completion
   /// Updates local cache immediately without queuing sync
-  Future<void> applyLocalStockDeductions(Map<String, int> deductions) =>
-      _repository.applyLocalStockDeductions(deductions);
+  Future<void> applyLocalStockDeductions(
+    Map<String, int> deductions, {
+    String? saleId,
+    String? saleNumber,
+  }) =>
+      _repository.applyLocalStockDeductions(
+        deductions,
+        saleId: saleId,
+        saleNumber: saleNumber,
+      );
 
   /// Apply local stock increments after purchase completion
   /// Updates local cache immediately without queuing sync
-  Future<void> applyLocalStockIncrements(Map<String, int> increments) =>
-      _repository.applyLocalStockIncrements(increments);
+  Future<void> applyLocalStockIncrements(
+    Map<String, int> increments, {
+    String? purchaseId,
+    String? purchaseNumber,
+  }) =>
+      _repository.applyLocalStockIncrements(
+        increments,
+        purchaseId: purchaseId,
+        purchaseNumber: purchaseNumber,
+      );
 
   /// Get recent usage map for products (product_id -> last sale timestamp)
   /// Used for sorting products by recently sold in Sales Screen

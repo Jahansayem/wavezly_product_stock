@@ -25,6 +25,7 @@ class SyncConfig {
   // Tables to sync (order matters: headers before items)
   static const List<String> syncTables = [
     'products',
+    'stock_movements',
     'product_groups',
     'locations',
     'customers',

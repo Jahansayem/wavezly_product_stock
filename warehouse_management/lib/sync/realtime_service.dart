@@ -15,6 +15,7 @@ import '../database/dao/purchase_dao.dart';
 import '../database/dao/purchase_item_dao.dart';
 import '../database/dao/sale_dao.dart';
 import '../database/dao/sale_item_dao.dart';
+import '../database/dao/stock_movement_dao.dart';
 import '../database/dao/sync_queue_dao.dart';
 import 'sync_service.dart';
 
@@ -34,6 +35,7 @@ class RealtimeService {
   final ExpenseCategoryDao _expenseCategoryDao = ExpenseCategoryDao();
   final CashboxTransactionDao _cashboxTransactionDao =
       CashboxTransactionDao();
+  final StockMovementDao _stockMovementDao = StockMovementDao();
   final SyncQueueDao _queueDao = SyncQueueDao();
 
   RealtimeChannel? _channel;
@@ -127,6 +129,14 @@ class RealtimeService {
           filter: _userFilter(userId),
           callback: (payload) =>
               unawaited(_handleChange('cashbox_transactions', payload)),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'stock_movements',
+          filter: _userFilter(userId),
+          callback: (payload) =>
+              unawaited(_handleChange('stock_movements', payload)),
         )
         .onPostgresChanges(
           event: PostgresChangeEvent.all,
@@ -362,6 +372,9 @@ class RealtimeService {
         break;
       case 'cashbox_transactions':
         await _cashboxTransactionDao.notifyChanged();
+        break;
+      case 'stock_movements':
+        await _stockMovementDao.notifyChanged();
         break;
       case 'product_groups':
         await _productDao.notifyGroupsChanged(userId);

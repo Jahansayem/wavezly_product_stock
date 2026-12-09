@@ -179,6 +179,34 @@ class AppStrings {
       );
   String get logoutFailed => _text('লগআউট করা যায়নি। আবার চেষ্টা করুন।',
       'Could not log out. Please try again.');
+
+  // Stock history (স্টকের ইতিহাস)
+  String get stockHistoryTitle => _text('স্টকের ইতিহাস', 'Stock history');
+  String get periodDay => _text('দিন', 'Day');
+  String get periodMonth => _text('মাস', 'Month');
+  String get periodYear => _text('বছর', 'Year');
+  String get periodAllTime => _text('সব সময়', 'All time');
+  String get periodCustom => _text('কাস্টম', 'Custom');
+  String get searchByProductName =>
+      _text('পণ্যের নাম দিয়ে খুঁজুন', 'Search by product name');
+  String get stockMovementSale => _text('বিক্রি', 'Sale');
+  String get stockMovementPurchase => _text('কেনা', 'Purchase');
+  String get stockMovementReturn => _text('ফেরত', 'Return');
+  String get stockMovementAdjustment => _text('এডজাস্টমেন্ট', 'Adjustment');
+  String get stockMovementOpening =>
+      _text('প্রারম্ভিক স্টক', 'Opening stock');
+  String get today => _text('আজ', 'Today');
+  String get yesterday => _text('গতকাল', 'Yesterday');
+  String get noStockMovements =>
+      _text('কোনো স্টক পরিবর্তন পাওয়া যায়নি', 'No stock changes found');
+  String get stockHistoryLoadFailed =>
+      _text('স্টকের ইতিহাস লোড করা যায়নি', 'Could not load stock history');
+  String get tryAgain => _text('আবার চেষ্টা করুন', 'Try again');
+  String get timeMorning => _text('সকাল', 'AM');
+  String get timeNoon => _text('দুপুর', 'PM');
+  String get timeAfternoon => _text('বিকাল', 'PM');
+  String get timeEvening => _text('সন্ধ্যা', 'PM');
+  String get timeNight => _text('রাত', 'PM');
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

@@ -1,13 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/features/inventory/screens/update_product_quantity_screen.dart';
 import 'package:wavezly/screens/add_product_screen.dart';
+import 'package:wavezly/screens/product_details_screen.dart';
+import 'package:wavezly/screens/stock_history_screen.dart';
 
 import '../models/product.dart';
 import '../services/product_service.dart';
 import '../utils/color_palette.dart';
 import '../utils/number_formatter.dart';
+
+enum _StockFilter { all, low, out, category }
+
+/// Product is at or below its own low-stock threshold (but not out of stock).
+bool isLowStock(Product p) {
+  final qty = p.quantity ?? 0;
+  final min = p.minStockLevel;
+  return qty > 0 && p.stockAlertEnabled == true && min != null && qty <= min;
+}
+
+bool isOutOfStock(Product p) => (p.quantity ?? 0) <= 0;
 
 class StockBookScreenV2 extends StatefulWidget {
   const StockBookScreenV2({super.key});
@@ -20,6 +32,8 @@ class _StockBookScreenV2State extends State<StockBookScreenV2> {
   final TextEditingController _searchController = TextEditingController();
   final ProductService _productService = ProductService();
   String _searchQuery = '';
+  _StockFilter _filter = _StockFilter.all;
+  String? _selectedCategory;
 
   // Helper methods
   int _calculateTotalQuantity(List<Product> products) {
@@ -57,6 +71,121 @@ class _StockBookScreenV2State extends State<StockBookScreenV2> {
     setState(() {
       _searchQuery = _searchController.text;
     });
+  }
+
+  List<Product> _applyFilters(List<Product> products) {
+    final query = _searchQuery.trim().toLowerCase();
+    return products.where((p) {
+      if (query.isNotEmpty) {
+        final matches = [p.name, p.barcode, p.group]
+            .any((f) => f?.toLowerCase().contains(query) ?? false);
+        if (!matches) return false;
+      }
+      switch (_filter) {
+        case _StockFilter.all:
+          return true;
+        case _StockFilter.low:
+          return isLowStock(p);
+        case _StockFilter.out:
+          return isOutOfStock(p);
+        case _StockFilter.category:
+          return _selectedCategory == null ||
+              (p.group?.trim() ?? '') == _selectedCategory;
+      }
+    }).toList();
+  }
+
+  Future<void> _pickCategory(List<Product> products) async {
+    final categories = products
+        .map((p) => p.group?.trim() ?? '')
+        .where((g) => g.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort();
+
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: categories.isEmpty
+            ? Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  'কোনো ক্যাটাগরি নেই',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.anekBangla(
+                    fontSize: 15,
+                    color: ColorPalette.slate600,
+                  ),
+                ),
+              )
+            : ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(ctx).height * 0.6,
+                ),
+                child: ListView(
+                  shrinkWrap: true,
+                  children: categories
+                      .map((c) => ListTile(
+                            title: Text(c, style: GoogleFonts.anekBangla()),
+                            trailing: c == _selectedCategory
+                                ? Icon(Icons.check,
+                                    color: ColorPalette.tealAccent)
+                                : null,
+                            onTap: () => Navigator.pop(ctx, c),
+                          ))
+                      .toList(),
+                ),
+              ),
+      ),
+    );
+
+    if (picked != null && mounted) {
+      setState(() {
+        _filter = _StockFilter.category;
+        _selectedCategory = picked;
+      });
+    }
+  }
+
+  Widget _buildFilterChip({
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+    required Color primaryColor,
+    required Color cardColor,
+    required Color borderColor,
+    required Color textColor,
+    IconData? trailingIcon,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        label: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(label),
+            if (trailingIcon != null) ...[
+              const SizedBox(width: 2),
+              Icon(trailingIcon,
+                  size: 16, color: selected ? Colors.white : textColor),
+            ],
+          ],
+        ),
+        selected: selected,
+        onSelected: (_) => onTap(),
+        showCheckmark: false,
+        selectedColor: primaryColor,
+        backgroundColor: cardColor,
+        side: BorderSide(color: selected ? primaryColor : borderColor),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
+        labelStyle: GoogleFonts.anekBangla(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: selected ? Colors.white : textColor,
+        ),
+      ),
+    );
   }
 
   @override
@@ -148,7 +277,12 @@ class _StockBookScreenV2State extends State<StockBookScreenV2> {
                         ),
                         child: InkWell(
                           onTap: () {
-                            // TODO: Navigate to history
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const StockHistoryScreen(),
+                              ),
+                            );
                           },
                           child: isNarrow
                               ? const Icon(
@@ -229,34 +363,10 @@ class _StockBookScreenV2State extends State<StockBookScreenV2> {
 
                       // Get products and calculate totals
                       final allProducts = snapshot.data ?? [];
-                      final filteredProducts = _searchQuery.isEmpty
-                          ? allProducts
-                          : allProducts.where((p) =>
-                              p.name?.toLowerCase().contains(_searchQuery.toLowerCase()) ?? false
-                            ).toList();
+                      final filteredProducts = _applyFilters(allProducts);
 
                       final totalQty = _calculateTotalQuantity(filteredProducts);
                       final totalValue = _calculateTotalValue(filteredProducts);
-
-                      // Empty state
-                      if (filteredProducts.isEmpty) {
-                        return Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.inventory_2_outlined, size: 64, color: mutedColor),
-                              const SizedBox(height: 16),
-                              Text(
-                                _searchQuery.isEmpty ? 'কোনো পণ্য নেই' : 'কোনো পণ্য পাওয়া যায়নি',
-                                style: GoogleFonts.anekBangla(
-                                  fontSize: 16,
-                                  color: mutedColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }
 
                       // Build content with dynamic data
                       return ScrollConfiguration(
@@ -294,85 +404,126 @@ class _StockBookScreenV2State extends State<StockBookScreenV2> {
                               ],
                             ),
                             const SizedBox(height: 16),
-                            // Search and filter
-                            Row(
-                              children: [
-                                // Search field
-                                Expanded(
-                                  child: Container(
-                                    height: 44,
-                                    decoration: BoxDecoration(
-                                      color: cardColor,
-                                      border: Border.all(color: borderColor),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: TextField(
-                                      controller: _searchController,
-                                      style: GoogleFonts.anekBangla(
-                                        fontSize: 14,
-                                        color: textColor,
-                                      ),
-                                      decoration: InputDecoration(
-                                        hintText: 'পণ্য খোঁজ করুন',
-                                        hintStyle: GoogleFonts.anekBangla(
-                                          fontSize: 14,
-                                          color: mutedColor,
+                            // Search
+                            Container(
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: cardColor,
+                                border: Border.all(color: borderColor),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: TextField(
+                                controller: _searchController,
+                                style: GoogleFonts.anekBangla(
+                                  fontSize: 14,
+                                  color: textColor,
+                                ),
+                                decoration: InputDecoration(
+                                  hintText: 'পণ্য খোঁজ করুন',
+                                  hintStyle: GoogleFonts.anekBangla(
+                                    fontSize: 14,
+                                    color: mutedColor,
+                                  ),
+                                  prefixIcon: Icon(
+                                    Icons.search,
+                                    color: mutedColor,
+                                    size: 20,
+                                  ),
+                                  suffixIcon: _searchQuery.isEmpty
+                                      ? null
+                                      : IconButton(
+                                          icon: Icon(Icons.close,
+                                              color: mutedColor, size: 20),
+                                          onPressed: _searchController.clear,
                                         ),
-                                        prefixIcon: Icon(
-                                          Icons.search,
-                                          color: mutedColor,
-                                          size: 20,
-                                        ),
-                                        border: InputBorder.none,
-                                        contentPadding: const EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                          vertical: 10,
-                                        ),
-                                      ),
-                                    ),
+                                  border: InputBorder.none,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 10,
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                // Filter button
-                                Container(
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: cardColor,
-                                    border: Border.all(color: borderColor),
-                                    borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            // Filter chips
+                            SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Row(
+                                children: [
+                                  _buildFilterChip(
+                                    label: 'সব',
+                                    selected: _filter == _StockFilter.all,
+                                    onTap: () => setState(() {
+                                      _filter = _StockFilter.all;
+                                      _selectedCategory = null;
+                                    }),
+                                    primaryColor: primaryColor,
+                                    cardColor: cardColor,
+                                    borderColor: borderColor,
+                                    textColor: textColor,
                                   ),
-                                  child: InkWell(
-                                    onTap: () {
-                                      // TODO: Show filter options
-                                    },
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            Icons.filter_alt,
-                                            size: 20,
-                                            color: textColor.withOpacity(0.7),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            'ফিল্টার',
-                                            style: GoogleFonts.anekBangla(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w500,
-                                              color: textColor.withOpacity(0.7),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
+                                  _buildFilterChip(
+                                    label: 'কম স্টক',
+                                    selected: _filter == _StockFilter.low,
+                                    onTap: () => setState(() {
+                                      _filter = _StockFilter.low;
+                                      _selectedCategory = null;
+                                    }),
+                                    primaryColor: primaryColor,
+                                    cardColor: cardColor,
+                                    borderColor: borderColor,
+                                    textColor: textColor,
                                   ),
-                                ),
-                              ],
+                                  _buildFilterChip(
+                                    label: 'স্টক শেষ',
+                                    selected: _filter == _StockFilter.out,
+                                    onTap: () => setState(() {
+                                      _filter = _StockFilter.out;
+                                      _selectedCategory = null;
+                                    }),
+                                    primaryColor: primaryColor,
+                                    cardColor: cardColor,
+                                    borderColor: borderColor,
+                                    textColor: textColor,
+                                  ),
+                                  _buildFilterChip(
+                                    label: _filter == _StockFilter.category &&
+                                            _selectedCategory != null
+                                        ? 'ক্যাটাগরি: $_selectedCategory'
+                                        : 'ক্যাটাগরি',
+                                    selected:
+                                        _filter == _StockFilter.category,
+                                    onTap: () => _pickCategory(allProducts),
+                                    primaryColor: primaryColor,
+                                    cardColor: cardColor,
+                                    borderColor: borderColor,
+                                    textColor: textColor,
+                                    trailingIcon: Icons.arrow_drop_down,
+                                  ),
+                                ],
+                              ),
                             ),
                             const SizedBox(height: 16),
+                            if (filteredProducts.isEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 48),
+                                child: Column(
+                                  children: [
+                                    Icon(Icons.inventory_2_outlined,
+                                        size: 64, color: mutedColor),
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      allProducts.isEmpty
+                                          ? 'কোনো পণ্য নেই'
+                                          : 'কোনো পণ্য পাওয়া যায়নি',
+                                      style: GoogleFonts.anekBangla(
+                                        fontSize: 16,
+                                        color: mutedColor,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             // Product list
                             ...filteredProducts.map((product) => Padding(
                                   padding: const EdgeInsets.only(bottom: 8),
@@ -493,78 +644,137 @@ class ProductStockTile extends StatelessWidget {
     required this.borderColor,
   });
 
+  void _openDetails(BuildContext context) {
+    if (product.id == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'পণ্যের বিস্তারিত দেখা যাচ্ছে না',
+            style: GoogleFonts.anekBangla(),
+          ),
+          backgroundColor: ColorPalette.danger,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProductDetailsScreen(
+          product: product,
+          docID: product.id!,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor.withOpacity(0.5)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 4,
-            offset: const Offset(0, 1),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(12),
+    final low = isLowStock(product);
+    final out = isOutOfStock(product);
+    final alert = low || out;
+    const red = ColorPalette.red600;
+    final badgeText = out ? 'স্টক শেষ' : (low ? 'কম স্টক' : null);
+
+    return Material(
+      color: alert ? ColorPalette.rose50 : cardColor,
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
-        onTap: () {
-          // TODO: Handle item tap
-        },
+        onTap: () => _openDetails(context),
         borderRadius: BorderRadius.circular(12),
-        child: Row(
-          children: [
-            // Icon container
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: borderColor.withOpacity(0.3),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                Icons.inventory_2,
-                color: primaryColor,
-                size: 20,
-              ),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: alert
+                  ? ColorPalette.bakirReceiveRedBorder
+                  : borderColor.withOpacity(0.5),
             ),
-            const SizedBox(width: 12),
-            // Title and subtitle
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    product.name ?? 'Unknown',
-                    style: GoogleFonts.anekBangla(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: textColor,
+          ),
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              // Icon container
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: alert
+                      ? ColorPalette.red100
+                      : borderColor.withOpacity(0.3),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  alert ? Icons.warning_amber_rounded : Icons.inventory_2,
+                  color: alert ? red : primaryColor,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              // Title and subtitle
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            product.name ?? 'Unknown',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.anekBangla(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: alert ? red : textColor,
+                            ),
+                          ),
+                        ),
+                        if (badgeText != null) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: ColorPalette.red100,
+                              borderRadius: BorderRadius.circular(100),
+                            ),
+                            child: Text(
+                              badgeText,
+                              style: GoogleFonts.anekBangla(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: red,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'স্টক সংখ্যা ${NumberFormatter.formatIntToBengali(product.quantity ?? 0)}',
-                    style: GoogleFonts.anekBangla(
-                      fontSize: 12,
-                      color: mutedColor,
+                    const SizedBox(height: 2),
+                    Text(
+                      'স্টক সংখ্যা ${NumberFormatter.formatIntToBengali(product.quantity ?? 0)}',
+                      style: GoogleFonts.anekBangla(
+                        fontSize: 12,
+                        fontWeight: alert ? FontWeight.w600 : FontWeight.w400,
+                        color: alert ? red : mutedColor,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            // Price
-            Text(
-              '${NumberFormatter.formatToBengali(product.cost ?? 0, decimals: 1)} ৳',
-              style: GoogleFonts.anekBangla(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: primaryColor,
+              // Price
+              Text(
+                '${NumberFormatter.formatToBengali(product.cost ?? 0, decimals: 1)} ৳',
+                style: GoogleFonts.anekBangla(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: primaryColor,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -1971,7 +1971,11 @@ class _ProductListViewState extends State<_ProductListView>
       }
 
       try {
-        await _productService.applyLocalStockDeductions(deductions);
+        await _productService.applyLocalStockDeductions(
+          deductions,
+          saleId: saleId,
+          saleNumber: sale.saleNumber,
+        );
         print('✅ Local stock updated for ${deductions.length} products');
       } catch (e) {
         // Don't fail sale if local update fails (sale already completed server-side)

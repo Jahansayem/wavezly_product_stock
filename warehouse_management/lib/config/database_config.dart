@@ -12,7 +12,7 @@ import 'supabase_config.dart';
 class DatabaseConfig {
   static Database? _database;
   static const String _databaseName = 'wavezly.db';
-  static const int _databaseVersion = 14;
+  static const int _databaseVersion = 15;
 
   static Future<void> initialize() async {
     if (_database != null) return;
@@ -343,6 +343,40 @@ class DatabaseConfig {
       await _createSaleReturnsTable(db);
       print('Database migrated to version 14: Added sale_returns table');
     }
+
+    if (oldVersion < 15) {
+      await _createStockMovementsTable(db);
+      print('Database migrated to version 15: Added stock_movements ledger');
+    }
+  }
+
+  /// Append-only stock ledger: one row per stock change (sale, purchase,
+  /// return, manual adjustment, opening stock). Synced to Supabase.
+  static Future<void> _createStockMovementsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS stock_movements (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        product_id TEXT,
+        product_name TEXT NOT NULL,
+        quantity_change INTEGER NOT NULL,
+        qty_before INTEGER,
+        qty_after INTEGER,
+        type TEXT NOT NULL,
+        reference_id TEXT,
+        reference_label TEXT,
+        note TEXT,
+        created_by_name TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        is_synced INTEGER DEFAULT 0,
+        last_synced_at TEXT
+      )
+    ''');
+    await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_stock_movements_user_date ON stock_movements(user_id, created_at DESC)');
+    await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_stock_movements_sync ON stock_movements(is_synced)');
   }
 
   static Future<void> _createSaleReturnsTable(Database db) async {
@@ -921,6 +955,7 @@ class DatabaseConfig {
         'CREATE INDEX IF NOT EXISTS idx_purchase_items_sync ON purchase_items(is_synced)');
 
     await _createSaleReturnsTable(db);
+    await _createStockMovementsTable(db);
 
     // Initialize default settings
     await db.insert(
@@ -1257,6 +1292,7 @@ class DatabaseConfig {
     await _database!.delete('cashbox_transactions');
     await _database!.delete('expense_categories');
     await _database!.delete('expenses');
+    await _database!.delete('stock_movements');
 
     // Reset migration flag
     final prefs = await SharedPreferences.getInstance();
