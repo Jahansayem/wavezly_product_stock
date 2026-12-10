@@ -23,6 +23,7 @@ class HkPrimaryButton extends StatelessWidget {
     this.icon,
     this.trailingIcon,
     this.variant = HkButtonVariant.primary,
+    this.textStyle,
   });
 
   final String label;
@@ -32,6 +33,9 @@ class HkPrimaryButton extends StatelessWidget {
   /// Icon drawn after the label, e.g. a chevron for "… ›".
   final IconData? trailingIcon;
   final HkButtonVariant variant;
+
+  /// Overrides the label style (default [HkText.button] at 16sp).
+  final TextStyle? textStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +49,7 @@ class HkPrimaryButton extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(HkRadius.button),),
-      textStyle: HkText.button.copyWith(fontSize: 16),
+      textStyle: textStyle ?? HkText.button.copyWith(fontSize: 16),
       elevation: 0,
     );
     final text = _label(label, trailingIcon);
@@ -74,6 +78,7 @@ class HkOutlinedButton extends StatelessWidget {
     this.icon,
     this.trailingIcon,
     this.variant = HkButtonVariant.primary,
+    this.textStyle,
   });
 
   final String label;
@@ -83,6 +88,9 @@ class HkOutlinedButton extends StatelessWidget {
   /// Icon drawn after the label, e.g. a chevron for "… ›".
   final IconData? trailingIcon;
   final HkButtonVariant variant;
+
+  /// Overrides the label style (default [HkText.button] at 16sp).
+  final TextStyle? textStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +103,7 @@ class HkOutlinedButton extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(HkRadius.button),),
-      textStyle: HkText.button.copyWith(fontSize: 16),
+      textStyle: textStyle ?? HkText.button.copyWith(fontSize: 16),
     );
     final text = _label(label, trailingIcon);
     return SizedBox(

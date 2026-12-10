@@ -574,6 +574,27 @@ class AppStrings {
       'খরচের খাত তৈরি করা যায়নি: $error',
       'Could not create the expense type: $error',);
 
+  // ---- F11: stock book ----------------------------------------------------
+  String get stockTitle => _text('স্টকের হিসাব', 'Stock book');
+  String get stockTotalQty => _text('মোট মজুদ', 'Total stock');
+  String get stockTotalValue => _text('মজুদ মূল্য', 'Stock value');
+  String get stockSearchHint => _text('পণ্য খোজ করুন', 'Search products');
+  String get stockFilterAll => _text('সব', 'All');
+  String get stockFilterLow => _text('কম স্টক', 'Low stock');
+  String get stockFilterOut => _text('স্টক শেষ', 'Out of stock');
+  String get stockFilterCategory => _text('ক্যাটাগরি', 'Category');
+  String get stockNoCategory => _text('কোনো ক্যাটাগরি নেই', 'No categories');
+  String get stockNoProducts => _text('কোনো পণ্য নেই', 'No products');
+  String get stockNoMatch =>
+      _text('কোনো পণ্য পাওয়া যায়নি', 'No products found');
+  String stockCount(String n) => _text('স্টক সংখ্যা $n', 'Stock $n');
+  String get stockUpdateQty =>
+      _text('পণ্য সংখ্যা আপডেট করুন', 'Update quantities');
+  String get stockNoDetails =>
+      _text('পণ্যের বিস্তারিত দেখা যাচ্ছে না', 'Product details unavailable');
+  String stockLoadError(String error) =>
+      _text('ত্রুটি: $error', 'Error: $error');
+
   // ---- F1: screen titles that match their Home tiles ---------------------
   String get productListTitle => _text('প্রোডাক্ট লিস্ট', 'Product list');
   String get addProduct => _text('প্রোডাক্ট যুক্ত করুন', 'Add product');

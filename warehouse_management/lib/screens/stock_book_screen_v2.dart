@@ -1,17 +1,16 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/app/app_theme.dart';
-import 'package:wavezly/widgets/hk/hk.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/features/inventory/screens/update_product_quantity_screen.dart';
+import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/models/product.dart';
 import 'package:wavezly/screens/add_product_screen.dart';
 import 'package:wavezly/screens/product_details_screen.dart';
 import 'package:wavezly/screens/stock_history_screen.dart';
-
-import '../models/product.dart';
-import '../services/product_service.dart';
-import '../utils/color_palette.dart';
-import '../utils/number_formatter.dart';
+import 'package:wavezly/services/product_service.dart';
+import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/number_formatter.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 
 enum _StockFilter { all, low, out, category }
 
@@ -24,6 +23,10 @@ bool isLowStock(Product p) {
 
 bool isOutOfStock(Product p) => (p.quantity ?? 0) <= 0;
 
+/// Value of a product's stock at buy price: quantity × cost. The summary's
+/// মজুদ মূল্য is the sum of this over the listed rows.
+double stockValue(Product p) => (p.quantity ?? 0) * (p.cost ?? 0.0);
+
 class StockBookScreenV2 extends StatefulWidget {
   const StockBookScreenV2({super.key});
 
@@ -34,29 +37,10 @@ class StockBookScreenV2 extends StatefulWidget {
 class _StockBookScreenV2State extends State<StockBookScreenV2> {
   final TextEditingController _searchController = TextEditingController();
   final ProductService _productService = ProductService();
+  late final Stream<List<Product>> _products = _productService.getAllProducts();
   String _searchQuery = '';
   _StockFilter _filter = _StockFilter.all;
   String? _selectedCategory;
-
-  // Helper methods
-  int _calculateTotalQuantity(List<Product> products) {
-    return products.fold<int>(0, (sum, p) => sum + (p.quantity ?? 0));
-  }
-
-  double _calculateTotalValue(List<Product> products) {
-    return products.fold<double>(
-      0,
-      (sum, p) => sum + ((p.quantity ?? 0) * (p.cost ?? 0.0))
-    );
-  }
-
-  String _formatBengaliNumber(double number) {
-    return NumberFormatter.formatToBengali(number);
-  }
-
-  String _formatPrice(double price) {
-    return formatTaka(price);
-  }
 
   @override
   void initState() {
@@ -71,9 +55,7 @@ class _StockBookScreenV2State extends State<StockBookScreenV2> {
   }
 
   void _updateSearchQuery() {
-    setState(() {
-      _searchQuery = _searchController.text;
-    });
+    setState(() => _searchQuery = _searchController.text);
   }
 
   List<Product> _applyFilters(List<Product> products) {
@@ -98,7 +80,67 @@ class _StockBookScreenV2State extends State<StockBookScreenV2> {
     }).toList();
   }
 
+  Future<void> _openFilterSheet(List<Product> products) async {
+    final strings = AppStrings.of(context);
+    final picked = await showModalBottomSheet<_StockFilter>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) {
+        Widget option(_StockFilter f, String label, {String? subtitle}) {
+          final selected = f == _filter;
+          return ListTile(
+            minTileHeight: HkSize.minTap,
+            title: Text(label, style: HkText.body),
+            subtitle: subtitle == null
+                ? null
+                : Text(subtitle,
+                    style:
+                        HkText.body.copyWith(color: AppTheme.textSecondary),),
+            trailing: Icon(
+              selected ? Icons.radio_button_checked : Icons.radio_button_off,
+              color: selected ? ColorPalette.primary : AppTheme.textSecondary,
+            ),
+            onTap: () => Navigator.pop(ctx, f),
+          );
+        }
+
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(strings.hkFilter,
+                    style: HkText.title.copyWith(fontSize: 16),),
+              ),
+              option(_StockFilter.all, strings.stockFilterAll),
+              option(_StockFilter.low, strings.stockFilterLow),
+              option(_StockFilter.out, strings.stockFilterOut),
+              option(
+                _StockFilter.category,
+                strings.stockFilterCategory,
+                subtitle: _filter == _StockFilter.category
+                    ? _selectedCategory
+                    : null,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (picked == null || !mounted) return;
+    if (picked == _StockFilter.category) {
+      await _pickCategory(products);
+    } else {
+      setState(() {
+        _filter = picked;
+        _selectedCategory = null;
+      });
+    }
+  }
+
   Future<void> _pickCategory(List<Product> products) async {
+    final strings = AppStrings.of(context);
     final categories = products
         .map((p) => p.group?.trim() ?? '')
         .where((g) => g.isNotEmpty)
@@ -114,12 +156,9 @@ class _StockBookScreenV2State extends State<StockBookScreenV2> {
             ? Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  'কোনো ক্যাটাগরি নেই',
+                  strings.stockNoCategory,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.anekBangla(
-                    fontSize: 15,
-                    color: ColorPalette.slate600,
-                  ),
+                  style: HkText.body.copyWith(color: AppTheme.textSecondary),
                 ),
               )
             : ConstrainedBox(
@@ -130,13 +169,14 @@ class _StockBookScreenV2State extends State<StockBookScreenV2> {
                   shrinkWrap: true,
                   children: categories
                       .map((c) => ListTile(
-                            title: Text(c, style: GoogleFonts.anekBangla()),
+                            minTileHeight: HkSize.minTap,
+                            title: Text(c, style: HkText.body),
                             trailing: c == _selectedCategory
-                                ? Icon(Icons.check,
-                                    color: ColorPalette.tealAccent)
+                                ? const Icon(Icons.check,
+                                    color: ColorPalette.primary,)
                                 : null,
                             onTap: () => Navigator.pop(ctx, c),
-                          ))
+                          ),)
                       .toList(),
                 ),
               ),
@@ -151,410 +191,249 @@ class _StockBookScreenV2State extends State<StockBookScreenV2> {
     }
   }
 
-  Widget _buildFilterChip({
-    required String label,
-    required bool selected,
-    required VoidCallback onTap,
-    required Color primaryColor,
-    required Color cardColor,
-    required Color borderColor,
-    required Color textColor,
-    IconData? trailingIcon,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: ChoiceChip(
-        label: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(label),
-            if (trailingIcon != null) ...[
-              const SizedBox(width: 2),
-              Icon(trailingIcon,
-                  size: 16, color: selected ? Colors.white : textColor),
-            ],
-          ],
-        ),
-        selected: selected,
-        onSelected: (_) => onTap(),
-        showCheckmark: false,
-        selectedColor: primaryColor,
-        backgroundColor: cardColor,
-        side: BorderSide(color: selected ? primaryColor : borderColor),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
-        labelStyle: GoogleFonts.anekBangla(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: selected ? Colors.white : textColor,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final primaryColor = ColorPalette.tealAccent;
-    final cardColor = ColorPalette.surface;
-    final textColor = ColorPalette.slate900;
-    final mutedColor = ColorPalette.slate600;
-    final borderColor = ColorPalette.slate200;
-
-    return Theme(
-      data: Theme.of(context).copyWith(
-        textTheme: GoogleFonts.anekBanglaTextTheme(Theme.of(context).textTheme),
+    final strings = AppStrings.of(context);
+    return Scaffold(
+      backgroundColor: ColorPalette.canvas,
+      appBar: HkAppBar(
+        title: strings.stockTitle,
+        actions: [
+          _HistoryChip(
+            label: strings.stockHistoryTitle,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const StockHistoryScreen()),
+            ),
+          ),
+          HkIconButton(
+            icon: Icons.more_vert,
+            color: ColorPalette.primary,
+            tooltip: strings.hkMore,
+            onPressed: () {},
+          ),
+        ],
       ),
-      child: Scaffold(
-        appBar: HkAppBar(
-          title: 'স্টকের হিসাব',
-          actions: [
-            HkIconButton(
-              icon: Icons.history,
-              filled: true,
-              tooltip: 'স্টকের ইতিহাস',
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const StockHistoryScreen()),
+      bottomNavigationBar: HkBottomActionBar(
+        children: [
+          HkOutlinedButton(
+            label: strings.stockUpdateQty,
+            textStyle: HkText.body,
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const UpdateProductQuantityScreen(),
               ),
             ),
-            HkIconButton(
-              icon: Icons.more_vert,
-              filled: true,
-              tooltip: AppStrings.maybeOf(context).hkMore,
-              onPressed: () {
-                // TODO: Show more options
-              },
+          ),
+          HkPrimaryButton(
+            label: strings.addProduct,
+            textStyle: HkText.body,
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AddProductScreen()),
             ),
-          ],
-        ),
-        body: Stack(
-          children: [
-            Column(
-              children: [
-                // Scrollable content with StreamBuilder
-                Expanded(
-                  child: StreamBuilder<List<Product>>(
-                    stream: _productService.getAllProducts(),
-                    builder: (context, snapshot) {
-                      // Loading state
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return Center(
-                          child: CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(primaryColor),
-                          ),
-                        );
-                      }
+          ),
+        ],
+      ),
+      body: StreamBuilder<List<Product>>(
+        stream: _products,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(color: ColorPalette.primary),
+            );
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  strings.stockLoadError('${snapshot.error}'),
+                  textAlign: TextAlign.center,
+                  style: HkText.body.copyWith(color: ColorPalette.danger),
+                ),
+              ),
+            );
+          }
 
-                      // Error state
-                      if (snapshot.hasError) {
-                        return Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.error_outline, size: 64, color: Colors.red[300]),
-                              const SizedBox(height: 16),
-                              Text(
-                                'ত্রুটি: ${snapshot.error}',
-                                style: GoogleFonts.anekBangla(
-                                  fontSize: 16,
-                                  color: textColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }
+          final allProducts = snapshot.data ?? [];
+          final products = _applyFilters(allProducts);
+          final totalQty =
+              products.fold<int>(0, (sum, p) => sum + (p.quantity ?? 0));
+          final totalValue =
+              products.fold<double>(0, (sum, p) => sum + stockValue(p));
 
-                      // Get products and calculate totals
-                      final allProducts = snapshot.data ?? [];
-                      final filteredProducts = _applyFilters(allProducts);
-
-                      final totalQty = _calculateTotalQuantity(filteredProducts);
-                      final totalValue = _calculateTotalValue(filteredProducts);
-
-                      // Build content with dynamic data
-                      return ScrollConfiguration(
-                        behavior: _NoGlowScrollBehavior(),
-                        child: ListView(
-                          padding: EdgeInsets.fromLTRB(
-                            HkSpace.screenMargin,
-                            16,
-                            HkSpace.screenMargin,
-                            120 + MediaQuery.paddingOf(context).bottom,
-                          ),
-                          children: [
-                            // Summary cards
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: SummaryCard(
-                                    label: 'মোট মজুদ',
-                                    value: _formatBengaliNumber(totalQty.toDouble()),
-                                    primaryColor: primaryColor,
-                                    cardColor: cardColor,
-                                    mutedColor: mutedColor,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: SummaryCard(
-                                    label: 'মজুদ মূল্য',
-                                    value: _formatPrice(totalValue),
-                                    primaryColor: primaryColor,
-                                    cardColor: cardColor,
-                                    mutedColor: mutedColor,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                            // Search
-                            Container(
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: cardColor,
-                                border: Border.all(color: borderColor),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: TextField(
-                                controller: _searchController,
-                                style: GoogleFonts.anekBangla(
-                                  fontSize: 14,
-                                  color: textColor,
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: 'পণ্য খোঁজ করুন',
-                                  hintStyle: GoogleFonts.anekBangla(
-                                    fontSize: 14,
-                                    color: mutedColor,
-                                  ),
-                                  prefixIcon: Icon(
-                                    Icons.search,
-                                    color: mutedColor,
-                                    size: 20,
-                                  ),
-                                  suffixIcon: _searchQuery.isEmpty
-                                      ? null
-                                      : IconButton(
-                                          icon: Icon(Icons.close,
-                                              color: mutedColor, size: 20),
-                                          onPressed: _searchController.clear,
-                                        ),
-                                  border: InputBorder.none,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 10,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            // Filter chips
-                            SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              child: Row(
-                                children: [
-                                  _buildFilterChip(
-                                    label: 'সব',
-                                    selected: _filter == _StockFilter.all,
-                                    onTap: () => setState(() {
-                                      _filter = _StockFilter.all;
-                                      _selectedCategory = null;
-                                    }),
-                                    primaryColor: primaryColor,
-                                    cardColor: cardColor,
-                                    borderColor: borderColor,
-                                    textColor: textColor,
-                                  ),
-                                  _buildFilterChip(
-                                    label: 'কম স্টক',
-                                    selected: _filter == _StockFilter.low,
-                                    onTap: () => setState(() {
-                                      _filter = _StockFilter.low;
-                                      _selectedCategory = null;
-                                    }),
-                                    primaryColor: primaryColor,
-                                    cardColor: cardColor,
-                                    borderColor: borderColor,
-                                    textColor: textColor,
-                                  ),
-                                  _buildFilterChip(
-                                    label: 'স্টক শেষ',
-                                    selected: _filter == _StockFilter.out,
-                                    onTap: () => setState(() {
-                                      _filter = _StockFilter.out;
-                                      _selectedCategory = null;
-                                    }),
-                                    primaryColor: primaryColor,
-                                    cardColor: cardColor,
-                                    borderColor: borderColor,
-                                    textColor: textColor,
-                                  ),
-                                  _buildFilterChip(
-                                    label: _filter == _StockFilter.category &&
-                                            _selectedCategory != null
-                                        ? 'ক্যাটাগরি: $_selectedCategory'
-                                        : 'ক্যাটাগরি',
-                                    selected:
-                                        _filter == _StockFilter.category,
-                                    onTap: () => _pickCategory(allProducts),
-                                    primaryColor: primaryColor,
-                                    cardColor: cardColor,
-                                    borderColor: borderColor,
-                                    textColor: textColor,
-                                    trailingIcon: Icons.arrow_drop_down,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            if (filteredProducts.isEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 48),
-                                child: Column(
-                                  children: [
-                                    Icon(Icons.inventory_2_outlined,
-                                        size: 64, color: mutedColor),
-                                    const SizedBox(height: 16),
-                                    Text(
-                                      allProducts.isEmpty
-                                          ? 'কোনো পণ্য নেই'
-                                          : 'কোনো পণ্য পাওয়া যায়নি',
-                                      style: GoogleFonts.anekBangla(
-                                        fontSize: 16,
-                                        color: mutedColor,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            // Product list
-                            ...filteredProducts.map((product) => Padding(
-                                  padding: const EdgeInsets.only(bottom: 8),
-                                  child: ProductStockTile(
-                                    product: product,
-                                    primaryColor: primaryColor,
-                                    cardColor: cardColor,
-                                    textColor: textColor,
-                                    mutedColor: mutedColor,
-                                    borderColor: borderColor,
-                                  ),
-                                )),
-                          ],
-                        ),
-                      );
-                    },
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(
+              HkSpace.screenMargin,
+              HkSpace.screenMargin,
+              HkSpace.screenMargin,
+              HkSpace.screenMargin,
+            ),
+            children: [
+              _StockSummaryPanel(
+                qtyLabel: strings.stockTotalQty,
+                qty: NumberFormatter.formatIntToBengali(totalQty),
+                valueLabel: strings.stockTotalValue,
+                value: formatTaka(totalValue),
+              ),
+              const SizedBox(height: 16),
+              HkSearchField(
+                hint: strings.stockSearchHint,
+                controller: _searchController,
+                onFilter: () => _openFilterSheet(allProducts),
+                filterActive: _filter != _StockFilter.all,
+              ),
+              const SizedBox(height: 16),
+              if (products.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 48),
+                  child: Column(
+                    children: [
+                      const Icon(Icons.inventory_2_outlined,
+                          size: 64, color: AppTheme.textSecondary,),
+                      const SizedBox(height: 16),
+                      Text(
+                        allProducts.isEmpty
+                            ? strings.stockNoProducts
+                            : strings.stockNoMatch,
+                        style: HkText.body
+                            .copyWith(color: AppTheme.textSecondary),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-            // Bottom action bar
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: BottomActionBar(
-                primaryColor: primaryColor,
-                cardColor: cardColor,
-                borderColor: borderColor,
-              ),
-            ),
-          ],
-        ),
+              for (final product in products)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: HkSpace.gap),
+                  child: ProductStockTile(product: product),
+                ),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
-// Helper widget: Summary Card
-class SummaryCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color primaryColor;
-  final Color cardColor;
-  final Color mutedColor;
+/// White chip with a primary outline on the app bar: ↺ স্টকের ইতিহাস.
+/// Drawn 36dp tall inside a 48dp tap area; the whole chip is tappable.
+class _HistoryChip extends StatelessWidget {
+  const _HistoryChip({required this.label, required this.onTap});
 
-  const SummaryCard({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.primaryColor,
-    required this.cardColor,
-    required this.mutedColor,
-  });
+  final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border(
-          bottom: BorderSide(
-            color: primaryColor,
-            width: 4,
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: HkSize.minTap),
+          child: Center(
+            child: Container(
+              height: 36,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: ColorPalette.surface,
+                border: Border.all(color: ColorPalette.primary),
+                borderRadius: BorderRadius.circular(HkRadius.button),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.history,
+                      size: 20, color: ColorPalette.primary,),
+                  const SizedBox(width: 6),
+                  Text(label,
+                      style:
+                          HkText.body.copyWith(color: ColorPalette.primary),),
+                ],
+              ),
+            ),
           ),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 1),
-          ),
-        ],
       ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
+    );
+  }
+}
+
+/// Blue panel with two lighter boxes: number above label, white text.
+class _StockSummaryPanel extends StatelessWidget {
+  const _StockSummaryPanel({
+    required this.qtyLabel,
+    required this.qty,
+    required this.valueLabel,
+    required this.value,
+  });
+
+  final String qtyLabel;
+  final String qty;
+  final String valueLabel;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget box(String number, String label) => Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+            decoration: BoxDecoration(
+              color: ColorPalette.surface.withValues(alpha: 0.22),
+              borderRadius: BorderRadius.circular(HkRadius.card),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  number,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: HkText.stat.copyWith(
+                      color: ColorPalette.surface, fontWeight: FontWeight.w600,),
+                ),
+                const SizedBox(height: 4),
+                Text(label,
+                    style: HkText.body.copyWith(color: ColorPalette.surface),),
+              ],
+            ),
+          ),
+        );
+
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: ColorPalette.primary,
+        borderRadius: BorderRadius.circular(HkRadius.card),
+        boxShadow: ColorPalette.cardShadow,
+      ),
+      child: Row(
         children: [
-          Text(
-            label,
-            style: GoogleFonts.anekBangla(
-              fontSize: 12,
-              color: mutedColor,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: GoogleFonts.anekBangla(
-              fontSize: 24,
-              fontWeight: FontWeight.w700,
-              color: primaryColor,
-            ),
-            textAlign: TextAlign.center,
-          ),
+          box(qty, qtyLabel),
+          const SizedBox(width: 24),
+          box(value, valueLabel),
         ],
       ),
     );
   }
 }
 
-// Helper widget: Product Stock Tile
+/// One product row: image, name (+ red low/out pill), "স্টক সংখ্যা n", and
+/// the stock value (quantity × buy price) at the right.
 class ProductStockTile extends StatelessWidget {
-  final Product product;
-  final Color primaryColor;
-  final Color cardColor;
-  final Color textColor;
-  final Color mutedColor;
-  final Color borderColor;
+  const ProductStockTile({super.key, required this.product});
 
-  const ProductStockTile({
-    super.key,
-    required this.product,
-    required this.primaryColor,
-    required this.cardColor,
-    required this.textColor,
-    required this.mutedColor,
-    required this.borderColor,
-  });
+  final Product product;
 
   void _openDetails(BuildContext context) {
     if (product.id == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'পণ্যের বিস্তারিত দেখা যাচ্ছে না',
-            style: GoogleFonts.anekBangla(),
-          ),
+          content: Text(AppStrings.of(context).stockNoDetails),
           backgroundColor: ColorPalette.danger,
           behavior: SnackBarBehavior.floating,
         ),
@@ -574,109 +453,71 @@ class ProductStockTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     final low = isLowStock(product);
     final out = isOutOfStock(product);
-    final alert = low || out;
-    const red = ColorPalette.red600;
-    final badgeText = out ? 'স্টক শেষ' : (low ? 'কম স্টক' : null);
+    final badgeText = out
+        ? strings.stockFilterOut
+        : (low ? strings.stockFilterLow : null);
 
-    return Material(
-      color: alert ? ColorPalette.rose50 : cardColor,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: () => _openDetails(context),
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: alert
-                  ? ColorPalette.bakirReceiveRedBorder
-                  : borderColor.withOpacity(0.5),
-            ),
-          ),
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              // Icon container
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: alert
-                      ? ColorPalette.red100
-                      : borderColor.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  alert ? Icons.warning_amber_rounded : Icons.inventory_2,
-                  color: alert ? red : primaryColor,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 12),
-              // Title and subtitle
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            product.name ?? 'Unknown',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.anekBangla(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: alert ? red : textColor,
-                            ),
-                          ),
-                        ),
-                        if (badgeText != null) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: ColorPalette.red100,
-                              borderRadius: BorderRadius.circular(100),
-                            ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: ColorPalette.surface,
+        borderRadius: BorderRadius.circular(HkRadius.card),
+        boxShadow: ColorPalette.cardShadow,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: () => _openDetails(context),
+          borderRadius: BorderRadius.circular(HkRadius.card),
+          child: Padding(
+            padding: const EdgeInsets.all(HkSpace.cardPadding),
+            child: Row(
+              children: [
+                _ProductImage(url: product.image),
+                const SizedBox(width: HkSpace.cardPadding),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
                             child: Text(
-                              badgeText,
-                              style: GoogleFonts.anekBangla(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: red,
-                              ),
+                              product.name ?? '',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: HkText.body
+                                  .copyWith(fontWeight: FontWeight.w500),
                             ),
                           ),
+                          if (badgeText != null) ...[
+                            const SizedBox(width: 6),
+                            _AlertPill(text: badgeText),
+                          ],
                         ],
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'স্টক সংখ্যা ${NumberFormatter.formatIntToBengali(product.quantity ?? 0)}',
-                      style: GoogleFonts.anekBangla(
-                        fontSize: 12,
-                        fontWeight: alert ? FontWeight.w600 : FontWeight.w400,
-                        color: alert ? red : mutedColor,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      Text(
+                        strings.stockCount(NumberFormatter.formatIntToBengali(
+                            product.quantity ?? 0,),),
+                        style: HkText.body.copyWith(
+                          color: badgeText != null
+                              ? ColorPalette.red600
+                              : AppTheme.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              // Price
-              Text(
-                formatTaka(product.cost ?? 0),
-                style: GoogleFonts.anekBangla(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: primaryColor,
+                const SizedBox(width: HkSpace.gap),
+                Text(
+                  formatTaka(stockValue(product)),
+                  style: HkText.stat.copyWith(fontWeight: FontWeight.w600),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -684,110 +525,62 @@ class ProductStockTile extends StatelessWidget {
   }
 }
 
-// Helper widget: Bottom Action Bar
-class BottomActionBar extends StatelessWidget {
-  final Color primaryColor;
-  final Color cardColor;
-  final Color borderColor;
+class _AlertPill extends StatelessWidget {
+  const _AlertPill({required this.text});
 
-  const BottomActionBar({
-    super.key,
-    required this.primaryColor,
-    required this.cardColor,
-    required this.borderColor,
-  });
+  final String text;
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       decoration: BoxDecoration(
-        color: cardColor,
-        border: Border(
-          top: BorderSide(color: borderColor),
-        ),
+        color: ColorPalette.red100,
+        borderRadius: BorderRadius.circular(HkRadius.pill),
       ),
-      padding: const EdgeInsets.all(16),
-      // Keep the Container (background + border) outside the SafeArea so the
-      // card colour extends behind the system navigation bar, while the
-      // buttons themselves are lifted above it on edge-to-edge devices.
-      child: SafeArea(
-        top: false,
-        child: Row(
-          children: [
-            // Update button (outline)
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const UpdateProductQuantityScreen(),
-                    ),
-                  );
-                },
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: primaryColor,
-                  side: BorderSide(color: primaryColor, width: 2),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                ),
-                child: Text(
-                  'পণ্য সংখ্যা আপডেট করুন',
-                  style: GoogleFonts.anekBangla(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 16),
-            // Add product button (filled)
-            Expanded(
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const AddProductScreen(),
-                    ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: primaryColor,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  elevation: 4,
-                  shadowColor: primaryColor.withOpacity(0.3),
-                ),
-                child: Text(
-                  'প্রোডাক্ট যুক্ত করুন',
-                  style: GoogleFonts.anekBangla(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ],
+      child: Text(
+        text,
+        style: HkText.body.copyWith(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: ColorPalette.red600,
         ),
       ),
     );
   }
 }
 
-// No glow scroll behavior
-class _NoGlowScrollBehavior extends ScrollBehavior {
+class _ProductImage extends StatelessWidget {
+  const _ProductImage({this.url});
+
+  final String? url;
+
+  static const double size = 48;
+
   @override
-  Widget buildOverscrollIndicator(
-    BuildContext context,
-    Widget child,
-    ScrollableDetails details,
-  ) {
-    return child;
+  Widget build(BuildContext context) {
+    const fallback = ColoredBox(
+      color: ColorPalette.gray100,
+      child: Center(
+        child: Icon(Icons.inventory_2_outlined,
+            size: 24, color: ColorPalette.primary,),
+      ),
+    );
+    final hasUrl = url != null && url!.trim().isNotEmpty;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(HkRadius.chip),
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: hasUrl
+            ? CachedNetworkImage(
+                imageUrl: url!,
+                fit: BoxFit.cover,
+                placeholder: (_, __) => fallback,
+                errorWidget: (_, __, ___) => fallback,
+              )
+            : fallback,
+      ),
+    );
   }
 }
