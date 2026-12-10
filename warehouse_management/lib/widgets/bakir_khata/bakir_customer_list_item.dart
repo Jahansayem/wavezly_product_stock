@@ -115,7 +115,7 @@ class BakirCustomerListItem extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: isDark ? ColorPalette.gray800 : Colors.white,

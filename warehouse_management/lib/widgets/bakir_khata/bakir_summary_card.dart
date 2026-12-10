@@ -44,7 +44,7 @@ class BakirSummaryCard extends StatelessWidget {
     final strings = AppStrings.of(context);
 
     return Container(
-      margin: const EdgeInsets.all(16),
+      margin: const EdgeInsets.all(8),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDark ? ColorPalette.gray800 : Colors.white,

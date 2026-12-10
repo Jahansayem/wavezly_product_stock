@@ -1,5 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:math_expressions/math_expressions.dart';
@@ -73,7 +76,6 @@ class _SalesScreenState extends State<SalesScreen> {
 
   // Colors
   static const Color primary = ColorPalette.tealAccent;
-  static const Color background = ColorPalette.canvas;
 
   void _handleBack() {
     if (Navigator.of(context).canPop()) {
@@ -97,12 +99,11 @@ class _SalesScreenState extends State<SalesScreen> {
         ),
       ),
       child: Scaffold(
-          backgroundColor: background,
+          appBar: _buildHeader(),
           body: SafeArea(
             top: false,
             child: Column(
               children: [
-                _buildHeader(),
                 _buildTabButtons(),
                 Expanded(
                   child: IndexedStack(
@@ -133,56 +134,19 @@ class _SalesScreenState extends State<SalesScreen> {
   // =======================================================================
   // HEADER (Shared between both tabs)
   // =======================================================================
-  Widget _buildHeader() {
-    final topPadding = MediaQuery.of(context).padding.top;
-
-    return Container(
-      height: 64 + topPadding,
-      decoration: BoxDecoration(
-        gradient: ColorPalette.appBarGradient,
-        boxShadow: [
-          BoxShadow(
-            offset: const Offset(0, 2),
-            blurRadius: 4,
-            color: Colors.black.withOpacity(0.1),
-          ),
-        ],
-      ),
-      padding: EdgeInsets.fromLTRB(16, topPadding + 12, 16, 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.arrow_back,
-                    color: ColorPalette.gray900, size: 24),
-                onPressed: _handleBack,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                'বিক্রি করুন',
-                style: GoogleFonts.anekBangla(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: ColorPalette.gray900,
-                ),
-              ),
-            ],
-          ),
-          IconButton(
-            icon: const Icon(Icons.help_outline,
-                color: ColorPalette.gray900, size: 24),
-            onPressed: () {
-              showTextToast('Help feature coming soon');
-            },
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-          ),
-        ],
-      ),
+  PreferredSizeWidget _buildHeader() {
+    final strings = AppStrings.maybeOf(context);
+    return HkAppBar(
+      title: 'বিক্রি করুন',
+      onBack: _handleBack,
+      actions: [
+        HkIconButton(
+          icon: Icons.help_outline,
+          filled: true,
+          tooltip: strings.hkHelp,
+          onPressed: () => showTextToast('Help feature coming soon'),
+        ),
+      ],
     );
   }
 
@@ -191,7 +155,8 @@ class _SalesScreenState extends State<SalesScreen> {
   // =======================================================================
   Widget _buildTabButtons() {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(
+          horizontal: HkSpace.screenMargin, vertical: 16),
       child: Row(
         children: [
           // Quick Sell Tab
@@ -714,7 +679,7 @@ class _QuickSellViewState extends State<_QuickSellView> {
 
   Widget _buildActionRow() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+      padding: const EdgeInsets.symmetric(horizontal: HkSpace.screenMargin, vertical: 0),
       child: Row(
         children: [
           Expanded(
@@ -856,7 +821,7 @@ class _QuickSellViewState extends State<_QuickSellView> {
 
   Widget _buildProductSelectionRow() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+      padding: const EdgeInsets.symmetric(horizontal: HkSpace.screenMargin, vertical: 0),
       child: Row(
         children: [
           // Product selector button (left/middle)
@@ -989,7 +954,7 @@ class _QuickSellViewState extends State<_QuickSellView> {
     );
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
+      margin: const EdgeInsets.symmetric(horizontal: HkSpace.screenMargin),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -1096,7 +1061,7 @@ class _QuickSellViewState extends State<_QuickSellView> {
 
   Widget _buildCashDisplay() {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: HkSpace.screenMargin, vertical: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1150,7 +1115,7 @@ class _QuickSellViewState extends State<_QuickSellView> {
     ];
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+      padding: const EdgeInsets.symmetric(horizontal: HkSpace.screenMargin, vertical: 0),
       child: GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
@@ -1230,7 +1195,7 @@ class _QuickSellViewState extends State<_QuickSellView> {
 
   Widget _buildMobileInput() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: HkSpace.screenMargin, vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1366,7 +1331,7 @@ class _QuickSellViewState extends State<_QuickSellView> {
 
   Widget _buildProfitInput() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: HkSpace.screenMargin, vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1420,7 +1385,7 @@ class _QuickSellViewState extends State<_QuickSellView> {
 
   Widget _buildDetailsInput() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: HkSpace.screenMargin, vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1471,7 +1436,7 @@ class _QuickSellViewState extends State<_QuickSellView> {
 
   Widget _buildInfoBanner() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: HkSpace.screenMargin, vertical: 8),
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wavezly/features/auth/screens/login_screen.dart';
@@ -869,29 +871,12 @@ class _SettingsPageState extends State<SettingsPage> {
     return Stack(
       children: [
         Scaffold(
-          backgroundColor: ColorPalette.canvas,
-          appBar: AppBar(
-            backgroundColor: ColorPalette.appBarStart,
-            surfaceTintColor: Colors.transparent,
-            elevation: 0,
-            titleSpacing: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back, color: Colors.black),
-              onPressed: () => Navigator.pop(context),
-            ),
-            title: Text(
-              _strings.settingsTitle,
-              style: _headingStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: Colors.black,
-              ),
-            ),
-          ),
+          appBar: HkAppBar(title: _strings.settingsTitle),
           body: SafeArea(
             top: false,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              padding: const EdgeInsets.fromLTRB(
+                  HkSpace.screenMargin, 16, HkSpace.screenMargin, 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

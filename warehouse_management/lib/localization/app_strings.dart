@@ -571,6 +571,8 @@ class AppStrings {
   String get hkBack => _text('পিছনে যান', 'Back');
   String get hkHelp => _text('সাহায্য', 'Help');
   String get hkFilter => _text('ফিল্টার', 'Filter');
+  String get hkMore => _text('আরও', 'More');
+  String get hkPdf => _text('PDF ডাউনলোড', 'Download PDF');
   String get hkSearch => _text('অনুসন্ধান করুন', 'Search');
   String get hkScanBarcode => _text('বারকোড স্ক্যান করুন', 'Scan barcode');
   String get hkPrevious => _text('আগের সময়', 'Previous period');

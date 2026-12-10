@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/localization/app_strings.dart';
 import 'package:intl/intl.dart';
 import 'package:wavezly/models/product.dart';
@@ -36,7 +38,6 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
 
   // Colors (matching Home Dashboard theme)
   static const Color primary = ColorPalette.tealAccent;
-  static const Color background = ColorPalette.canvas;
 
   @override
   void dispose() {
@@ -48,11 +49,11 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
+      appBar: _buildHeaderBar(),
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
-            _buildHeaderBar(),
             _buildSearchBar(),
             Expanded(
               child: _buildProductList(),
@@ -67,67 +68,24 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
   // =======================================================================
   // HEADER BAR (Fixed)
   // =======================================================================
-  Widget _buildHeaderBar() {
-    return Container(
-      height: 64,
-      decoration: BoxDecoration(
-        gradient: ColorPalette.appBarGradient,
-        boxShadow: [
-          BoxShadow(
-            offset: const Offset(0, 2),
-            blurRadius: 4,
-            color: Colors.black.withOpacity(0.08),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new,
-                    size: 20, color: Colors.black87),
-                onPressed: () => Navigator.pop(context),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                AppStrings.of(context).buyTitle,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
-                  letterSpacing: -0.5,
-                ),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.help_outline, size: 22, color: Colors.black87),
-                onPressed: () {
-                  showTextToast('Help feature coming soon');
-                },
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                icon: const Icon(Icons.more_vert, size: 22, color: Colors.black87),
-                onPressed: () {
-                  showTextToast('More options coming soon');
-                },
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-              ),
-            ],
-          ),
-        ],
-      ),
+  PreferredSizeWidget _buildHeaderBar() {
+    final strings = AppStrings.of(context);
+    return HkAppBar(
+      title: strings.buyTitle,
+      actions: [
+        HkIconButton(
+          icon: Icons.help_outline,
+          filled: true,
+          tooltip: strings.hkHelp,
+          onPressed: () => showTextToast('Help feature coming soon'),
+        ),
+        HkIconButton(
+          icon: Icons.more_vert,
+          filled: true,
+          tooltip: strings.hkMore,
+          onPressed: () => showTextToast('More options coming soon'),
+        ),
+      ],
     );
   }
 
@@ -141,7 +99,7 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
         color: Colors.white,
         border: Border(bottom: BorderSide(color: ColorPalette.slate100)),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: HkSpace.screenMargin, vertical: 12),
       child: Row(
         children: [
           // Search field

@@ -31,7 +31,8 @@ import 'package:wavezly/sync/sync_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/utils/support_launcher.dart';
-import 'package:wavezly/widgets/gradient_app_bar.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/widgets/permission_gate.dart';
 import 'package:wavezly/screens/warranty/warranty_list_screen.dart';
 import 'package:wavezly/screens/marketing/marketing_screen.dart';
@@ -303,20 +304,6 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     await SupportLauncher.openSupportChat(context);
   }
 
-  String? _formatBackupTimestamp(String? rawTimestamp) {
-    if (rawTimestamp == null || rawTimestamp.isEmpty) {
-      return null;
-    }
-
-    final parsed = DateTime.tryParse(rawTimestamp)?.toLocal();
-    if (parsed == null) {
-      return null;
-    }
-
-    final formatted = DateFormat('dd MMM, hh:mm a').format(parsed);
-    return 'শেষ ব্যাকআপ: ${NumberFormatter.englishToBengali(formatted)}';
-  }
-
   Future<void> _handleDataBackup() async {
     if (_isBackingUp) return;
     setState(() => _isBackingUp = true);
@@ -393,88 +380,6 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     }
   }
 
-  Widget _buildBackupButton() {
-    final label = _isBackingUp ? 'ব্যাকআপ হচ্ছে...' : 'ডাটা ব্যাকআপ';
-
-    return Material(
-      color: Colors.black.withOpacity(0.06),
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        onTap: _isBackingUp ? null : _handleDataBackup,
-        borderRadius: BorderRadius.circular(999),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (_isBackingUp)
-                const SizedBox(
-                  width: 12,
-                  height: 12,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.black87),
-                  ),
-                )
-              else
-                const Icon(
-                  Icons.cloud_upload_outlined,
-                  size: 12,
-                  color: Colors.black87,
-                ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: GoogleFonts.anekBangla(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAppBarTitle() {
-    final backupLabel = _formatBackupTimestamp(_summary?.lastBackupTime);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          _shopName ?? 'হালখাতা ম্যানেজার',
-          style: GoogleFonts.anekBangla(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            _buildBackupButton(),
-            if (backupLabel != null)
-              Text(
-                backupLabel,
-                style: GoogleFonts.anekBangla(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w400,
-                  color: Colors.black54,
-                ),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-
   Stream<int> _getUnreadCountStream() {
     final cacheService = LocalNotificationCacheService();
     return Stream.periodic(const Duration(seconds: 30), (_) async {
@@ -486,97 +391,66 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     }).asyncMap((future) => future);
   }
 
-  List<Widget> _buildAppBarActions() {
-    return [
-      // Chat icon (WhatsApp style)
-      IconButton(
-        icon: const Icon(Icons.chat, color: Colors.black87),
-        onPressed: _launchWhatsApp,
-      ),
-      // Notifications with unread count badge
-      StreamBuilder<int>(
+  String _backupTimeLabel() {
+    final raw = _summary?.lastBackupTime;
+    final parsed =
+        raw == null || raw.isEmpty ? null : DateTime.tryParse(raw)?.toLocal();
+    if (_isBackingUp) return 'ব্যাকআপ হচ্ছে...';
+    if (parsed == null) return '—';
+    return NumberFormatter.englishToBengali(
+        DateFormat('dd MMM, hh:mm a').format(parsed));
+  }
+
+  Future<void> _openNotifications() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+    );
+    // Refresh badge count after returning
+    if (mounted) setState(() => _badgeRefreshToken++);
+  }
+
+  PreferredSizeWidget _buildHeader() {
+    final canSettings = PermissionService.instance.can(AppPermission.settings);
+    return PreferredSize(
+      preferredSize: const Size.fromHeight(HkSize.homeAppBar),
+      child: StreamBuilder<int>(
         key: ValueKey(_badgeRefreshToken), // Force rebuild when token changes
         stream: _getUnreadCountStream(),
         initialData: 0,
-        builder: (context, snapshot) {
-          final unreadCount = snapshot.data ?? 0;
-
-          return Stack(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.notifications, color: Colors.black87),
-                onPressed: () async {
-                  await Navigator.push(
+        builder: (context, snapshot) => HkHomeHeader(
+          shopName: _shopName ?? 'হালখাতা ম্যানেজার',
+          lastBackup: _backupTimeLabel(),
+          onBackup: _isBackingUp ? null : _handleDataBackup,
+          onSupport: _launchWhatsApp,
+          notificationBadge: snapshot.data ?? 0,
+          onNotifications: _openNotifications,
+          onSettings: canSettings
+              ? () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (_) => const NotificationsScreen()),
-                  );
-                  // Refresh badge count after returning
-                  if (mounted) {
-                    setState(() {
-                      _badgeRefreshToken++; // Trigger badge refresh
-                    });
-                  }
-                },
-              ),
-              if (unreadCount > 0)
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    constraints:
-                        const BoxConstraints(minWidth: 16, minHeight: 16),
-                    decoration: const BoxDecoration(
-                      color: Colors.red,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text(
-                      unreadCount > 9 ? '9+' : unreadCount.toString(),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          );
-        },
-      ),
-      // Settings icon (hidden for staff without the settings permission)
-      if (PermissionService.instance.can(AppPermission.settings))
-        IconButton(
-          icon: const Icon(Icons.settings, color: Colors.black87),
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (_) => PermissionGate(
-                    permission: AppPermission.settings,
-                    child: SettingsPage())),
-          ),
+                        builder: (_) => PermissionGate(
+                            permission: AppPermission.settings,
+                            child: SettingsPage())),
+                  )
+              : null,
         ),
-      const SizedBox(width: 8), // Right padding
-    ];
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.gray100, // Stitch: #F3F4F6
-      appBar: GradientAppBar(
-        title: _buildAppBarTitle(),
-        actions: _buildAppBarActions(),
-      ),
+      appBar: _buildHeader(),
       body: RefreshIndicator(
         color: ColorPalette.tealAccent,
         onRefresh: _refreshFromServer,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(
+                horizontal: HkSpace.screenMargin, vertical: 16),
             child: Column(
               children: [
                 // Summary card (no overlap)
@@ -1097,7 +971,7 @@ class _ToggleButton extends StatelessWidget {
 }
 
 // ============================================================================
-// OFFER BANNER WIDGET - YELLOW GRADIENT (Stitch Design)
+// OFFER BANNER WIDGET (flat brand colour; the gradient belongs to the app bar)
 // ============================================================================
 
 class _OfferBanner extends StatelessWidget {
@@ -1112,7 +986,7 @@ class _OfferBanner extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          gradient: ColorPalette.appBarGradient,
+          color: ColorPalette.appBarStart,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.08),

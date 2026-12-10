@@ -14,13 +14,18 @@ import 'package:wavezly/widgets/hk/hk_icon_button.dart';
 class HkAppBar extends StatelessWidget implements PreferredSizeWidget {
   const HkAppBar({
     super.key,
-    required this.title,
+    this.title = '',
+    this.titleWidget,
     this.actions = const [],
     this.onBack,
     this.showBack,
   });
 
   final String title;
+
+  /// Replaces the [title] text when a screen needs more than one line (a
+  /// subtitle) or an inline search field. Styled with [HkText.title].
+  final Widget? titleWidget;
   final List<Widget> actions;
 
   /// Back action; defaults to `Navigator.maybePop`.
@@ -71,12 +76,19 @@ class HkAppBar extends StatelessWidget implements PreferredSizeWidget {
                       : null,
                 ),
                 Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: HkText.title,
-                  ),
+                  child: titleWidget != null
+                      ? DefaultTextStyle(
+                          style: HkText.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          child: titleWidget!,
+                        )
+                      : Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: HkText.title,
+                        ),
                 ),
                 for (final a in actions) ...[a, const SizedBox(width: 4)],
                 const SizedBox(width: 4),

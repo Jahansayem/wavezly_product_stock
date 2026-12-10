@@ -91,3 +91,45 @@ class HkIconButton extends StatelessWidget {
     );
   }
 }
+
+/// The app-bar "⋮" menu: an [HkIconButton] (filled square) that opens a
+/// [PopupMenuButton]'s menu, so overflow menus look like the other actions.
+class HkMenuButton<T> extends StatefulWidget {
+  const HkMenuButton({
+    super.key,
+    required this.itemBuilder,
+    this.onSelected,
+    this.tooltip,
+    this.icon = Icons.more_vert,
+    this.filled = true,
+  });
+
+  final PopupMenuItemBuilder<T> itemBuilder;
+  final PopupMenuItemSelected<T>? onSelected;
+  final String? tooltip;
+  final IconData icon;
+  final bool filled;
+
+  @override
+  State<HkMenuButton<T>> createState() => _HkMenuButtonState<T>();
+}
+
+class _HkMenuButtonState<T> extends State<HkMenuButton<T>> {
+  final _menuKey = GlobalKey<PopupMenuButtonState<T>>();
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<T>(
+      key: _menuKey,
+      itemBuilder: widget.itemBuilder,
+      onSelected: widget.onSelected,
+      enabled: false, // the HkIconButton below opens the menu
+      child: HkIconButton(
+        icon: widget.icon,
+        filled: widget.filled,
+        tooltip: widget.tooltip ?? MaterialLocalizations.of(context).showMenuTooltip,
+        onPressed: () => _menuKey.currentState?.showButtonMenu(),
+      ),
+    );
+  }
+}

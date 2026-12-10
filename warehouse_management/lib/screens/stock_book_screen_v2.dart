@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/features/inventory/screens/update_product_quantity_screen.dart';
 import 'package:wavezly/screens/add_product_screen.dart';
@@ -190,136 +193,43 @@ class _StockBookScreenV2State extends State<StockBookScreenV2> {
 
   @override
   Widget build(BuildContext context) {
-    final isNarrow = MediaQuery.sizeOf(context).width < 390;
     final primaryColor = ColorPalette.tealAccent;
-    final backgroundColor = ColorPalette.gray100;
     final cardColor = ColorPalette.surface;
     final textColor = ColorPalette.slate900;
     final mutedColor = ColorPalette.slate600;
     final borderColor = ColorPalette.slate200;
 
     return Theme(
-      data: ThemeData(
-        textTheme: GoogleFonts.anekBanglaTextTheme(),
-        scaffoldBackgroundColor: backgroundColor,
+      data: Theme.of(context).copyWith(
+        textTheme: GoogleFonts.anekBanglaTextTheme(Theme.of(context).textTheme),
       ),
       child: Scaffold(
-        backgroundColor: backgroundColor,
+        appBar: HkAppBar(
+          title: 'স্টকের হিসাব',
+          actions: [
+            HkIconButton(
+              icon: Icons.history,
+              filled: true,
+              tooltip: 'স্টকের ইতিহাস',
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const StockHistoryScreen()),
+              ),
+            ),
+            HkIconButton(
+              icon: Icons.more_vert,
+              filled: true,
+              tooltip: AppStrings.maybeOf(context).hkMore,
+              onPressed: () {
+                // TODO: Show more options
+              },
+            ),
+          ],
+        ),
         body: Stack(
           children: [
             Column(
               children: [
-                // App Bar
-                Container(
-                  decoration: BoxDecoration(
-                    gradient: ColorPalette.appBarGradient,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.08),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  padding: EdgeInsets.only(
-                    top: 40,
-                    left: isNarrow ? 12 : 16,
-                    right: isNarrow ? 12 : 16,
-                    bottom: 12,
-                  ),
-                  child: Row(
-                    children: [
-                      // Back button
-                      IconButton(
-                        onPressed: () {
-                          Navigator.of(context).maybePop();
-                        },
-                        icon: const Icon(
-                          Icons.arrow_back,
-                          color: Colors.black87,
-                          size: 24,
-                        ),
-                        padding: const EdgeInsets.all(4),
-                        constraints: const BoxConstraints(),
-                      ),
-                      SizedBox(width: isNarrow ? 8 : 12),
-                      // Title (flexible)
-                      Expanded(
-                        child: Text(
-                          'স্টকের হিসাব',
-                          style: GoogleFonts.anekBangla(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black87,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          softWrap: false,
-                        ),
-                      ),
-                      SizedBox(width: isNarrow ? 4 : 8),
-                      // History button (responsive)
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(100),
-                        ),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: isNarrow ? 8 : 12,
-                          vertical: 6,
-                        ),
-                        child: InkWell(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const StockHistoryScreen(),
-                              ),
-                            );
-                          },
-                          child: isNarrow
-                              ? const Icon(
-                                  Icons.history,
-                                  color: Colors.black87,
-                                  size: 16,
-                                )
-                              : Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.history,
-                                      color: Colors.black87,
-                                      size: 16,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      'স্টকের ইতিহাস',
-                                      style: GoogleFonts.anekBangla(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                        color: Colors.black87,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                        ),
-                      ),
-                      SizedBox(width: isNarrow ? 4 : 8),
-                      // More button
-                      IconButton(
-                        onPressed: () {
-                          // TODO: Show more options
-                        },
-                        icon: const Icon(
-                          Icons.more_vert,
-                          color: Colors.black87,
-                        ),
-                        padding: const EdgeInsets.all(4),
-                        constraints: const BoxConstraints(),
-                      ),
-                    ],
-                  ),
-                ),
                 // Scrollable content with StreamBuilder
                 Expanded(
                   child: StreamBuilder<List<Product>>(
@@ -366,9 +276,9 @@ class _StockBookScreenV2State extends State<StockBookScreenV2> {
                         behavior: _NoGlowScrollBehavior(),
                         child: ListView(
                           padding: EdgeInsets.fromLTRB(
+                            HkSpace.screenMargin,
                             16,
-                            16,
-                            16,
+                            HkSpace.screenMargin,
                             120 + MediaQuery.paddingOf(context).bottom,
                           ),
                           children: [

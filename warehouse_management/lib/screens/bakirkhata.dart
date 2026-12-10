@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -103,13 +105,29 @@ class _CustomersPageState extends State<CustomersPage> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    final strings = AppStrings.maybeOf(context);
     return Scaffold(
-      backgroundColor: isDark ? ColorPalette.gray900 : ColorPalette.gray100,
+      appBar: HkAppBar(
+        title: 'বাকির খাতা',
+        actions: [
+          HkIconButton(
+            icon: Icons.picture_as_pdf_outlined,
+            filled: true,
+            tooltip: strings.hkPdf,
+            onPressed: _exportToPdfDocument,
+          ),
+          HkIconButton(
+            icon: Icons.help_outline,
+            filled: true,
+            tooltip: strings.hkHelp,
+            onPressed: _showHelpDialog,
+          ),
+        ],
+      ),
       body: Stack(
         children: [
           CustomScrollView(
             slivers: [
-              _buildStickyHeader(isDark),
               _buildSummarySection(),
               _buildStickySearchBar(isDark),
               _buildCountsSection(),
@@ -133,76 +151,6 @@ class _CustomersPageState extends State<CustomersPage> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  // Sticky header with gradient
-  Widget _buildStickyHeader(bool isDark) {
-    return SliverAppBar(
-      pinned: true,
-      elevation: 2,
-      toolbarHeight: 64,
-      backgroundColor: Colors.transparent,
-      automaticallyImplyLeading: false,
-      flexibleSpace: Container(
-        decoration: const BoxDecoration(
-          gradient: ColorPalette.appBarGradient,
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Colors.black87),
-                  onPressed: () => Navigator.pop(context),
-                  padding: const EdgeInsets.all(8),
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    'বাকির খাতা',
-                    style: GoogleFonts.hindSiliguri(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black87,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                _buildPDFButton(),
-                _buildHelpButton(),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // PDF export button
-  Widget _buildPDFButton() {
-    return InkWell(
-      onTap: _exportToPdfDocument,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.picture_as_pdf, size: 20, color: Colors.black87),
-            const SizedBox(height: 2),
-            Text(
-              'PDF',
-              style: GoogleFonts.hindSiliguri(
-                fontSize: 9,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -254,28 +202,6 @@ class _CustomersPageState extends State<CustomersPage> {
         ),
       );
     }
-  }
-
-  // Help button
-  Widget _buildHelpButton() {
-    return Container(
-      margin: const EdgeInsets.only(right: 8),
-      child: Material(
-        color: ColorPalette.bakirHelpBlue,
-        shape: const CircleBorder(),
-        child: InkWell(
-          onTap: _showHelpDialog,
-          customBorder: const CircleBorder(),
-          child: Container(
-            width: 32,
-            height: 32,
-            alignment: Alignment.center,
-            child:
-                const Icon(Icons.help_outline, color: Colors.white, size: 18),
-          ),
-        ),
-      ),
-    );
   }
 
   // Summary section

@@ -22,7 +22,7 @@ class BakirSearchFilterBar extends StatelessWidget {
 
     return Container(
       color: isDark ? ColorPalette.gray900 : ColorPalette.gray100,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       child: Row(
         children: [
           // Search input with filter button
