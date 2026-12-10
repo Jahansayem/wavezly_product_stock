@@ -47,7 +47,9 @@ create policy tutorial_videos_read_active
   to authenticated
   using (active);
 
-revoke insert, update, delete on public.tutorial_videos from anon, authenticated;
+-- Supabase's default grants include TRUNCATE, TRIGGER and REFERENCES, and
+-- RLS does not stop TRUNCATE, so drop everything and grant only SELECT.
+revoke all on public.tutorial_videos from anon, authenticated;
 grant select on public.tutorial_videos to authenticated;
 
 -- No seed rows: there are no Halkhata tutorial videos yet, so every card stays
