@@ -24,3 +24,6 @@ String onlineStoreUrl(String? shopName, String? userId) =>
 /// Store address without the scheme, for display.
 String onlineStoreHost(String? shopName, String? userId) =>
     '${onlineStoreSlug(shopName, userId)}.$kOnlineStoreDomain';
+
+/// Address of a saved store from its slug.
+String onlineStoreUrlForSlug(String slug) => 'https://$slug.$kOnlineStoreDomain';

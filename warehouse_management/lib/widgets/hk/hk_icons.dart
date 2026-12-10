@@ -150,6 +150,20 @@ enum HkIcons {
     'রিসাইকেল বিন',
     'Recycle bin: a bin with a restore arrow.',
   ),
+  appTraining(
+    'app_training',
+    Icons.school_outlined,
+    HkIconKind.tile,
+    'অ্যাপ ট্রেইনিং',
+    'App training: a phone with a play button and a graduation cap.',
+  ),
+  growthPartner(
+    'growth_partner',
+    Icons.handshake_outlined,
+    HkIconKind.tile,
+    'গ্রোথ পার্টনার',
+    'Growth partner: a handshake over a small rising chart.',
+  ),
 
   // কেনা / বেচা
   buy(

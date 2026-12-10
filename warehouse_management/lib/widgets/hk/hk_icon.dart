@@ -37,11 +37,19 @@ class HkIcon extends StatelessWidget {
   static Future<Set<String>>? _assets;
   static Set<String>? _resolvedAssets;
 
-  static Future<Set<String>> _loadAssets() {
-    return _assets ??= AssetManifest.loadFromAssetBundle(rootBundle)
-        .then((m) => m.listAssets().toSet())
-        .catchError((Object _) => <String>{})
-        .then((set) => _resolvedAssets = set);
+  static Future<Set<String>> _loadAssets() => _assets ??= _readManifest();
+
+  // Plain async/await on purpose: once the manifest is cached the bundle
+  // returns a SynchronousFuture, whose catchError() never completes.
+  static Future<Set<String>> _readManifest() async {
+    Set<String> set;
+    try {
+      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      set = manifest.listAssets().toSet();
+    } catch (_) {
+      set = <String>{};
+    }
+    return _resolvedAssets = set;
   }
 
   /// Whether the SVG for [icon] is bundled, once the manifest has loaded.

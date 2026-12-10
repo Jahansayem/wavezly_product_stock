@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wavezly/screens/debug/hk_icon_gallery_screen.dart';
 import 'package:wavezly/widgets/hk/hk_icon.dart';
@@ -87,5 +88,18 @@ void main() {
       );
     }
     expect(find.text('fallback'), findsNWidgets(HkIcons.values.length));
+  });
+
+  testWidgets('real manifest resolves even when the bundle has cached it',
+      (tester) async {
+    // A cached manifest comes back as a SynchronousFuture; the lookup used to
+    // chain catchError() on it, which never completes, so icons never drew.
+    HkIcon.debugSetAssets(null);
+    final has = await tester.runAsync(() async {
+      await AssetManifest.loadFromAssetBundle(rootBundle); // warm the cache
+      return HkIcon.hasArtwork(HkIcons.cashbox)
+          .timeout(const Duration(seconds: 5));
+    });
+    expect(has, isFalse); // no SVGs are bundled yet
   });
 }

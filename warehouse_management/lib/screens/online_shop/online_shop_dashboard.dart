@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/app/app_theme.dart';
-import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -13,7 +11,6 @@ import 'package:wavezly/functions/toast.dart';
 import 'package:wavezly/screens/online_shop/order_list_screen.dart';
 import 'package:wavezly/models/online_store.dart';
 import 'package:wavezly/screens/marketing/marketing_screen.dart';
-import 'package:wavezly/screens/notifications_screen.dart';
 import 'package:wavezly/screens/online_shop/online_products_screen.dart';
 import 'package:wavezly/screens/online_shop/store_settings_screen.dart';
 import 'package:wavezly/services/app_lock_service.dart';
@@ -64,7 +61,9 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
   String get _storeHost => _store != null
       ? '${_store!.slug}.$kOnlineStoreDomain'
       : onlineStoreHost(_shopName, _userId);
-  String get _storeUrl => 'https://$_storeHost';
+  String get _storeUrl => _store != null
+      ? onlineStoreUrlForSlug(_store!.slug)
+      : 'https://$_storeHost';
   bool get _isLive => _store?.isLive ?? _onlineProducts > 0;
 
   @override
@@ -270,36 +269,7 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: HkAppBar(
-        showBack: false,
-        titleWidget: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              _shopName ?? 'হালখাতা ম্যানেজার',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: HkText.title.copyWith(height: 1.2),
-            ),
-            Text(
-              'অনলাইন শপ',
-              style: HkText.body.copyWith(fontSize: 12, height: 1.2),
-            ),
-          ],
-        ),
-        actions: [
-          HkIconButton(
-            icon: Icons.notifications_outlined,
-            filled: true,
-            tooltip: AppStrings.maybeOf(context).hkNotifications,
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const NotificationsScreen()),
-            ),
-          ),
-        ],
-      ),
+      // The shared tab header comes from MainNavigation.
       body: RefreshIndicator(
         color: _primary,
         onRefresh: _load,

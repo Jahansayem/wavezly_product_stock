@@ -13,7 +13,11 @@ class DashboardSummary {
   final double monthSales;
   final double todayExpenses;
   final double monthExpenses;
+  /// বাকি দিয়েছি: credit given to customers (to receive).
   final double duesGiven;
+
+  /// বাকি নিয়েছি: credit taken from suppliers (to give).
+  final double duesTaken;
   final int stockCount;
   final String? lastBackupTime;
   final String? shopName;
@@ -25,6 +29,7 @@ class DashboardSummary {
     required this.todayExpenses,
     required this.monthExpenses,
     required this.duesGiven,
+    this.duesTaken = 0,
     required this.stockCount,
     this.lastBackupTime,
     this.shopName,
@@ -120,6 +125,7 @@ class DashboardService {
         todayExpenses: todayExpenses,
         monthExpenses: monthExpenses,
         duesGiven: toReceive,
+        duesTaken: toGive,
         stockCount: stockCount,
         shopName: shopName,
         lastBackupTime: lastBackupTime,
@@ -238,6 +244,7 @@ class DashboardService {
             todayExpenses: cachedSummary.todayExpenses,
             monthExpenses: cachedSummary.monthExpenses,
             duesGiven: cachedSummary.duesGiven,
+            duesTaken: cachedSummary.duesTaken,
             stockCount: cachedSummary.stockCount,
             lastBackupTime: isoTimestamp,
             shopName: cachedSummary.shopName,
@@ -285,6 +292,7 @@ class DashboardService {
         todayExpenses: (cacheData['todayExpenses'] as num?)?.toDouble() ?? 0.0,
         monthExpenses: (cacheData['monthExpenses'] as num?)?.toDouble() ?? 0.0,
         duesGiven: (cacheData['duesGiven'] as num?)?.toDouble() ?? 0.0,
+        duesTaken: (cacheData['duesTaken'] as num?)?.toDouble() ?? 0.0,
         stockCount: (cacheData['stockCount'] as num?)?.toInt() ?? 0,
         shopName: cacheData['shopName'] as String?,
         lastBackupTime: cacheData['lastBackupTime'] as String?,
@@ -306,6 +314,7 @@ class DashboardService {
         'todayExpenses': summary.todayExpenses,
         'monthExpenses': summary.monthExpenses,
         'duesGiven': summary.duesGiven,
+        'duesTaken': summary.duesTaken,
         'stockCount': summary.stockCount,
         'shopName': summary.shopName,
         'lastBackupTime': summary.lastBackupTime,

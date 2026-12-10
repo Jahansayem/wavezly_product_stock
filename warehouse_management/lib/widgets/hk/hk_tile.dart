@@ -24,6 +24,7 @@ class HkTile extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.style = HkTileStyle.plain,
+    this.iconSize = HkTile.defaultIconSize,
   });
 
   final Widget icon;
@@ -31,8 +32,12 @@ class HkTile extends StatelessWidget {
   final VoidCallback? onTap;
   final HkTileStyle style;
 
-  /// Drawn icon size callers should use.
-  static const double iconSize = 34;
+  /// Box the [icon] is centred in; pass the same size to the icon itself.
+  /// কেনা/বেচা use 28.
+  final double iconSize;
+
+  /// Drawn icon size for section-grid tiles (32–36dp).
+  static const double defaultIconSize = 34;
   static const double width = 99;
   static const double height = 77;
 

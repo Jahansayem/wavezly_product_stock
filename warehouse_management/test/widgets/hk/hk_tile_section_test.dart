@@ -6,7 +6,7 @@ import 'package:wavezly/widgets/hk/hk.dart';
 import '_harness.dart';
 
 HkTile _tile(String label, [VoidCallback? onTap]) => HkTile(
-      icon: const Icon(Icons.inventory_2_outlined, size: HkTile.iconSize),
+      icon: const Icon(Icons.inventory_2_outlined, size: HkTile.defaultIconSize),
       label: label,
       onTap: onTap,
     );
@@ -22,7 +22,7 @@ void main() {
         child: SizedBox(
           width: 99,
           child: HkTile(
-            icon: Icon(Icons.store, size: HkTile.iconSize),
+            icon: Icon(Icons.store, size: HkTile.defaultIconSize),
             label: 'অনেক লম্বা একটা নাম যা দুই লাইনে আঁটবে না কোনোভাবেই',
             onTap: null,
             style: HkTileStyle.filled,
@@ -70,5 +70,31 @@ void main() {
         31 + 1 + 4);
     await tester.tap(find.text('T4'));
     expect(tapped, 'T4');
+  });
+
+  testWidgets('tile iconSize sets the icon box (কেনা/বেচা use 28)',
+      (tester) async {
+    await pumpHk(
+      tester,
+      const Center(
+        child: SizedBox(
+          width: 182,
+          child: HkTile(
+            icon: Icon(Icons.add_shopping_cart, size: 28),
+            label: 'কেনা',
+            onTap: null,
+            style: HkTileStyle.filled,
+            iconSize: 28,
+          ),
+        ),
+      ),
+    );
+    final iconBox = find.ancestor(
+      of: find.byIcon(Icons.add_shopping_cart),
+      matching: find.byType(SizedBox),
+    );
+    expect(tester.getSize(iconBox.first), const Size(28, 28));
+    expect(const HkTile(icon: SizedBox(), label: 'x', onTap: null).iconSize,
+        HkTile.defaultIconSize);
   });
 }

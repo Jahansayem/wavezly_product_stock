@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:wavezly/app/app_theme.dart';
-import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wavezly/models/partner_service.dart';
@@ -158,7 +157,7 @@ class _ExtraIncomeScreenState extends State<ExtraIncomeScreen> {
   Widget build(BuildContext context) {
     final services = _services;
     return Scaffold(
-      appBar: const HkAppBar(title: 'বাড়তি আয়', showBack: false),
+      // The shared tab header comes from MainNavigation.
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView(

@@ -52,7 +52,7 @@ generic chat bubble with a headset, not the WhatsApp logo.
 - Use the exact file names below (lower-case, underscores), and deliver them
   into `assets/icons/hk/`.
 
-## File list (63 icons)
+## File list (65 icons)
 
 ### খাতা সমূহ (home, 4 tiles)
 
@@ -72,7 +72,7 @@ generic chat bubble with a headset, not the WhatsApp logo.
 | `stock_book.svg` | স্টকের হিসাব | Stock: stacked boxes on a shelf. |
 | `business_report.svg` | ব্যবসার রিপোর্ট | Business report: a sheet with a rising bar chart. |
 
-### অন্যান্য (home, 9 tiles)
+### অন্যান্য (home, 11 tiles)
 
 | File | Used for | Description |
 |---|---|---|
@@ -85,6 +85,8 @@ generic chat bubble with a headset, not the WhatsApp logo.
 | `printer.svg` | প্রিন্টার | Receipt printer: a small printer with a slip coming out. |
 | `capital.svg` | পুঁজি | Capital: a wallet with a coin. |
 | `recycle_bin.svg` | রিসাইকেল বিন | Recycle bin: a bin with a restore arrow. |
+| `app_training.svg` | অ্যাপ ট্রেইনিং | App training: a phone with a play button and a graduation cap. |
+| `growth_partner.svg` | গ্রোথ পার্টনার | Growth partner: a handshake over a small rising chart. |
 
 ### কেনা / বেচা (home, big buttons)
 

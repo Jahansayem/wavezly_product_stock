@@ -583,6 +583,94 @@ class AppStrings {
       _text('সর্বশেষ ব্যাকআপঃ $time', 'Last backup: $time');
   String get hkTutorialPrompt => _text(
       'চলুন শিখে নেই কিভাবে এই ফিচারটি কাজ করে', "Let's learn how this feature works");
+
+  // ---- F5: home ------------------------------------------------------------
+  String get homeDemoShop => _text('ডেমো শপ দেখুন', 'View demo shop');
+  String get homeDemoShopClose =>
+      _text('ডেমো শপ ব্যানার বন্ধ করুন', 'Close demo shop banner');
+  String get homeDemoShopFailed =>
+      _text('শপ খোলা যায়নি', 'Could not open the shop');
+  String get homeOnboardingIntro => _text(
+        'হালখাতা অ্যাপ কিভাবে আপনার ব্যবসায় সাহায্য করবে, নিচের ধাপগুলো কমপ্লিট করলে বুঝতে পারবেন',
+        'Complete the steps below to see how Halkhata helps your business',
+      );
+  String homeOnboardingPercent(String percent) =>
+      _text('$percent % সম্পন্ন', '$percent % complete');
+  String get onboardingProductTitle =>
+      _text('প্রথম পণ্য যোগ করুন', 'Add your first product');
+  String get onboardingProductBody => _text(
+      'পণ্য যোগ করলে স্টক ও বিক্রির হিসাব নিজে থেকেই হবে।',
+      'Stock and sales are tracked once you add products.');
+  String get onboardingProductAction => _text('পণ্য যোগ করুন', 'Add product');
+  String get onboardingSaleTitle =>
+      _text('প্রথম বিক্রি করুন', 'Make your first sale');
+  String get onboardingSaleBody => _text(
+      'বিক্রি লিখে রাখলে দিন শেষে লাভ-ক্ষতি দেখতে পাবেন।',
+      'Record sales to see your profit at the end of the day.');
+  String get onboardingSaleAction => _text('বিক্রি করুন', 'Sell now');
+  String get onboardingDueTitle =>
+      _text('প্রথম বাকি লিখুন', 'Record your first due');
+  String get onboardingDueBody => _text(
+      'কাস্টমারের বাকি লিখে রাখুন, তাগাদা দিতে সুবিধা হবে।',
+      'Keep customer dues here and remind them easily.');
+  String get onboardingDueAction => _text('বাকির খাতা', 'Due book');
+  String get onboardingProfileTitle =>
+      _text('দোকানের প্রোফাইল সাজান', 'Set up your shop profile');
+  String get onboardingProfileBody => _text(
+      'দোকানের ঠিকানা দিলে রশিদ ও বিজনেস কার্ডে দেখাবে।',
+      'Your address appears on receipts and the business card.');
+  String get onboardingProfileAction =>
+      _text('প্রোফাইল এডিট করুন', 'Edit profile');
+  String get onboardingBackupTitle =>
+      _text('ডাটা ব্যাকআপ নিন', 'Back up your data');
+  String get onboardingBackupBody => _text(
+      'ব্যাকআপ থাকলে ফোন হারালেও হিসাব হারাবে না।',
+      'With a backup your records are safe even if you lose the phone.');
+  String get onboardingBackupAction => _text('ব্যাকআপ নিন', 'Back up now');
+  String get homeBalance => _text('ব্যালেন্স', 'Balance');
+  String get homeTodaySales => _text('আজকের বিক্রি', "Today's sales");
+  String get homeMonthSales => _text('এই মাসের বিক্রি', "This month's sales");
+  String get homeTodayExpense => _text('আজকের ব্যয়', "Today's expense");
+  String get homeMonthExpense => _text('এই মাসের ব্যয়', "This month's expense");
+  String get homeDue => _text('বাকি', 'Due');
+  String get homeDueGiven => _text('দিয়েছি', 'Given');
+  String get homeDueTaken => _text('নিয়েছি', 'Taken');
+  String get homeStockCount => _text('স্টক সংখ্যা', 'Stock count');
+  String get homeDay => _text('দিন', 'Day');
+  String get homeMonth => _text('মাস', 'Month');
+  String get homeSell => _text('বেচা', 'Sell');
+  String get homeBooksSection => _text('খাতা সমূহ', 'Books');
+  String get homeBusinessSection =>
+      _text('আপনার ব্যবসার জন্য', 'For your business');
+  String get homeOtherSection => _text('অন্যান্য', 'Other');
+  String get homeDueBook => _text('বাকির খাতা', 'Due book');
+  String get homeExpenseBook => _text('খরচের খাতা', 'Expense book');
+  String get homeExpiredProducts =>
+      _text('মেয়াদোত্তীর্ণ পণ্য', 'Expired products');
+  String get homeStockBook => _text('স্টকের হিসাব', 'Stock book');
+  String get homeTopUp => _text('টপ আপ', 'Top up');
+  String get homeBusinessReport => _text('ব্যবসার রিপোর্ট', 'Business report');
+  String get homeCashbox => _text('ক্যাশবক্স', 'Cashbox');
+  String get homeWarranty => _text('ওয়ারেন্টি', 'Warranty');
+  String get homeMarketing => _text('মার্কেটিং', 'Marketing');
+  String get homeContacts => _text('যোগাযোগ', 'Contacts');
+  String get homeAppAccess => _text('অ্যাপ অ্যাক্সেস', 'App access');
+  String get homePrinter => _text('প্রিন্টার', 'Printer');
+  String get homeCapital => _text('পুঁজি', 'Capital');
+  String get homeAppTraining => _text('অ্যাপ ট্রেইনিং', 'App training');
+  String get homeGrowthPartner => _text('গ্রোথ পার্টনার', 'Growth partner');
+  String get homeRecycleBin => _text('রিসাইকেল বিন', 'Recycle bin');
+  String get homeLiveChatLine1 => _text('যেকোনো প্রয়োজনে', 'Need anything?');
+  String get homeLiveChatLine2 => _text(
+      'এক্সপার্টের কাছ থেকে সহায়তা নিন', 'Get help from an expert');
+  String get homeLiveChat => _text('লাইভ চ্যাট', 'Live chat');
+  String get homeNoPermission =>
+      _text('এই ফিচারে আপনার অনুমতি নেই', "You don't have access to this");
+  String get comingSoonTitle => _text('শীঘ্রই আসছে', 'Coming soon');
+  String comingSoonBody(String feature) => _text(
+      '$feature ফিচারটি নিয়ে আমরা কাজ করছি। খুব শীঘ্রই এটি চালু হবে।',
+      "We're working on $feature. It will be available soon.");
+  String get ok => _text('ঠিক আছে', 'OK');
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {
