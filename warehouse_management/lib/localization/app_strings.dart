@@ -551,6 +551,29 @@ class AppStrings {
   String dueUntil(String date) => _text('$date পর্যন্ত', 'until $date');
   String get dueNoTransactions => _text('কোনো লেনদেন নেই', 'No transactions');
 
+  // ---- F10: expense screen ------------------------------------------------
+  String get expenseTitle => _text('খরচ', 'Expense');
+  String get expenseTotal => _text('মোট খরচ', 'Total expense');
+  String get expenseList => _text('ব্যয়ের তালিকা', 'Expense list');
+  String get expenseLastMonth => _text('গত মাসের তুলনা', 'Vs last month');
+  String get expenseNoChange => _text('পরিবর্তন নেই', 'No change');
+  String get expenseNoPrevious =>
+      _text('গত মাসে খরচ ছিল না', 'No expense last month');
+  String expenseMore(String percent) =>
+      _text('$percent% বেশি', '$percent% more');
+  String expenseLess(String percent) =>
+      _text('$percent% কম', '$percent% less');
+  String get expenseNew => _text('নতুন খরচ', 'New expense');
+  String get expenseAddCategory => _text('খরচের খাত', 'Expense type');
+  String get expenseSearchHint => _text('খোজ করুন', 'Search');
+  String get expenseNoMatch =>
+      _text('কোনো খরচের খাত পাওয়া যায়নি', 'No expense type found');
+  String expenseLoadError(String error) => _text(
+      'ডেটা লোড করতে সমস্যা হয়েছে: $error', 'Could not load data: $error',);
+  String expenseCategoryError(String error) => _text(
+      'খরচের খাত তৈরি করা যায়নি: $error',
+      'Could not create the expense type: $error',);
+
   // ---- F1: screen titles that match their Home tiles ---------------------
   String get productListTitle => _text('প্রোডাক্ট লিস্ট', 'Product list');
   String get addProduct => _text('প্রোডাক্ট যুক্ত করুন', 'Add product');

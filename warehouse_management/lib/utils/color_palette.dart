@@ -147,6 +147,7 @@ mixin ColorPalette {
   static const Color yellow600 = Color(0xFFCA8A04);
   @Deprecated('Use appBarStart')
   static const Color primaryYellow = appBarStart;
+  static const Color green100 = Color(0xFFDCFCE7);
   static const Color green500 = Color(0xFF22C55E);
   static const Color navOrange = Color(0xFFF97316);
   static const Color navBlue = Color(0xFF3B82F6);

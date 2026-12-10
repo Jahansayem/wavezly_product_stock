@@ -1,22 +1,87 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:wavezly/localization/app_strings.dart';
+import 'package:intl/intl.dart';
 import 'package:wavezly/app/app_theme.dart';
-import 'package:wavezly/widgets/hk/hk.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/models/expense_category.dart';
+import 'package:wavezly/screens/category_creation_screen.dart';
+import 'package:wavezly/screens/expense_entry_screen.dart';
+import 'package:wavezly/screens/expense_list_screen.dart';
 import 'package:wavezly/services/expense_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
-import 'package:wavezly/screens/expense_entry_screen.dart';
-import 'package:wavezly/screens/expense_list_screen.dart';
-import 'package:wavezly/screens/category_creation_screen.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
+import 'package:wavezly/widgets/hk/hk_icon.dart';
 
-/// Expense Management Screen V3 - Matching Google Stitch Design
-/// Primary color: #009688 (Teal), Material 3 design with Hind Siliguri font
+/// Illustrated tile icon for an expense category's stored Material icon name.
+HkIcons expenseIconFor(String iconName) {
+  switch (iconName) {
+    case 'payments':
+      return HkIcons.expenseSalary;
+    case 'inventory_2':
+      return HkIcons.expensePurchase;
+    case 'receipt':
+      return HkIcons.expenseBill;
+    case 'storefront':
+      return HkIcons.expenseRent;
+    case 'local_shipping':
+      return HkIcons.expenseTransport;
+    default:
+      return HkIcons.expenseDefault;
+  }
+}
+
+/// Starter categories বেতন, কেনা, বিল, ভাড়া. They have no id: the first tap
+/// saves one as a user category (see
+/// [_ExpenseManagementScreenV3State._openDefault]).
+List<ExpenseCategory> defaultExpenseCategories() => [
+      ExpenseCategory(
+        name: 'Salary',
+        nameBengali: 'বেতন',
+        iconName: 'payments',
+        iconColor: 'emerald600',
+        bgColor: 'emerald100',
+      ),
+      ExpenseCategory(
+        name: 'Purchase',
+        nameBengali: 'কেনা',
+        iconName: 'inventory_2',
+        iconColor: 'orange600',
+        bgColor: 'orange100',
+      ),
+      ExpenseCategory(
+        name: 'Bill',
+        nameBengali: 'বিল',
+        iconName: 'receipt',
+        iconColor: 'blue600',
+        bgColor: 'blue100',
+      ),
+      ExpenseCategory(
+        name: 'Rent',
+        nameBengali: 'ভাড়া',
+        iconName: 'storefront',
+        iconColor: 'purple600',
+        bgColor: 'purple100',
+      ),
+    ];
+
+/// The grid's categories: the saved ones, then each default whose name is
+/// not saved yet, so tapping one default does not hide the others.
+List<ExpenseCategory> withDefaultExpenseCategories(
+  List<ExpenseCategory> saved,
+) {
+  final names = saved.map((c) => c.nameBengali).toSet();
+  return [
+    ...saved,
+    ...defaultExpenseCategories().where((d) => !names.contains(d.nameBengali)),
+  ];
+}
+
+/// খরচ: month summary, then a grid of expense categories. Tapping a
+/// category opens the add form with that category chosen.
 class ExpenseManagementScreenV3 extends StatefulWidget {
-  const ExpenseManagementScreenV3({Key? key}) : super(key: key);
+  const ExpenseManagementScreenV3({super.key});
 
   @override
   State<ExpenseManagementScreenV3> createState() =>
@@ -28,11 +93,11 @@ class _ExpenseManagementScreenV3State extends State<ExpenseManagementScreenV3> {
   final ExpenseService _expenseService = ExpenseService();
 
   List<ExpenseCategory> _categories = [];
-  List<ExpenseCategory> _filteredCategories = [];
   double _currentMonthTotal = 0.0;
   double _previousMonthTotal = 0.0;
   bool _isLoading = true;
   bool _isRefreshing = false;
+  bool _isCreatingDefault = false;
   int _requestId = 0;
   StreamSubscription<int>? _expenseChangesSubscription;
   StreamSubscription<int>? _categoryChangesSubscription;
@@ -41,7 +106,7 @@ class _ExpenseManagementScreenV3State extends State<ExpenseManagementScreenV3> {
   void initState() {
     super.initState();
     _loadData();
-    _searchController.addListener(_filterCategories);
+    _searchController.addListener(_onSearchChanged);
     _expenseChangesSubscription =
         _expenseService.watchExpenseChanges().listen((_) {
       if (mounted) {
@@ -68,11 +133,10 @@ class _ExpenseManagementScreenV3State extends State<ExpenseManagementScreenV3> {
     // Increment request ID to track this specific load operation
     final currentRequestId = ++_requestId;
 
-    // Set appropriate loading flag
     if (mounted) {
       setState(() {
         if (_categories.isEmpty) {
-          _isLoading = true;
+          _isLoading = !isRefresh;
         } else {
           _isRefreshing = isRefresh;
         }
@@ -80,12 +144,10 @@ class _ExpenseManagementScreenV3State extends State<ExpenseManagementScreenV3> {
     }
 
     try {
-      // Fetch categories and month totals in parallel
-      // Use forceRefresh for explicit user-initiated refreshes
       final results = await Future.wait([
         _expenseService.getCategories(forceRefresh: isRefresh),
         _expenseService.getCurrentAndPreviousMonthTotals(
-            forceRefresh: isRefresh),
+            forceRefresh: isRefresh,),
       ]);
 
       final categories = results[0] as List<ExpenseCategory>;
@@ -95,7 +157,6 @@ class _ExpenseManagementScreenV3State extends State<ExpenseManagementScreenV3> {
       if (mounted && currentRequestId == _requestId) {
         setState(() {
           _categories = categories;
-          _filteredCategories = categories;
           _currentMonthTotal = totals['current'] ?? 0.0;
           _previousMonthTotal = totals['previous'] ?? 0.0;
           _isLoading = false;
@@ -103,38 +164,72 @@ class _ExpenseManagementScreenV3State extends State<ExpenseManagementScreenV3> {
         });
       }
     } catch (e) {
-      // Only show error if this is still the latest request
       if (mounted && currentRequestId == _requestId) {
         setState(() {
           _isLoading = false;
           _isRefreshing = false;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'ডেটা লোড করতে সমস্যা হয়েছে: $e',
-              style: GoogleFonts.anekBangla(),
-            ),
-            backgroundColor: ColorPalette.red500,
-          ),
-        );
+        _showError(AppStrings.of(context).expenseLoadError('$e'));
       }
     }
   }
 
-  void _filterCategories() {
-    final query = _searchController.text.toLowerCase();
-    setState(() {
-      if (query.isEmpty) {
-        _filteredCategories = _categories;
-      } else {
-        _filteredCategories = _categories.where((category) {
-          return category.nameBengali.toLowerCase().contains(query) ||
-              (category.descriptionBengali?.toLowerCase().contains(query) ??
-                  false);
-        }).toList();
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: ColorPalette.red500,
+      ),
+    );
+  }
+
+  void _onSearchChanged() => setState(() {});
+
+  /// [withDefaultExpenseCategories], filtered by the search text.
+  List<ExpenseCategory> get _visibleCategories {
+    final source = withDefaultExpenseCategories(_categories);
+    final query = _searchController.text.trim().toLowerCase();
+    if (query.isEmpty) return source;
+    return source.where((category) {
+      return category.nameBengali.toLowerCase().contains(query) ||
+          category.name.toLowerCase().contains(query) ||
+          (category.descriptionBengali?.toLowerCase().contains(query) ??
+              false);
+    }).toList();
+  }
+
+  void _onTileTap(ExpenseCategory category) {
+    if (category.id == null) {
+      _openDefault(category);
+    } else {
+      _onCategoryTap(category);
+    }
+  }
+
+  /// Saves a default category (unless one with the same name exists by now)
+  /// so the expense is stored under its id, then opens the add form.
+  Future<void> _openDefault(ExpenseCategory category) async {
+    if (_isCreatingDefault) return;
+    setState(() => _isCreatingDefault = true);
+    try {
+      final existing = await _expenseService.getCategories(forceRefresh: true);
+      ExpenseCategory? saved;
+      for (final c in existing) {
+        if (c.nameBengali == category.nameBengali) {
+          saved = c;
+          break;
+        }
       }
-    });
+      saved ??= await _expenseService.createCategory(category);
+      if (!mounted) return;
+      _onCategoryTap(saved);
+    } catch (e) {
+      if (mounted) {
+        _showError(AppStrings.of(context).expenseCategoryError('$e'));
+      }
+    } finally {
+      if (mounted) setState(() => _isCreatingDefault = false);
+    }
   }
 
   void _onCategoryTap(ExpenseCategory category) {
@@ -144,19 +239,6 @@ class _ExpenseManagementScreenV3State extends State<ExpenseManagementScreenV3> {
         builder: (_) => ExpenseEntryScreen(preSelectedCategory: category),
       ),
     ).then((result) {
-      // Only reload if data was modified (result == true)
-      if (result == true) {
-        _loadData(isRefresh: true);
-      }
-    });
-  }
-
-  void _onAddExpenseTap() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const ExpenseEntryScreen()),
-    ).then((result) {
-      // Only reload if data was modified (result == true)
       if (result == true) {
         _loadData(isRefresh: true);
       }
@@ -168,7 +250,6 @@ class _ExpenseManagementScreenV3State extends State<ExpenseManagementScreenV3> {
       context,
       MaterialPageRoute(builder: (_) => const ExpenseListScreen()),
     ).then((result) {
-      // Only reload if data was modified (result == true)
       if (result == true) {
         _loadData(isRefresh: true);
       }
@@ -180,38 +261,16 @@ class _ExpenseManagementScreenV3State extends State<ExpenseManagementScreenV3> {
       context,
       MaterialPageRoute(builder: (_) => const CategoryCreationScreen()),
     ).then((result) {
-      // Only reload if data was modified (result == true)
       if (result == true) {
         _loadData(isRefresh: true);
       }
     });
   }
 
-  void _onFilterTap() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const ExpenseListScreen()),
-    ).then((result) {
-      // Only reload if data was modified (result == true)
-      if (result == true) {
-        _loadData(isRefresh: true);
-      }
-    });
-  }
-
-  String _formatBengaliNumber(double number) {
-    final bengaliDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-    final intValue = number.abs().round();
-    final formatted = intValue.toString().split('').map((d) {
-      final digit = int.tryParse(d);
-      return digit != null ? bengaliDigits[digit] : d;
-    }).join('');
-    return number < 0 ? '-$formatted' : formatted;
-  }
-
-  String _getCurrentMonthName() {
+  String _currentMonthName(AppStrings strings) {
     final now = DateTime.now();
-    final banglaMonths = [
+    if (strings.isEnglish) return DateFormat('MMMM, yyyy', 'en').format(now);
+    const banglaMonths = [
       'জানুয়ারি',
       'ফেব্রুয়ারি',
       'মার্চ',
@@ -223,204 +282,156 @@ class _ExpenseManagementScreenV3State extends State<ExpenseManagementScreenV3> {
       'সেপ্টেম্বর',
       'অক্টোবর',
       'নভেম্বর',
-      'ডিসেম্বর'
+      'ডিসেম্বর',
     ];
-    return '${banglaMonths[now.month - 1]} ${_formatBengaliNumber(now.year.toDouble())}';
+    return '${banglaMonths[now.month - 1]}, '
+        '${NumberFormatter.formatIntToBengali(now.year)}';
   }
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     return Scaffold(
-      appBar: _buildAppBar(),
-      body: Stack(
-        children: [
-          _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : RefreshIndicator(
-                  onRefresh: () => _loadData(isRefresh: true),
-                  child: _buildBody(),
-                ),
-
-          // Bottom FAB
-          Positioned(
-            left: HkSpace.screenMargin,
-            right: HkSpace.screenMargin,
-            bottom: 24,
-            child: _BottomAddButton(onTap: _onAddExpenseTap),
+      backgroundColor: ColorPalette.canvas,
+      appBar: HkAppBar(
+        title: strings.expenseTitle,
+        actions: [
+          HkIconButton(
+            icon: Icons.help_outline,
+            filled: true,
+            tooltip: strings.hkHelp,
+            onPressed: () {
+              // TODO: Show help dialog
+            },
           ),
         ],
       ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: () => _loadData(isRefresh: true),
+              child: _buildBody(strings),
+            ),
     );
   }
 
-  PreferredSizeWidget _buildAppBar() {
-    return HkAppBar(
-      title: 'খরচ',
-      actions: [
-        HkIconButton(
-          icon: Icons.help_outline,
-          filled: true,
-          tooltip: AppStrings.maybeOf(context).hkHelp,
-          onPressed: () {
-            // TODO: Show help dialog
-          },
+  Widget _buildBody(AppStrings strings) {
+    final visible = _visibleCategories;
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(
+        horizontal: HkSpace.screenMargin,
+        vertical: 12,
+      ),
+      children: [
+        Stack(
+          children: [
+            _SummaryCard(
+              monthName: _currentMonthName(strings),
+              currentTotal: _currentMonthTotal,
+              previousTotal: _previousMonthTotal,
+              onExpenseListTap: _onExpenseListTap,
+            ),
+            if (_isRefreshing)
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: ColorPalette.surface.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(HkRadius.card),
+                  ),
+                  child: const Center(
+                    child: SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                strings.expenseNew,
+                style: HkText.body.copyWith(fontSize: 16),
+              ),
+            ),
+            SizedBox(
+              width: 140,
+              child: HkOutlinedButton(
+                icon: Icons.add,
+                label: strings.expenseAddCategory,
+                onPressed: _onNewCategoryTap,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        HkSearchField(
+          hint: strings.expenseSearchHint,
+          controller: _searchController,
+        ),
+        const SizedBox(height: 16),
+        if (visible.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 32),
+            child: Text(
+              strings.expenseNoMatch,
+              textAlign: TextAlign.center,
+              style: HkText.body.copyWith(color: AppTheme.textSecondary),
+            ),
+          )
+        else
+          ExpenseCategoryGrid(
+            categories: visible,
+            onTap: _isCreatingDefault ? null : _onTileTap,
+          ),
+        const SizedBox(height: 24),
       ],
     );
   }
+}
 
-  Widget _buildBody() {
-    return SingleChildScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-            horizontal: HkSpace.screenMargin, vertical: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Summary Card with refresh overlay
-            Stack(
-              children: [
-                _SummaryCard(
-                  monthName: _getCurrentMonthName(),
-                  currentTotal: _currentMonthTotal,
-                  previousTotal: _previousMonthTotal,
-                  formatNumber: _formatBengaliNumber,
-                  onExpenseListTap: _onExpenseListTap,
-                ),
-                if (_isRefreshing)
-                  Positioned.fill(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.7),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Center(
-                        child: SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 24),
+/// 3-column grid of filled [HkTile]s: 40dp icon above the category name.
+class ExpenseCategoryGrid extends StatelessWidget {
+  const ExpenseCategoryGrid({
+    super.key,
+    required this.categories,
+    required this.onTap,
+  });
 
-            // Header row
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'নতুন খরচ',
-                  style: GoogleFonts.anekBangla(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: ColorPalette.gray800,
-                  ),
-                ),
-                InkWell(
-                  onTap: _onNewCategoryTap,
-                  borderRadius: BorderRadius.circular(4),
-                  child: Text(
-                    '+ নতুন খাত',
-                    style: GoogleFonts.anekBangla(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: ColorPalette.tealAccent,
-                      decoration: TextDecoration.none,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
+  final List<ExpenseCategory> categories;
+  final ValueChanged<ExpenseCategory>? onTap;
 
-            // Search + Filter
-            Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: ColorPalette.gray200),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          offset: const Offset(0, 1),
-                          blurRadius: 2,
-                        ),
-                      ],
-                    ),
-                    child: TextField(
-                      controller: _searchController,
-                      style: GoogleFonts.anekBangla(fontSize: 14),
-                      decoration: InputDecoration(
-                        hintText: 'খরচ খুঁজুন',
-                        hintStyle: GoogleFonts.anekBangla(
-                          color: ColorPalette.gray400,
-                        ),
-                        prefixIcon: Icon(
-                          Icons.search,
-                          color: ColorPalette.gray400,
-                          size: 20,
-                        ),
-                        border: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: ColorPalette.gray200),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        offset: const Offset(0, 1),
-                        blurRadius: 2,
-                      ),
-                    ],
-                  ),
-                  child: IconButton(
-                    icon: Icon(
-                      Icons.filter_list,
-                      color: ColorPalette.gray600,
-                      size: 20,
-                    ),
-                    onPressed: _onFilterTap,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
+  static const double tileHeight = 88;
+  static const double iconSize = 40;
 
-            // Category List
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: _filteredCategories.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                return _CategoryTile(
-                  category: _filteredCategories[index],
-                  onTap: () => _onCategoryTap(_filteredCategories[index]),
-                );
-              },
-            ),
-
-            const SizedBox(height: 96), // Space for FAB
-          ],
-        ),
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.zero,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        crossAxisSpacing: HkSpace.gap,
+        mainAxisSpacing: HkSpace.gap,
+        mainAxisExtent: tileHeight,
       ),
+      itemCount: categories.length,
+      itemBuilder: (context, index) {
+        final category = categories[index];
+        return HkTile(
+          style: HkTileStyle.filled,
+          iconSize: iconSize,
+          icon: HkIcon(expenseIconFor(category.iconName), size: iconSize),
+          label: category.nameBengali,
+          onTap: onTap == null ? null : () => onTap!(category),
+        );
+      },
     );
   }
 }
@@ -433,23 +444,21 @@ class _SummaryCard extends StatelessWidget {
   final String monthName;
   final double currentTotal;
   final double previousTotal;
-  final String Function(double) formatNumber;
   final VoidCallback onExpenseListTap;
 
   const _SummaryCard({
     required this.monthName,
     required this.currentTotal,
     required this.previousTotal,
-    required this.formatNumber,
     required this.onExpenseListTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    // Calculate percentage change
+    final strings = AppStrings.of(context);
+
     double percentageChange = 0.0;
     bool isDecrease = false;
-
     if (previousTotal > 0) {
       percentageChange = ((currentTotal - previousTotal) / previousTotal) * 100;
       isDecrease = percentageChange < 0;
@@ -460,341 +469,148 @@ class _SummaryCard extends StatelessWidget {
     final bool isUnchanged = currentTotal == previousTotal;
     final bool isNewSpending = previousTotal <= 0 && currentTotal > 0;
     final Color comparisonColor = isUnchanged
-        ? ColorPalette.gray500
-        : (isDecrease ? ColorPalette.green600 : ColorPalette.red500);
+        ? ColorPalette.surface
+        : (isDecrease ? ColorPalette.green100 : ColorPalette.red100);
+    final percent =
+        NumberFormatter.formatIntToBengali(percentageChange.abs().round());
     final String comparisonText = isUnchanged
-        ? 'পরিবর্তন নেই'
+        ? strings.expenseNoChange
         : isNewSpending
-            ? 'গত মাসে খরচ ছিল না'
-            : '${formatNumber(percentageChange.abs())}% ${isDecrease ? "কম" : "বেশি"}';
+            ? strings.expenseNoPrevious
+            : (isDecrease
+                ? strings.expenseLess(percent)
+                : strings.expenseMore(percent));
+
+    final onCard = HkText.body.copyWith(color: ColorPalette.surface);
 
     return Container(
+      padding: const EdgeInsets.fromLTRB(
+          HkSpace.cardPadding, HkSpace.cardPadding, HkSpace.cardPadding, 10,),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ColorPalette.gray200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            offset: const Offset(0, 1),
-            blurRadius: 2,
-          ),
-        ],
+        color: ColorPalette.primary,
+        borderRadius: BorderRadius.circular(HkRadius.card),
+        boxShadow: ColorPalette.cardShadow,
       ),
-      child: Stack(
+      child: Column(
         children: [
-          // Left accent bar
-          Positioned(
-            left: 0,
-            top: 0,
-            bottom: 0,
-            child: Container(
-              width: 4,
-              decoration: BoxDecoration(
-                color: ColorPalette.tealAccent,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(12),
-                  bottomLeft: Radius.circular(12),
-                ),
-              ),
-            ),
-          ),
-
-          // Content
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                // Top row
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Left: Total
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'মোট খরচ ($monthName)',
-                            style: GoogleFonts.anekBangla(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: ColorPalette.gray500,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            formatTaka(currentTotal),
-                            style: GoogleFonts.anekBangla(
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                              color: ColorPalette.tealAccent,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Right: Action button
-                    InkWell(
-                      onTap: onExpenseListTap,
-                      borderRadius: BorderRadius.circular(24),
-                      child: Column(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: ColorPalette.tealAccent.withOpacity(0.1),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.receipt_long,
-                              color: ColorPalette.tealAccent,
-                              size: 20,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'ব্যয়ের তালিকা',
-                            style: GoogleFonts.anekBangla(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: ColorPalette.tealAccent,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 12),
-
-                // Dashed divider
-                CustomPaint(
-                  size: const Size(double.infinity, 1),
-                  painter: _DashedLinePainter(color: ColorPalette.gray200),
-                ),
-
-                const SizedBox(height: 12),
-
-                // Bottom row - Comparison
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'গত মাসের তুলনা',
-                      style: GoogleFonts.anekBangla(
-                        fontSize: 12,
-                        color: ColorPalette.gray500,
-                      ),
-                    ),
-                    Row(
-                      children: [
-                        if (!isUnchanged) ...[
-                          Icon(
-                            isDecrease
-                                ? Icons.trending_down
-                                : Icons.trending_up,
-                            color: comparisonColor,
-                            size: 16,
-                          ),
-                          const SizedBox(width: 4),
-                        ],
-                        Text(
-                          comparisonText,
-                          style: GoogleFonts.anekBangla(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: comparisonColor,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ============================================================================
-// CATEGORY TILE WIDGET
-// ============================================================================
-
-class _CategoryTile extends StatelessWidget {
-  final ExpenseCategory category;
-  final VoidCallback onTap;
-
-  const _CategoryTile({
-    required this.category,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            border: Border.all(color: ColorPalette.gray200),
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                offset: const Offset(0, 1),
-                blurRadius: 2,
-              ),
-            ],
-          ),
-          child: Row(
+          Row(
             children: [
-              // Icon box
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: category.getBgColor(),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  category.getIconData(),
-                  color: category.getIconColor(),
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 16),
-
-              // Title & subtitle
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      category.nameBengali,
-                      style: GoogleFonts.anekBangla(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: ColorPalette.gray800,
-                      ),
+                      strings.expenseTotal,
+                      style: onCard.copyWith(color: ColorPalette.appBarStart),
                     ),
-                    if (category.descriptionBengali != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        category.descriptionBengali!,
-                        style: GoogleFonts.anekBangla(
-                          fontSize: 12,
-                          color: ColorPalette.gray500,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                    const SizedBox(height: 2),
+                    Text(
+                      formatTaka(currentTotal),
+                      style: onCard.copyWith(
+                          fontSize: 20, fontWeight: FontWeight.w700,),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(monthName, style: onCard),
                   ],
                 ),
               ),
-
-              // Chevron
-              Icon(
-                Icons.chevron_right,
-                color: ColorPalette.gray400,
-                size: 24,
+              _ExpenseListButton(
+                label: strings.expenseList,
+                onTap: onExpenseListTap,
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 8),
+          Divider(
+            height: 1,
+            thickness: 1,
+            color: ColorPalette.surface.withValues(alpha: 0.25),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  strings.expenseLastMonth,
+                  style: onCard.copyWith(
+                    fontSize: 12,
+                    color: ColorPalette.surface.withValues(alpha: 0.8),
+                  ),
+                ),
+              ),
+              if (!isUnchanged) ...[
+                Icon(
+                  isDecrease ? Icons.trending_down : Icons.trending_up,
+                  color: comparisonColor,
+                  size: 16,
+                ),
+                const SizedBox(width: 4),
+              ],
+              Text(
+                comparisonText,
+                style: onCard.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: comparisonColor,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
-// ============================================================================
-// DASHED LINE PAINTER
-// ============================================================================
+/// Round white ⇄ button with its label below; the whole column is the tap
+/// target.
+class _ExpenseListButton extends StatelessWidget {
+  const _ExpenseListButton({required this.label, required this.onTap});
 
-class _DashedLinePainter extends CustomPainter {
-  final Color color;
-
-  _DashedLinePainter({required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1
-      ..style = PaintingStyle.stroke;
-
-    const dashWidth = 4;
-    const dashSpace = 4;
-    double startX = 0;
-
-    while (startX < size.width) {
-      canvas.drawLine(
-        Offset(startX, 0),
-        Offset(startX + dashWidth, 0),
-        paint,
-      );
-      startX += dashWidth + dashSpace;
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-// ============================================================================
-// BOTTOM ADD BUTTON (FAB)
-// ============================================================================
-
-class _BottomAddButton extends StatelessWidget {
+  final String label;
   final VoidCallback onTap;
-
-  const _BottomAddButton({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(48),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-          decoration: BoxDecoration(
-            color: ColorPalette.tealAccent,
-            borderRadius: BorderRadius.circular(48),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.2),
-                offset: const Offset(0, 4),
-                blurRadius: 12,
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(HkRadius.card),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+                minWidth: HkSize.minTap, minHeight: HkSize.minTap,),
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: const BoxDecoration(
+                      color: ColorPalette.surface,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.swap_horiz,
+                      color: ColorPalette.primary,
+                      size: 26,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    label,
+                    style: HkText.body.copyWith(
+                        fontSize: 16, color: ColorPalette.surface,),
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.add, color: Colors.white, size: 24),
-              const SizedBox(width: 8),
-              Text(
-                'খরচ যোগ করুন',
-                style: GoogleFonts.anekBangla(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
