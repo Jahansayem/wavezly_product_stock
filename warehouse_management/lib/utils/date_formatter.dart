@@ -46,4 +46,18 @@ class DateFormatter {
   static String getBengaliYear(int year) {
     return NumberFormatter.formatIntToBengali(year);
   }
+
+  /// Ledger summary range: "০১ ডিসেম্বর, ২৬ - ৩১ ডিসেম্বর, ২৬"
+  /// (2-digit day, month name, 2-digit year on each side).
+  static String ledgerRange(DateTime start, DateTime end) {
+    String side(DateTime d) {
+      final day =
+          NumberFormatter.englishToBengali(d.day.toString().padLeft(2, '0'));
+      final year = NumberFormatter.englishToBengali(
+          (d.year % 100).toString().padLeft(2, '0'));
+      return '$day ${getBengaliMonth(d.month)}, $year';
+    }
+
+    return '${side(start)} - ${side(end)}';
+  }
 }

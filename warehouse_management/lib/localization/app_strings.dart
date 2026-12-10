@@ -584,6 +584,34 @@ class AppStrings {
   String get hkTutorialPrompt => _text(
       'চলুন শিখে নেই কিভাবে এই ফিচারটি কাজ করে', "Let's learn how this feature works");
 
+  // ---- F8: sell/buy ledgers, cashbox ----------------------------------------
+  String get ledgerSearchHint => _text(
+      'অনুসন্ধান করুন (নাম, মোবাইল, রিসিপ্ট)', 'Search (name, mobile, receipt)');
+  String get noTransactionsYet =>
+      _text('আপনার কোন লেনদেন করা নেই', 'You have no transactions yet');
+  String get ledgerTotalSale => _text('মোট বিক্রি', 'Total sales');
+  String get ledgerTotalBuy => _text('মোট কেনা', 'Total purchases');
+  String get cashboxTitle => _text('ক্যাশবক্স', 'Cashbox');
+  String get cashboxBalance => _text('ব্যালেন্স', 'Balance');
+  String get cashIn => _text('ক্যাশ ইন', 'Cash in');
+  String get cashOut => _text('ক্যাশ আউট', 'Cash out');
+  String cashboxTotalTxns(String n) =>
+      _text('মোট লেনদেনঃ $n', 'Total transactions: $n');
+  String get cashboxCurrentDay => _text('বর্তমান দিন', 'Today');
+  String get cashboxCurrentMonth => _text('বর্তমান মাস', 'This month');
+  String get cashboxCurrentYear => _text('বর্তমান বছর', 'This year');
+  String get cashboxHelpBody => _text(
+      '• ক্যাশ ইন: দোকানের ক্যাশে টাকা ঢুকলে লিখুন\n'
+          '• ক্যাশ আউট: ক্যাশ থেকে টাকা বের হলে লিখুন\n'
+          '• ব্যালেন্স = ক্যাশ ইন − ক্যাশ আউট, বেছে নেওয়া সময়ের জন্য\n'
+          '• দিন / মাস / বছর / সব সময় / কাস্টম দিয়ে সময় বাছুন, ‹ › দিয়ে আগের/পরের সময় দেখুন',
+      '• Cash in: record money that comes into the shop cash\n'
+          '• Cash out: record money that leaves the cash\n'
+          '• Balance = cash in − cash out for the chosen period\n'
+          '• Pick a period with the chips and step with ‹ ›');
+  String get helpGotIt => _text('বুঝেছি', 'Got it');
+  String get filterComingSoon => _text('ফিল্টার শীঘ্রই আসছে', 'Filter coming soon');
+
   // ---- F5: home ------------------------------------------------------------
   String get homeDemoShop => _text('ডেমো শপ দেখুন', 'View demo shop');
   String get homeDemoShopClose =>

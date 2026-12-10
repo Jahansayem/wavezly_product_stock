@@ -6,6 +6,50 @@ import 'package:wavezly/utils/color_palette.dart';
 /// The periods offered under an [HkDateRangeBar].
 enum HkPeriod { day, month, year, allTime, custom }
 
+/// Date bounds for an [HkPeriod]. A null bound means "unbounded" (all-time).
+abstract final class HkPeriodRange {
+  /// The range of [p] that contains [now]. All-time and custom → nulls
+  /// (custom ranges come from a date picker).
+  static ({DateTime? start, DateTime? end}) current(HkPeriod p, DateTime now) =>
+      switch (p) {
+        HkPeriod.day => (
+            start: DateTime(now.year, now.month, now.day),
+            end: DateTime(now.year, now.month, now.day, 23, 59, 59),
+          ),
+        HkPeriod.month => (
+            start: DateTime(now.year, now.month, 1),
+            end: DateTime(now.year, now.month + 1, 0, 23, 59, 59),
+          ),
+        HkPeriod.year => (
+            start: DateTime(now.year, 1, 1),
+            end: DateTime(now.year, 12, 31, 23, 59, 59),
+          ),
+        HkPeriod.allTime || HkPeriod.custom => (start: null, end: null),
+      };
+
+  /// Whether ‹ › can step [p].
+  static bool canStep(HkPeriod p) =>
+      p == HkPeriod.day || p == HkPeriod.month || p == HkPeriod.year;
+
+  /// The day / month / year before (dir -1) or after (dir 1) the one that
+  /// starts at [start]. Other periods return [start]'s own range unchanged.
+  static ({DateTime? start, DateTime? end}) step(
+      HkPeriod p, DateTime start, int dir) {
+    final anchor = switch (p) {
+      HkPeriod.day => DateTime(start.year, start.month, start.day + dir),
+      HkPeriod.month => DateTime(start.year, start.month + dir, 1),
+      HkPeriod.year => DateTime(start.year + dir, 1, 1),
+      _ => start,
+    };
+    return current(p, anchor);
+  }
+
+  /// Whether the range [start]..[end] contains [now].
+  static bool contains(DateTime? start, DateTime? end, DateTime now) =>
+      (start == null || !now.isBefore(start)) &&
+      (end == null || !now.isAfter(end));
+}
+
 /// One full-width row of 5 equal segments: দিন / মাস / বছর / সব সময় /
 /// 📅 কাস্টম. Each is drawn 30dp tall (radius 6) inside a 48dp tap height.
 /// Selected = primary fill + white bold text; unselected = white + grey
@@ -96,11 +140,13 @@ class _Segment extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (icon != null) ...[
-                        Icon(icon,
-                            size: 14,
-                            color: selected
-                                ? ColorPalette.surface
-                                : ColorPalette.danger,),
+                        Icon(
+                          icon,
+                          size: 14,
+                          color: selected
+                              ? ColorPalette.surface
+                              : ColorPalette.danger,
+                        ),
                         const SizedBox(width: 2),
                       ],
                       Text(

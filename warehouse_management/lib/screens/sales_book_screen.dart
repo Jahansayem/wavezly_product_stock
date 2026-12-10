@@ -19,8 +19,7 @@ import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/date_formatter.dart';
 import 'package:wavezly/widgets/sale_card.dart';
 import 'package:wavezly/widgets/sale_return_sheet.dart';
-import 'package:wavezly/widgets/ledger/ledger_date_total_card.dart';
-import 'package:wavezly/widgets/ledger/ledger_filter_chips.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 
 class SalesBookScreen extends StatefulWidget {
   const SalesBookScreen({Key? key}) : super(key: key);
@@ -41,9 +40,10 @@ class _SalesBookScreenState extends State<SalesBookScreen> {
   bool _isLoading = true;
 
   // Date range state
-  DateTime _rangeStart = DateTime.now();
-  DateTime _rangeEnd = DateTime.now();
-  String _selectedPeriod = 'month';
+  // null bounds = all-time
+  DateTime? _rangeStart;
+  DateTime? _rangeEnd;
+  HkPeriod _period = HkPeriod.month;
 
   // Search state
   final TextEditingController _searchController = TextEditingController();
@@ -124,16 +124,22 @@ class _SalesBookScreenState extends State<SalesBookScreen> {
   }
 
   void _initializeDefaultDateRange() {
-    final now = DateTime.now();
-    _rangeStart = DateTime(now.year, now.month, 1);
-    _rangeEnd = DateTime(now.year, now.month + 1, 0, 23, 59, 59);
-    _selectedPeriod = 'month';
+    _period = HkPeriod.month;
+    _setRange(HkPeriodRange.current(_period, DateTime.now()));
+  }
+
+  void _setRange(({DateTime? start, DateTime? end}) r) {
+    _rangeStart = r.start;
+    _rangeEnd = r.end;
   }
 
   void _applyDateRangeFilter() {
+    final start = _rangeStart;
+    final end = _rangeEnd;
     _filteredSales = _allSales.where((sale) {
-      final saleDate = sale.saleDate ?? sale.createdAt ?? DateTime.now();
-      return saleDate.isAfter(_rangeStart) && saleDate.isBefore(_rangeEnd);
+      final date = sale.saleDate ?? sale.createdAt ?? DateTime.now();
+      return (start == null || !date.isBefore(start)) &&
+          (end == null || !date.isAfter(end));
     }).toList();
   }
 
@@ -171,135 +177,66 @@ class _SalesBookScreenState extends State<SalesBookScreen> {
   }
 
   void _navigateDateRange(int direction) {
-    // direction: -1 for previous, 1 for next
-    if (_selectedPeriod == 'custom') return;
+    final start = _rangeStart;
+    if (!HkPeriodRange.canStep(_period) || start == null) return;
+    setState(() {
+      _setRange(HkPeriodRange.step(_period, start, direction));
+      _refilter();
+    });
+  }
 
-    switch (_selectedPeriod) {
-      case 'day':
-        _rangeStart = _rangeStart.add(Duration(days: direction));
-        _rangeEnd = DateTime(
-          _rangeStart.year,
-          _rangeStart.month,
-          _rangeStart.day,
-          23,
-          59,
-          59,
-        );
-        break;
-      case 'week':
-        _rangeStart = _rangeStart.add(Duration(days: 7 * direction));
-        _rangeEnd = _rangeStart
-            .add(const Duration(days: 6, hours: 23, minutes: 59, seconds: 59));
-        break;
-      case 'month':
-        final newMonth = _rangeStart.month + direction;
-        final newYear = newMonth < 1
-            ? _rangeStart.year - 1
-            : newMonth > 12
-                ? _rangeStart.year + 1
-                : _rangeStart.year;
-        final adjustedMonth = newMonth < 1
-            ? 12
-            : newMonth > 12
-                ? 1
-                : newMonth;
-        _rangeStart = DateTime(newYear, adjustedMonth, 1);
-        _rangeEnd = DateTime(newYear, adjustedMonth + 1, 0, 23, 59, 59);
-        break;
-      case 'year':
-        _rangeStart = DateTime(_rangeStart.year + direction, 1, 1);
-        _rangeEnd = DateTime(_rangeStart.year, 12, 31, 23, 59, 59);
-        break;
-    }
-
+  void _refilter() {
     _applyDateRangeFilter();
     _calculatePeriodTotal();
     _applySearchFilter(_searchController.text);
-    setState(() {});
   }
 
-  Future<void> _onPeriodSelected(String period) async {
-    if (period == 'custom') {
+  Future<void> _onPeriodSelected(HkPeriod period) async {
+    if (period == HkPeriod.custom) {
+      final now = DateTime.now();
       final picked = await showDateRangePicker(
         context: context,
         firstDate: DateTime(2020),
-        lastDate: DateTime.now().add(const Duration(days: 365)),
-        initialDateRange: DateTimeRange(start: _rangeStart, end: _rangeEnd),
-        builder: (context, child) {
-          return Theme(
-            data: Theme.of(context).copyWith(
-              colorScheme: ColorScheme.light(
-                primary: ColorPalette.tealAccent,
-                onPrimary: ColorPalette.white,
-                surface: ColorPalette.white,
-                onSurface: ColorPalette.gray800,
-              ),
-            ),
-            child: child!,
-          );
-        },
+        lastDate: now.add(const Duration(days: 365)),
+        initialDateRange: DateTimeRange(
+          start: _rangeStart ?? DateTime(now.year, now.month, 1),
+          end: _rangeEnd ?? now,
+        ),
+        builder: (context, child) => Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: Theme.of(context).colorScheme.copyWith(
+                  primary: ColorPalette.primary,
+                  onPrimary: ColorPalette.surface,
+                ),
+          ),
+          child: child!,
+        ),
       );
-
-      if (picked != null) {
-        setState(() {
-          _rangeStart = picked.start;
-          _rangeEnd = DateTime(
-            picked.end.year,
-            picked.end.month,
-            picked.end.day,
-            23,
-            59,
-            59,
-          );
-          _selectedPeriod = 'custom';
-          _applyDateRangeFilter();
-          _calculatePeriodTotal();
-          _applySearchFilter(_searchController.text);
-        });
-      }
+      if (picked == null || !mounted) return;
+      setState(() {
+        _period = HkPeriod.custom;
+        _rangeStart = picked.start;
+        _rangeEnd = DateTime(
+            picked.end.year, picked.end.month, picked.end.day, 23, 59, 59);
+        _refilter();
+      });
       return;
     }
 
     setState(() {
-      _selectedPeriod = period;
-      final now = DateTime.now();
-
-      switch (period) {
-        case 'day':
-          _rangeStart = DateTime(now.year, now.month, now.day);
-          _rangeEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
-          break;
-        case 'week':
-          _rangeStart = now.subtract(const Duration(days: 6));
-          _rangeEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
-          break;
-        case 'month':
-          _rangeStart = DateTime(now.year, now.month, 1);
-          _rangeEnd = DateTime(now.year, now.month + 1, 0, 23, 59, 59);
-          break;
-        case 'year':
-          _rangeStart = DateTime(now.year, 1, 1);
-          _rangeEnd = DateTime(now.year, 12, 31, 23, 59, 59);
-          break;
-      }
-
-      _applyDateRangeFilter();
-      _calculatePeriodTotal();
-      _applySearchFilter(_searchController.text);
+      _period = period;
+      _setRange(HkPeriodRange.current(period, DateTime.now()));
+      _refilter();
     });
   }
 
   String _getDateRangeText() {
-    final startDay = DateFormatter.getBengaliDay(_rangeStart.day);
-    final startMonth = DateFormatter.getBengaliMonth(_rangeStart.month);
-    final startYear =
-        DateFormatter.getBengaliYear(_rangeStart.year).substring(2);
-
-    final endDay = DateFormatter.getBengaliDay(_rangeEnd.day);
-    final endMonth = DateFormatter.getBengaliMonth(_rangeEnd.month);
-    final endYear = DateFormatter.getBengaliYear(_rangeEnd.year).substring(2);
-
-    return '$startDay $startMonth, $startYear - $endDay $endMonth, $endYear';
+    final start = _rangeStart;
+    final end = _rangeEnd;
+    if (start == null || end == null) {
+      return AppStrings.of(context).periodAllTime;
+    }
+    return DateFormatter.ledgerRange(start, end);
   }
 
   Future<void> _handleExportToPDF() async {
@@ -315,10 +252,6 @@ class _SalesBookScreenState extends State<SalesBookScreen> {
       showTextToast('Failed to export sales PDF');
       debugPrint('Sales PDF export failed: $error');
     }
-  }
-
-  void _exportToPDF() {
-    showTextToast('PDF রপ্তানি শীঘ্রই আসছে!');
   }
 
   void _showHelpDialog() {
@@ -382,106 +315,47 @@ class _SalesBookScreenState extends State<SalesBookScreen> {
             ? const Center(
                 child: CircularProgressIndicator(
                   valueColor:
-                      AlwaysStoppedAnimation<Color>(ColorPalette.tealAccent),
+                      AlwaysStoppedAnimation<Color>(ColorPalette.primary),
                 ),
               )
             : Column(
                 children: [
                   Expanded(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: HkSpace.screenMargin, vertical: 16),
+                      padding: const EdgeInsets.fromLTRB(HkSpace.screenMargin,
+                          HkSpace.screenMargin, HkSpace.screenMargin, 0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Date Total Card (using shared component)
-                          LedgerDateTotalCard(
-                            dateRange: _getDateRangeText(),
-                            total: _periodTotal,
-                            totalLabel: 'মোট বিক্রি',
-                            onPrevious: () => _navigateDateRange(-1),
-                            onNext: () => _navigateDateRange(1),
-                            enableNavigation: _selectedPeriod != 'custom',
+                          HkDateRangeBar(
+                            dateRangeText: _getDateRangeText(),
+                            label: AppStrings.of(context).ledgerTotalSale,
+                            amount: formatTaka(_periodTotal),
+                            onPrevious: HkPeriodRange.canStep(_period)
+                                ? () => _navigateDateRange(-1)
+                                : null,
+                            onNext: HkPeriodRange.canStep(_period)
+                                ? () => _navigateDateRange(1)
+                                : null,
                           ),
-
-                          const SizedBox(height: 16),
-
-                          // Filter Chips (using shared component)
-                          LedgerFilterChips(
-                            selectedPeriod: _selectedPeriod,
-                            onPeriodSelected: _onPeriodSelected,
+                          // Their 48dp tap height spaces the chips.
+                          HkPeriodChips(
+                            selected: _period,
+                            onChanged: _onPeriodSelected,
                           ),
-
-                          const SizedBox(height: 16),
-
-                          // Search Bar
-                          Container(
-                            decoration: BoxDecoration(
-                              color: ColorPalette.white,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: ColorPalette.tealAccent.withOpacity(0.3),
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.03),
-                                  offset: const Offset(0, 1),
-                                  blurRadius: 2,
-                                ),
-                              ],
-                            ),
-                            child: TextField(
-                              controller: _searchController,
-                              style: GoogleFonts.anekBangla(
-                                fontSize: 14,
-                                color: ColorPalette.gray900,
-                              ),
-                              decoration: InputDecoration(
-                                hintText:
-                                    'অনুসন্ধান করুন (নাম, মোবাইল, রিসিপ্ট)',
-                                hintStyle: GoogleFonts.anekBangla(
-                                  fontSize: 14,
-                                  color: ColorPalette.gray500,
-                                ),
-                                prefixIcon: Icon(
-                                  Icons.search,
-                                  color: ColorPalette.tealAccent,
-                                  size: 20,
-                                ),
-                                border: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 12,
-                                ),
-                              ),
-                            ),
+                          const SizedBox(height: 4),
+                          HkSearchField(
+                            hint: AppStrings.of(context).ledgerSearchHint,
+                            controller: _searchController,
                           ),
+                          const SizedBox(height: HkSpace.gap),
 
-                          const SizedBox(height: 16),
-
-                          // Sales Cards List
                           _displayedSales.isEmpty
                               ? Center(
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(32),
-                                    child: Column(
-                                      children: [
-                                        Icon(
-                                          Icons.receipt_long,
-                                          size: 64,
-                                          color: ColorPalette.gray300,
-                                        ),
-                                        const SizedBox(height: 16),
-                                        Text(
-                                          'কোন বিক্রয় পাওয়া যায়নি',
-                                          style: GoogleFonts.anekBangla(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w500,
-                                            color: ColorPalette.gray500,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                  child: HkEmptyState(
+                                    message: AppStrings.of(context)
+                                        .noTransactionsYet,
+                                    screenKey: 'sell_ledger',
                                   ),
                                 )
                               : Column(
