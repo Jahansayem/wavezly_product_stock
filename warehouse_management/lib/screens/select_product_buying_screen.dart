@@ -216,7 +216,8 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
         }
 
         return ListView.builder(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 140),
+          padding: const EdgeInsets.fromLTRB(
+              HkSpace.screenMargin, 16, HkSpace.screenMargin, 140),
           itemCount: products.length,
           itemBuilder: (context, index) {
             final product = products[index];
