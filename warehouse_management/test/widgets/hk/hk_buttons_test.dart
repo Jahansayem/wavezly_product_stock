@@ -61,4 +61,26 @@ void main() {
     expect(a.width, b.width);
     expect(tester.getSize(find.byType(HkBottomActionBar)).height, 64);
   });
+
+  testWidgets('outlined button: trailing icon sits after the label',
+      (tester) async {
+    var taps = 0;
+    await pumpHk(
+      tester,
+      Padding(
+        padding: const EdgeInsets.all(8),
+        child: HkOutlinedButton(
+          label: 'প্রোডাক্ট যুক্ত করুন',
+          trailingIcon: Icons.chevron_right,
+          onPressed: () => taps++,
+        ),
+      ),
+    );
+    final label = tester.getRect(find.text('প্রোডাক্ট যুক্ত করুন'));
+    final icon = tester.getRect(find.byIcon(Icons.chevron_right));
+    expect(icon.left, greaterThanOrEqualTo(label.right));
+    expect(tester.getSize(find.byType(HkOutlinedButton)).height, 48);
+    await tester.tap(find.byType(HkOutlinedButton));
+    expect(taps, 1);
+  });
 }

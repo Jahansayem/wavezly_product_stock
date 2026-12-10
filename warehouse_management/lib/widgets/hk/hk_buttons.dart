@@ -21,12 +21,16 @@ class HkPrimaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.trailingIcon,
     this.variant = HkButtonVariant.primary,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
+
+  /// Icon drawn after the label, e.g. a chevron for "… ›".
+  final IconData? trailingIcon;
   final HkButtonVariant variant;
 
   @override
@@ -44,7 +48,7 @@ class HkPrimaryButton extends StatelessWidget {
       textStyle: HkText.button.copyWith(fontSize: 16),
       elevation: 0,
     );
-    final text = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+    final text = _label(label, trailingIcon);
     return SizedBox(
       width: double.infinity,
       height: HkSize.button,
@@ -68,12 +72,16 @@ class HkOutlinedButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.trailingIcon,
     this.variant = HkButtonVariant.primary,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
+
+  /// Icon drawn after the label, e.g. a chevron for "… ›".
+  final IconData? trailingIcon;
   final HkButtonVariant variant;
 
   @override
@@ -89,7 +97,7 @@ class HkOutlinedButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(HkRadius.button),),
       textStyle: HkText.button.copyWith(fontSize: 16),
     );
-    final text = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+    final text = _label(label, trailingIcon);
     return SizedBox(
       width: double.infinity,
       height: HkSize.button,
@@ -103,4 +111,18 @@ class HkOutlinedButton extends StatelessWidget {
             ),
     );
   }
+}
+
+/// Label text, followed by [trailingIcon] when one is given.
+Widget _label(String label, IconData? trailingIcon) {
+  final text = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+  if (trailingIcon == null) return text;
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Flexible(child: text),
+      const SizedBox(width: 6),
+      Icon(trailingIcon, size: 22),
+    ],
+  );
 }

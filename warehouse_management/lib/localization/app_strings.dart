@@ -681,6 +681,23 @@ class AppStrings {
   String get sellTotal => _text('সর্বমোট:', 'Total:');
   String get sellOpenCart => _text('কার্ট দেখুন', 'Open cart');
   String get sellSubmit => _text('সাবমিট', 'Submit');
+
+  // ---- F7: buy --------------------------------------------------------------
+  String get buyCostPrice => _text('ক্রয় মূল্য', 'Cost price');
+  String buySelectedCount(String count) =>
+      _text('পণ্য নির্বাচন করেছেনঃ $count', 'Products selected: $count');
+  String get buyProducts => _text('পণ্য কিনুন', 'Buy products');
+  String buySelectedBadge(String count) =>
+      _text('$count টি নির্বাচিত', '$count selected');
+  String get buyNoProducts => _text('কোনো পণ্য পাওয়া যায়নি', 'No products found');
+  String get buyLoadError => _text('পণ্য লোড করতে ত্রুটি', 'Error loading products');
+  String get buyRetry => _text('আবার চেষ্টা করুন', 'Retry');
+  String get buyFilterTitle => _text('ফিল্টার নির্বাচন করুন', 'Choose a filter');
+  String get buyFilterAll => _text('সব পণ্য', 'All products');
+  String get buyFilterLow => _text('স্টক কম (১০ টির কম)', 'Low stock (under 10)');
+  String get buyFilterOut => _text('স্টক শেষ (০ টি)', 'Out of stock');
+  String get buyFilterIn => _text('স্টক আছে', 'In stock');
+  String get buyClose => _text('বন্ধ করুন', 'Close');
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

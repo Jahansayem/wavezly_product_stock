@@ -1,9 +1,9 @@
 import 'dart:async';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:wavezly/app/app_theme.dart';
 import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/localization/app_strings.dart';
-import 'package:intl/intl.dart';
 import 'package:wavezly/models/product.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
@@ -14,6 +14,7 @@ import 'package:wavezly/services/product_service.dart';
 import 'package:wavezly/services/purchase_service.dart';
 import 'package:wavezly/services/customer_service.dart';
 import 'package:wavezly/functions/toast.dart';
+import 'package:wavezly/screens/add_product_screen.dart';
 import 'package:wavezly/screens/barcode_scanner_screen.dart';
 import 'package:wavezly/screens/payment_confirm_screen.dart';
 
@@ -35,9 +36,9 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
   Timer? _debounce;
   List<Product>? _filteredProducts;
   String _filterType = 'all'; // all, low_stock, out_of_stock, in_stock
+  bool _isPreparing = false;
 
-  // Colors (matching Home Dashboard theme)
-  static const Color primary = ColorPalette.tealAccent;
+  static const Color primary = ColorPalette.primary;
 
   @override
   void dispose() {
@@ -49,24 +50,20 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: ColorPalette.canvas,
       appBar: _buildHeaderBar(),
-      body: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            _buildSearchBar(),
-            Expanded(
-              child: _buildProductList(),
-            ),
-          ],
-        ),
+      body: Column(
+        children: [
+          _buildSearchBar(),
+          Expanded(child: _buildProductList()),
+        ],
       ),
-      bottomNavigationBar: _buildBottomCartSheet(),
+      bottomNavigationBar: _buildBottomBar(),
     );
   }
 
   // =======================================================================
-  // HEADER BAR (Fixed)
+  // HEADER BAR
   // =======================================================================
   PreferredSizeWidget _buildHeaderBar() {
     final strings = AppStrings.of(context);
@@ -90,80 +87,32 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
   }
 
   // =======================================================================
-  // SEARCH BAR (Fixed)
+  // SEARCH (inline filter + barcode)
   // =======================================================================
   Widget _buildSearchBar() {
-    return Container(
-      height: 72,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: ColorPalette.slate100)),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        HkSpace.screenMargin,
+        HkSpace.gap,
+        HkSpace.screenMargin,
+        HkSpace.gap,
       ),
-      padding: const EdgeInsets.symmetric(horizontal: HkSpace.screenMargin, vertical: 12),
-      child: Row(
-        children: [
-          // Search field
-          Expanded(
-            child: Container(
-              height: 48,
-              decoration: BoxDecoration(
-                color: ColorPalette.slate100,
-                borderRadius: BorderRadius.circular(50),
-              ),
-              child: TextField(
-                controller: _searchController,
-                onChanged: _onSearchChanged,
-                style: const TextStyle(fontSize: 14, color: ColorPalette.slate800),
-                decoration: InputDecoration(
-                  hintText: 'পণ্যের নাম দিয়ে খুঁজুন...',
-                  hintStyle: TextStyle(fontSize: 14, color: ColorPalette.slate500),
-                  prefixIcon: Icon(Icons.search, size: 20, color: ColorPalette.slate400),
-                  border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 14),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          // Filter button
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: ColorPalette.slate100,
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              icon: Icon(Icons.filter_list, size: 20, color: ColorPalette.slate600),
-              onPressed: _showFilterDialog,
-              padding: EdgeInsets.zero,
-            ),
-          ),
-          const SizedBox(width: 8),
-          // QR Scanner button
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: primary.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.qr_code_scanner, size: 20, color: primary),
-              onPressed: _handleQrScan,
-              padding: EdgeInsets.zero,
-            ),
-          ),
-        ],
+      child: HkSearchField(
+        controller: _searchController,
+        hint: AppStrings.of(context).sellSearchProduct,
+        onChanged: _onSearchChanged,
+        onFilter: _showFilterDialog,
+        filterActive: _filterType != 'all',
+        onBarcode: _handleQrScan,
       ),
     );
   }
 
   // =======================================================================
-  // PRODUCT LIST (Scrollable)
+  // PRODUCT LIST
   // =======================================================================
   Widget _buildProductList() {
+    final strings = AppStrings.of(context);
     return StreamBuilder<List<Product>>(
       stream: _productService.getAllProducts(),
       builder: (context, snapshot) {
@@ -178,324 +127,393 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.error_outline, size: 48, color: ColorPalette.slate400),
+                const Icon(
+                  Icons.error_outline,
+                  size: 48,
+                  color: AppTheme.textSecondary,
+                ),
                 const SizedBox(height: 16),
                 Text(
-                  'Error loading products',
-                  style: TextStyle(fontSize: 14, color: ColorPalette.slate600),
+                  strings.buyLoadError,
+                  style: HkText.body.copyWith(color: AppTheme.textSecondary),
                 ),
                 const SizedBox(height: 8),
                 TextButton(
                   onPressed: () => setState(() {}),
-                  child: const Text('Retry', style: TextStyle(color: primary)),
+                  child: Text(
+                    strings.buyRetry,
+                    style: const TextStyle(color: primary),
+                  ),
                 ),
               ],
             ),
           );
         }
 
-        List<Product> products = _filteredProducts ?? snapshot.data ?? [];
-
-        // Apply filter
-        products = _applyFilter(products);
-
-        if (products.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.inventory_2_outlined, size: 48, color: ColorPalette.slate400),
-                const SizedBox(height: 16),
-                Text(
-                  'কোনো পণ্য পাওয়া যায়নি',
-                  style: TextStyle(fontSize: 16, color: ColorPalette.slate600),
-                ),
-              ],
-            ),
-          );
-        }
+        final products = _applyFilter(_filteredProducts ?? snapshot.data ?? []);
 
         return ListView.builder(
           padding: const EdgeInsets.fromLTRB(
-              HkSpace.screenMargin, 16, HkSpace.screenMargin, 140),
-          itemCount: products.length,
+            HkSpace.screenMargin,
+            0,
+            HkSpace.screenMargin,
+            HkSpace.screenMargin * 2,
+          ),
+          // Products, then the add-product button (or the empty message
+          // followed by the button).
+          itemCount: products.isEmpty ? 2 : products.length + 1,
           itemBuilder: (context, index) {
-            final product = products[index];
-            return _buildProductCard(product);
+            if (products.isEmpty && index == 0) {
+              return _buildEmptyMessage(strings);
+            }
+            if (index >= products.length) return _buildAddProductButton();
+            return _buildProductCard(products[index]);
           },
         );
       },
     );
   }
 
+  Widget _buildEmptyMessage(AppStrings strings) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 32),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.inventory_2_outlined,
+            size: 48,
+            color: AppTheme.textSecondary,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            strings.buyNoProducts,
+            style: HkText.body.copyWith(color: AppTheme.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAddProductButton() {
+    return Padding(
+      padding: const EdgeInsets.only(top: HkSpace.gap),
+      child: HkOutlinedButton(
+        label: AppStrings.of(context).addProduct,
+        trailingIcon: Icons.chevron_right,
+        onPressed: _openAddProduct,
+      ),
+    );
+  }
+
+  Future<void> _openAddProduct() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AddProductScreen()),
+    );
+    // The product stream refreshes the list; re-run a search if one is set.
+    if (mounted && _searchController.text.isNotEmpty) {
+      _onSearchChanged(_searchController.text);
+    }
+  }
+
   // =======================================================================
   // PRODUCT CARD
   // =======================================================================
   Widget _buildProductCard(Product product) {
+    final strings = AppStrings.of(context);
     final selectedQty = _selectedProductQuantities[product.id] ?? 0;
     final isSelected = selectedQty > 0;
-    final stockColor = _getStockColor(product.quantity ?? 0);
-    final salePrice = (product.cost ?? 0) * 1.3; // 30% markup
+    final quantity = product.quantity ?? 0;
+    final labelStyle = HkText.body.copyWith(color: AppTheme.textSecondary);
+    final valueStyle = HkText.stat;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: HkSpace.gap),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: ColorPalette.slate50),
-        boxShadow: [
-          BoxShadow(
-            offset: const Offset(0, 2),
-            blurRadius: 8,
-            spreadRadius: -2,
-            color: Colors.black.withOpacity(0.05),
-          ),
-          BoxShadow(
-            offset: const Offset(0, 4),
-            blurRadius: 12,
-            spreadRadius: -1,
-            color: Colors.black.withOpacity(0.03),
-          ),
-        ],
+        color: ColorPalette.surface,
+        borderRadius: BorderRadius.circular(HkRadius.card),
+        border: Border.all(
+          color: isSelected ? primary : Colors.transparent,
+          width: 2,
+        ),
+        boxShadow: ColorPalette.cardShadow,
       ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => _incrementProductQuantity(product),
-          onLongPress: () => _decrementProductQuantity(product),
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                // Icon Tile with quantity badge
-                Stack(
+      child: Stack(
+        children: [
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(HkRadius.card),
+              onTap: () => _incrementProductQuantity(product),
+              onLongPress: () => _decrementProductQuantity(product),
+              child: Padding(
+                padding: const EdgeInsets.all(HkSpace.cardPadding),
+                child: Row(
                   children: [
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        color: ColorPalette.blue50,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: ColorPalette.blue100.withOpacity(0.5)),
-                      ),
-                      child: Icon(
-                        _getProductIcon(product.group),
-                        color: primary,
-                        size: 32,
-                      ),
+                    SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: _buildProductAvatar(product),
                     ),
-                    if (isSelected)
-                      Positioned(
-                        top: -4,
-                        right: -4,
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: primary,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
-                          ),
-                          constraints: const BoxConstraints(
-                            minWidth: 24,
-                            minHeight: 24,
-                          ),
-                          child: Center(
+                    const SizedBox(width: HkSpace.cardPadding),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            // Keep the name clear of the selection badge.
+                            padding:
+                                EdgeInsets.only(right: isSelected ? 48 : 0),
                             child: Text(
-                              '$selectedQty',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
+                              product.name ?? '',
+                              style: valueStyle.copyWith(
+                                fontWeight: FontWeight.w700,
                               ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(width: 16),
-                // Content
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        product.name ?? 'Unknown Product',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: ColorPalette.slate800,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          _buildStatColumn(
-                            'স্টক',
-                            formatCount(product.quantity ?? 0),
-                            stockColor,
-                          ),
-                          Container(
-                            width: 1,
-                            height: 24,
-                            color: ColorPalette.slate100,
-                            margin: const EdgeInsets.symmetric(horizontal: 8),
-                          ),
-                          _buildStatColumn(
-                            'বিক্রয়',
-                            formatTaka(salePrice),
-                            ColorPalette.slate700,
-                          ),
-                          Container(
-                            width: 1,
-                            height: 24,
-                            color: ColorPalette.slate100,
-                            margin: const EdgeInsets.symmetric(horizontal: 8),
-                          ),
-                          _buildStatColumn(
-                            'ক্রয়',
-                            formatTaka(product.cost ?? 0),
-                            ColorPalette.slate700,
+                          const SizedBox(height: 6),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildStatColumn(
+                                strings.sellStockCount,
+                                NumberFormatter.formatIntToBengali(quantity),
+                                labelStyle,
+                                quantity < 0
+                                    ? valueStyle.copyWith(
+                                        color: ColorPalette.danger,
+                                      )
+                                    : valueStyle,
+                              ),
+                              _buildStatColumn(
+                                strings.sellSalePrice,
+                                formatTaka(product.salePrice ?? 0),
+                                labelStyle,
+                                valueStyle,
+                              ),
+                              _buildStatColumn(
+                                strings.buyCostPrice,
+                                formatTaka(product.cost ?? 0),
+                                labelStyle,
+                                valueStyle,
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                // Selection Icon
-                Icon(
-                  isSelected ? Icons.check_circle : Icons.add_circle_outline,
-                  color: isSelected ? primary : ColorPalette.slate300,
-                  size: 28,
-                ),
-              ],
+              ),
             ),
           ),
+          if (isSelected)
+            Positioned(
+              top: 6,
+              right: 6,
+              child: _buildSelectionBadge(strings, selectedQty),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Primary check badge; shows "×n" when more than one unit is selected.
+  Widget _buildSelectionBadge(AppStrings strings, int qty) {
+    final count = NumberFormatter.formatIntToBengali(qty);
+    return Semantics(
+      label: strings.buySelectedBadge(count),
+      excludeSemantics: true,
+      child: Container(
+        height: 22,
+        constraints: const BoxConstraints(minWidth: 22),
+        padding: EdgeInsets.symmetric(horizontal: qty > 1 ? 6 : 0),
+        decoration: BoxDecoration(
+          color: primary,
+          borderRadius: BorderRadius.circular(HkRadius.pill),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.check, size: 16, color: ColorPalette.surface),
+            if (qty > 1) ...[
+              const SizedBox(width: 2),
+              Text(
+                '×$count',
+                style: HkText.button.copyWith(
+                  fontSize: 12,
+                  color: ColorPalette.surface,
+                  height: 1,
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildStatColumn(String label, String value, Color valueColor) {
+  Widget _buildStatColumn(
+    String label,
+    String value,
+    TextStyle labelStyle,
+    TextStyle valueStyle,
+  ) {
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              color: ColorPalette.slate500,
-              letterSpacing: 1.5,
-            ),
+            style: labelStyle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 2),
           Text(
             value,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: valueColor,
-            ),
+            style: valueStyle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
     );
   }
 
-  // =======================================================================
-  // BOTTOM CART SHEET (Fixed)
-  // =======================================================================
-  Widget _buildBottomCartSheet() {
-    // Scaffold does not pad a plain bottomNavigationBar for the system
-    // navigation bar, so grow the sheet by the inset and lift its content.
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
-    return Container(
-      height: 92 + bottomInset,
+  /// Round 44dp product picture; falls back to a tinted circle with the
+  /// product icon when there is no picture or it fails to load.
+  Widget _buildProductAvatar(Product product) {
+    final fallback = DecoratedBox(
       decoration: BoxDecoration(
-        color: primary,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-        boxShadow: [
-          BoxShadow(
-            offset: const Offset(0, -8),
-            blurRadius: 30,
-            color: Colors.black.withOpacity(0.12),
-          ),
-        ],
+        color: primary.withValues(alpha: 0.1),
+        shape: BoxShape.circle,
       ),
-      padding: EdgeInsets.fromLTRB(24, 20, 24, 20 + bottomInset),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // Left section
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+      child: Center(
+        child: Icon(_getProductIcon(product.group), color: primary, size: 22),
+      ),
+    );
+    final image = product.image;
+    if (image == null || image.isEmpty) return fallback;
+    return ClipOval(
+      child: CachedNetworkImage(
+        imageUrl: image,
+        width: 44,
+        height: 44,
+        fit: BoxFit.cover,
+        placeholder: (_, __) => fallback,
+        errorWidget: (_, __, ___) => fallback,
+      ),
+    );
+  }
+
+  // =======================================================================
+  // BOTTOM BAR (flat, full width)
+  // =======================================================================
+  Widget _buildBottomBar() {
+    final strings = AppStrings.of(context);
+    final count = NumberFormatter.formatIntToBengali(
+      _selectedProductQuantities.length,
+    );
+    final enabled = !_isPreparing;
+    final textStyle = HkText.stat.copyWith(color: ColorPalette.surface);
+
+    return ColoredBox(
+      color: primary,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: HkSpace.cardPadding,
+            vertical: HkSpace.gap,
+          ),
+          child: Row(
             children: [
-              Text(
-                'নির্বাচিত পণ্য',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white.withOpacity(0.8),
-                  letterSpacing: 1.5,
+              const Icon(
+                Icons.shopping_bag_outlined,
+                size: 26,
+                color: ColorPalette.surface,
+              ),
+              const SizedBox(width: HkSpace.gap),
+              Expanded(
+                child: Text(
+                  strings.buySelectedCount(count),
+                  style: textStyle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  const Icon(Icons.shopping_cart,
-                      size: 24, color: Colors.white),
-                  const SizedBox(width: 8),
-                  Text(
-                    '${_selectedProductQuantities.values.fold<int>(0, (sum, qty) => sum + qty)} টি',
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      letterSpacing: -0.5,
+              const SizedBox(width: HkSpace.gap),
+              Semantics(
+                button: true,
+                enabled: enabled,
+                label: strings.buyProducts,
+                excludeSemantics: true,
+                child: Material(
+                  color: ColorPalette.surface,
+                  borderRadius: BorderRadius.circular(HkRadius.button),
+                  child: InkWell(
+                    onTap: enabled ? _onBuyTap : null,
+                    borderRadius: BorderRadius.circular(HkRadius.button),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: HkSize.button,
+                        minWidth: 96,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        child: _isPreparing
+                            ? const Center(
+                                widthFactor: 1,
+                                child: SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: primary,
+                                  ),
+                                ),
+                              )
+                            : Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    strings.buyProducts,
+                                    style: HkText.button.copyWith(
+                                      fontSize: 16,
+                                      color: primary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 2),
+                                  const Icon(
+                                    Icons.chevron_right,
+                                    size: 22,
+                                    color: primary,
+                                  ),
+                                ],
+                              ),
+                      ),
                     ),
                   ),
-                ],
+                ),
               ),
             ],
           ),
-          // Right section - Buy button
-          Material(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(50),
-            child: InkWell(
-              onTap: _selectedProductQuantities.isNotEmpty ? _handleBuyPressed : null,
-              borderRadius: BorderRadius.circular(50),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    Text(
-                      'পণ্য কিনুন',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: primary,
-                      ),
-                    ),
-                    SizedBox(width: 8),
-                    Icon(Icons.arrow_forward, size: 18, color: primary),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
+  }
+
+  Future<void> _onBuyTap() async {
+    setState(() => _isPreparing = true);
+    try {
+      await _handleBuyPressed();
+    } finally {
+      if (mounted) setState(() => _isPreparing = false);
+    }
   }
 
   // =======================================================================
@@ -515,12 +533,6 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
       default:
         return Icons.inventory_2;
     }
-  }
-
-  Color _getStockColor(int quantity) {
-    if (quantity < 0) return ColorPalette.danger;
-    if (quantity == 0) return ColorPalette.slate400;
-    return ColorPalette.tealAccent;
   }
 
   List<Product> _applyFilter(List<Product> products) {
@@ -585,23 +597,24 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
   }
 
   void _showFilterDialog() {
+    final strings = AppStrings.of(context);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('ফিল্টার নির্বাচন করুন'),
+        title: Text(strings.buyFilterTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildFilterOption('সব পণ্য', 'all'),
-            _buildFilterOption('স্টক কম (১০ টির কম)', 'low_stock'),
-            _buildFilterOption('স্টক শেষ (০ টি)', 'out_of_stock'),
-            _buildFilterOption('স্টক আছে', 'in_stock'),
+            _buildFilterOption(strings.buyFilterAll, 'all'),
+            _buildFilterOption(strings.buyFilterLow, 'low_stock'),
+            _buildFilterOption(strings.buyFilterOut, 'out_of_stock'),
+            _buildFilterOption(strings.buyFilterIn, 'in_stock'),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('বন্ধ করুন'),
+            child: Text(strings.buyClose),
           ),
         ],
       ),
@@ -659,7 +672,8 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
       return;
     }
 
-    final totalAmount = cartItems.fold<double>(0.0, (sum, item) => sum + item.totalCost);
+    final totalAmount =
+        cartItems.fold<double>(0.0, (sum, item) => sum + item.totalCost);
     final suppliers = await _fetchSuppliers();
 
     if (!mounted) return;
@@ -740,9 +754,11 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
         ),
       );
 
-      final paidAmount = result.method == PaymentMethod.due ? 0.0 : result.cashGiven;
+      final paidAmount =
+          result.method == PaymentMethod.due ? 0.0 : result.cashGiven;
       final dueAmount = totalAmount - paidAmount;
-      final changeAmount = result.cashGiven > totalAmount ? result.cashGiven - totalAmount : 0.0;
+      final changeAmount =
+          result.cashGiven > totalAmount ? result.cashGiven - totalAmount : 0.0;
 
       String? supplierName;
       if (result.supplierId != null && result.supplierId!.isNotEmpty) {
@@ -759,7 +775,8 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
       }
 
       final purchase = Purchase(
-        supplierId: result.supplierId?.isEmpty == true ? null : result.supplierId,
+        supplierId:
+            result.supplierId?.isEmpty == true ? null : result.supplierId,
         supplierName: supplierName,
         totalAmount: totalAmount,
         paidAmount: paidAmount,
