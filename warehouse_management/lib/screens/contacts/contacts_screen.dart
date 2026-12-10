@@ -1,5 +1,8 @@
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:wavezly/models/customer.dart';
@@ -33,7 +36,6 @@ const _tabs = [
 ];
 
 // Colours from the Stitch design of this screen.
-const _appBarYellow = ColorPalette.appBarStart;
 const _primary = Color(0xFF2563EB);
 const _surface = ColorPalette.canvas;
 const _card = ColorPalette.surface;
@@ -211,48 +213,25 @@ class _ContactsScreenState extends State<ContactsScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _surface,
-      appBar: AppBar(
-        backgroundColor: _appBarYellow,
-        foregroundColor: _onSurface,
-        elevation: 1,
-        titleSpacing: 0,
-        title: Text(
-          'যোগাযোগ',
-          style: GoogleFonts.hindSiliguri(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: _onSurface,
-          ),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () => Navigator.push(
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(HkSize.appBar + 48),
+        child: Column(
+          children: [
+            HkAppBar(title: 'যোগাযোগ',
+          actions: [
+            HkIconButton(
+              icon: Icons.help_outline,
+              filled: true,
+              tooltip: AppStrings.maybeOf(context).hkHelp,
+              onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const HelpSupportScreen()),
               ),
-              child: Container(
-                width: 32,
-                height: 32,
-                decoration: const BoxDecoration(
-                  color: _primary,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.help_outline,
-                  color: Colors.white,
-                  size: 18,
-                ),
-              ),
             ),
-          ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(48),
-          child: ColoredBox(
+          ]),
+            SizedBox(
+              height: 48,
+              child: ColoredBox(
             color: _card,
             child: TabBar(
               controller: _tabController,
@@ -272,6 +251,8 @@ class _ContactsScreenState extends State<ContactsScreen>
               tabs: [for (final t in _tabs) Tab(text: t.label)],
             ),
           ),
+            ),
+          ],
         ),
       ),
       body: Column(

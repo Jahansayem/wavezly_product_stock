@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/functions/toast.dart';
 import 'package:wavezly/services/payment_qr_service.dart';
@@ -158,23 +161,20 @@ class _PrinterScreenState extends State<PrinterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.gray100,
-      appBar: AppBar(
-        backgroundColor: ColorPalette.appBarStart,
-        foregroundColor: ColorPalette.gray900,
-        elevation: 0,
-        title: Text('প্রিন্টার',
-            style: GoogleFonts.anekBangla(
-                fontWeight: FontWeight.w700, fontSize: 20)),
+      appBar: HkAppBar(
+        title: 'প্রিন্টার',
         actions: [
-          IconButton(
-            icon: const Icon(Icons.help_outline),
+          HkIconButton(
+            icon: Icons.help_outline,
+            filled: true,
+            tooltip: AppStrings.maybeOf(context).hkHelp,
             onPressed: _showHelp,
           ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+            HkSpace.screenMargin, 16, HkSpace.screenMargin, 24),
         children: [
           _buildConnectedCard(),
           const SizedBox(height: 16),

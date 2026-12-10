@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/config/supabase_config.dart';
 import 'package:wavezly/functions/toast.dart';
@@ -76,27 +78,12 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.canvas,
-      appBar: AppBar(
-        backgroundColor: ColorPalette.tealAccent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: ColorPalette.white),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Create Announcement',
-          style: GoogleFonts.anekBangla(
-            color: ColorPalette.white,
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
+      appBar: const HkAppBar(title: 'Create Announcement'),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(
+              horizontal: HkSpace.screenMargin, vertical: 16),
           children: [
             // Title field
             TextFormField(

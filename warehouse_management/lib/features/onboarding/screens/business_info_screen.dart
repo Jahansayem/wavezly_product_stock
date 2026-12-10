@@ -97,7 +97,6 @@ class _BusinessInfoScreenState extends State<BusinessInfoScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -264,17 +263,8 @@ class _BusinessInfoScreenState extends State<BusinessInfoScreen> {
                           bottom: 0,
                           child: Container(
                             padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Colors.white.withOpacity(0),
-                                  Colors.white,
-                                ],
-                                stops: const [0.0, 0.3],
-                              ),
-                            ),
+                            // Flat canvas behind the CTA (F4: no screen gradients).
+                            color: ColorPalette.canvas,
                             child: Column(
                               children: [
                                 PrimaryButton(

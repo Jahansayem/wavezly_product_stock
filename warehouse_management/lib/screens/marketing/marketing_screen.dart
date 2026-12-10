@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/localization/app_strings.dart';
@@ -14,7 +16,6 @@ import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
 
 // Colours from the Stitch design of this screen (মার্কেটিং, Bulk SMS).
-const _appBarYellow = ColorPalette.appBarStart;
 const _primary = Color(0xFF2563EB);
 const _primarySoft = Color(0xFFDBE1FF);
 const _surface = ColorPalette.canvas;
@@ -485,31 +486,22 @@ class _MarketingScreenState extends State<MarketingScreen>
         textTheme: GoogleFonts.anekBanglaTextTheme(Theme.of(context).textTheme),
       ),
       child: Scaffold(
-        backgroundColor: _surface,
-        appBar: AppBar(
-          backgroundColor: _appBarYellow,
-          surfaceTintColor: Colors.transparent,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: _onSurface),
-            onPressed: () => Navigator.pop(context),
-          ),
-          title: Text(
-            s.marketingTitle,
-            style: GoogleFonts.anekBangla(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: _onSurface,
-            ),
-          ),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.help_outline, color: _onSurface),
-              onPressed: _showHelp,
-            ),
-          ],
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(48),
-            child: Container(
+        appBar: PreferredSize(
+          preferredSize: const Size.fromHeight(HkSize.appBar + 48),
+          child: Column(
+            children: [
+              HkAppBar(title: s.marketingTitle,
+            actions: [
+              HkIconButton(
+                icon: Icons.help_outline,
+                filled: true,
+                tooltip: AppStrings.maybeOf(context).hkHelp,
+                onPressed: _showHelp,
+              ),
+            ]),
+              SizedBox(
+                height: 48,
+                child: Container(
               color: Colors.white,
               child: TabBar(
                 controller: _tabs,
@@ -527,6 +519,8 @@ class _MarketingScreenState extends State<MarketingScreen>
                 ],
               ),
             ),
+              ),
+            ],
           ),
         ),
         body: TabBarView(

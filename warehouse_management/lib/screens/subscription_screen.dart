@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/localization/app_strings.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/models/subscription_purchase.dart';
@@ -93,38 +95,25 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.canvas,
-      appBar: AppBar(
-        backgroundColor: ColorPalette.appBarStart,
-        surfaceTintColor: Colors.transparent,
-        elevation: 1,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: Colors.black),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'সাবস্ক্রিপশন',
-          style: _style(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: Colors.black,
-          ),
-        ),
+      appBar: HkAppBar(
+        title: 'সাবস্ক্রিপশন',
         actions: [
-          IconButton(
+          HkIconButton(
+            icon: Icons.help_outline,
+            filled: true,
+            tooltip: AppStrings.maybeOf(context).hkHelp,
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const HelpSupportScreen()),
             ),
-            icon: const Icon(Icons.help_outline_rounded, color: Colors.black),
           ),
-          const SizedBox(width: 6),
         ],
       ),
       body: RefreshIndicator(
         onRefresh: _loadCatalog,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
+          padding: const EdgeInsets.fromLTRB(
+              HkSpace.screenMargin, 20, HkSpace.screenMargin, 20),
           children: [
             const _Greeting(),
             const SizedBox(height: 20),

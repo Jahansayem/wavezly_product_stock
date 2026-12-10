@@ -204,7 +204,6 @@ class _BusinessTypeScreenState extends State<BusinessTypeScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF111827) : Colors.white,
       body: SafeArea(
         child: Column(
           children: [

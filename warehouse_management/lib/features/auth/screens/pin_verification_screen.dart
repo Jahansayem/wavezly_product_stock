@@ -356,7 +356,6 @@ class _PinVerificationScreenState extends State<PinVerificationScreen> {
 
   Widget _buildScaffold(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {

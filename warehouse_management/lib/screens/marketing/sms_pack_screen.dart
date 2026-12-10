@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/models/subscription_purchase.dart';
@@ -122,22 +124,9 @@ class _SmsPackScreenState extends State<SmsPackScreen> {
         if (!didPop) Navigator.pop(context, _submitted);
       },
       child: Scaffold(
-        backgroundColor: ColorPalette.canvas,
-        appBar: AppBar(
-          backgroundColor: _appBarYellow,
-          surfaceTintColor: Colors.transparent,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.black),
-            onPressed: () => Navigator.pop(context, _submitted),
-          ),
-          title: Text(
-            s.buySmsTitle,
-            style: GoogleFonts.anekBangla(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: Colors.black,
-            ),
-          ),
+        appBar: HkAppBar(
+          title: s.buySmsTitle,
+          onBack: () => Navigator.pop(context, _submitted),
         ),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
@@ -158,7 +147,8 @@ class _SmsPackScreenState extends State<SmsPackScreen> {
                     ),
                   )
                 : ListView(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: HkSpace.screenMargin, vertical: 16),
                     children: [
                       if (_pending != null) _PendingBanner(request: _pending!),
                       for (final pack in _packs)

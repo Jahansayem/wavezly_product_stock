@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/functions/toast.dart';
 import 'package:wavezly/models/customer.dart';
@@ -161,21 +163,13 @@ class _SellingCheckoutScreenState extends State<SellingCheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.canvas,
-      appBar: AppBar(
-        title: Text('চেকআউট', style: GoogleFonts.notoSansBengali(
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-        )),
-        backgroundColor: ColorPalette.tealAccent,
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
+      appBar: const HkAppBar(title: 'চেকআউট'),
       body: Column(
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: EdgeInsets.all(16),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: HkSpace.screenMargin, vertical: 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

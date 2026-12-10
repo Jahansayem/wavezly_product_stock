@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/services/soft_delete_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
@@ -29,7 +31,6 @@ const _tabs = [
 ];
 
 // Same palette as the contacts screen.
-const _appBarYellow = ColorPalette.appBarStart;
 const _primary = Color(0xFF2563EB);
 const _surface = ColorPalette.canvas;
 const _card = Colors.white;
@@ -188,23 +189,14 @@ class _RecycleBinScreenState extends State<RecycleBinScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _surface,
-      appBar: AppBar(
-        backgroundColor: _appBarYellow,
-        foregroundColor: _onSurface,
-        elevation: 1,
-        titleSpacing: 0,
-        title: Text(
-          'রিসাইকেল বিন',
-          style: GoogleFonts.hindSiliguri(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: _onSurface,
-          ),
-        ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(48),
-          child: ColoredBox(
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(HkSize.appBar + 48),
+        child: Column(
+          children: [
+            HkAppBar(title: 'রিসাইকেল বিন'),
+            SizedBox(
+              height: 48,
+              child: ColoredBox(
             color: _card,
             child: TabBar(
               controller: _tabController,
@@ -225,6 +217,8 @@ class _RecycleBinScreenState extends State<RecycleBinScreen>
               tabs: [for (final t in _tabs) Tab(text: t.label)],
             ),
           ),
+            ),
+          ],
         ),
       ),
       body: Column(

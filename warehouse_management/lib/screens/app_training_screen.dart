@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wavezly/utils/color_palette.dart';
@@ -49,35 +52,22 @@ class AppTrainingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.canvas,
-      appBar: AppBar(
-        backgroundColor: ColorPalette.appBarStart,
-        surfaceTintColor: Colors.transparent,
-        elevation: 2,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: Colors.black),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          'অ্যাপ ট্রেনিং',
-          style: _bodyStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: Colors.black,
-          ),
-        ),
+      appBar: HkAppBar(
+        title: 'অ্যাপ ট্রেনিং',
         actions: [
-          IconButton(
+          HkIconButton(
+            icon: Icons.help_outline,
+            filled: true,
+            tooltip: AppStrings.maybeOf(context).hkHelp,
             onPressed: () => _showComingSoonMessage(context, 'সাহায্য'),
-            icon: const Icon(Icons.help_outline_rounded, color: Colors.black),
           ),
-          const SizedBox(width: 8),
         ],
       ),
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          padding: const EdgeInsets.fromLTRB(
+              HkSpace.screenMargin, 16, HkSpace.screenMargin, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

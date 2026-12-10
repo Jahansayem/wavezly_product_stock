@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -462,23 +463,10 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     return Stack(
       children: [
         Scaffold(
-          backgroundColor: ColorPalette.canvas,
-          appBar: AppBar(
-            backgroundColor: ColorPalette.appBarStart,
-            surfaceTintColor: Colors.transparent,
-            elevation: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back, color: Colors.black),
-              onPressed: _isSaving ? null : () => Navigator.pop(context),
-            ),
-            title: Text(
-              'প্রোফাইল এডিট',
-              style: _headingStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: Colors.black,
-              ),
-            ),
+          appBar: HkAppBar(
+            title: 'প্রোফাইল এডিট',
+            showBack: true,
+            onBack: _isSaving ? () {} : () => Navigator.pop(context),
           ),
           bottomNavigationBar: SafeArea(
             minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),

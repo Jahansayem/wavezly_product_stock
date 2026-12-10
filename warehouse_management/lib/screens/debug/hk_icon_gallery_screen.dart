@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/widgets/hk/hk_icon.dart';
 
@@ -18,7 +19,7 @@ class HkIconGalleryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('HkIcon gallery (debug)')),
+      appBar: const HkAppBar(title: 'HkIcon gallery (debug)'),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
