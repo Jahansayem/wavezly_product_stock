@@ -59,6 +59,7 @@ flutter:
     - assets/app_training/
     - assets/help_support/
     - assets/subscription/
+    - assets/icons/hk/
   fonts:
     - family: Nunito
       fonts:

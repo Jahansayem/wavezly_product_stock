@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -12,6 +13,7 @@ import 'package:wavezly/models/billing_entitlement.dart';
 import 'package:wavezly/models/user_profile.dart';
 import 'package:wavezly/screens/app_training_screen.dart';
 import 'package:wavezly/screens/cash_counter_screen.dart';
+import 'package:wavezly/screens/debug/hk_icon_gallery_screen.dart';
 import 'package:wavezly/screens/help_support_screen.dart';
 import 'package:wavezly/screens/profile_edit_screen.dart';
 import 'package:wavezly/screens/settings/app_settings_screen.dart';
@@ -912,6 +914,21 @@ class _SettingsPageState extends State<SettingsPage> {
                     _strings.otherSection,
                     _localizedOtherSettings,
                   ),
+                  if (kDebugMode) ...[
+                    const SizedBox(height: 20),
+                    _buildSettingsGroup('Debug', [
+                      _SettingsAction(
+                        label: 'Icon gallery (debug)',
+                        icon: Icons.grid_view_rounded,
+                        iconColor: ColorPalette.tealAccent,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const HkIconGalleryScreen(),
+                          ),
+                        ),
+                      ),
+                    ]),
+                  ],
                   const SizedBox(height: 24),
                   SizedBox(
                     width: double.infinity,
