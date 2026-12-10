@@ -671,6 +671,16 @@ class AppStrings {
       '$feature ফিচারটি নিয়ে আমরা কাজ করছি। খুব শীঘ্রই এটি চালু হবে।',
       "We're working on $feature. It will be available soon.");
   String get ok => _text('ঠিক আছে', 'OK');
+
+  // ---- F6: sell -------------------------------------------------------------
+  String get sellQuickSell => _text('দ্রুত বিক্রি', 'Quick sell');
+  String get sellProductList => _text('প্রোডাক্ট লিস্ট', 'Product list');
+  String get sellSearchProduct => _text('পণ্য খোজ করুন', 'Search products');
+  String get sellStockCount => _text('স্টক সংখ্যা', 'Stock');
+  String get sellSalePrice => _text('বিক্রয় মূল্য', 'Sale price');
+  String get sellTotal => _text('সর্বমোট:', 'Total:');
+  String get sellOpenCart => _text('কার্ট দেখুন', 'Open cart');
+  String get sellSubmit => _text('সাবমিট', 'Submit');
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {
