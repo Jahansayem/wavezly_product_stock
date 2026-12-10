@@ -55,14 +55,7 @@ class GradientAppBar extends StatelessWidget implements PreferredSizeWidget {
               : null),
       flexibleSpace: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              ColorPalette.offerYellowStart, // #FBBF24 (amber-400)
-              ColorPalette.offerYellowEnd,   // #F59E0B (amber-500)
-            ],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          ),
+          gradient: ColorPalette.appBarGradient,
         ),
       ),
       title: title,

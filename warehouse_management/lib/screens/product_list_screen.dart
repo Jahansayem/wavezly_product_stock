@@ -178,7 +178,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: ColorPalette.canvas,
       body: SafeArea(
         child: Column(
           children: [
@@ -201,14 +201,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Color(0xFFFBBF24), // amber-400
-            Color(0xFFF59E0B), // amber-500
-          ],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
+        gradient: ColorPalette.appBarGradient,
       ),
       child: Row(
         children: [
@@ -660,9 +653,7 @@ class _ProductTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    NumberFormatter.formatCurrencyInt(
-                      product.salePrice ?? product.cost ?? 0,
-                    ),
+                    formatTaka(product.salePrice ?? product.cost ?? 0),
                     style: GoogleFonts.anekBangla(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,

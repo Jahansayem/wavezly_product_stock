@@ -52,7 +52,7 @@ class _StockBookScreenV2State extends State<StockBookScreenV2> {
   }
 
   String _formatPrice(double price) {
-    return '${NumberFormatter.formatToBengali(price, decimals: 1)} ৳';
+    return formatTaka(price);
   }
 
   @override
@@ -193,7 +193,7 @@ class _StockBookScreenV2State extends State<StockBookScreenV2> {
     final isNarrow = MediaQuery.sizeOf(context).width < 390;
     final primaryColor = ColorPalette.tealAccent;
     final backgroundColor = ColorPalette.gray100;
-    final cardColor = ColorPalette.white;
+    final cardColor = ColorPalette.surface;
     final textColor = ColorPalette.slate900;
     final mutedColor = ColorPalette.slate600;
     final borderColor = ColorPalette.slate200;
@@ -212,14 +212,7 @@ class _StockBookScreenV2State extends State<StockBookScreenV2> {
                 // App Bar
                 Container(
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        ColorPalette.offerYellowStart,
-                        ColorPalette.offerYellowEnd,
-                      ],
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                    ),
+                    gradient: ColorPalette.appBarGradient,
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.08),
@@ -766,7 +759,7 @@ class ProductStockTile extends StatelessWidget {
               ),
               // Price
               Text(
-                '${NumberFormatter.formatToBengali(product.cost ?? 0, decimals: 1)} ৳',
+                formatTaka(product.cost ?? 0),
                 style: GoogleFonts.anekBangla(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,

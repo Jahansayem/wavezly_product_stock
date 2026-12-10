@@ -8,7 +8,7 @@ import 'package:wavezly/services/subscription_purchase_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
 
-const _appBarYellow = Color(0xFFFDC003);
+const _appBarYellow = ColorPalette.appBarStart;
 const _primary = Color(0xFF2563EB);
 const _onSurface = Color(0xFF191C1E);
 const _onSurfaceVariant = Color(0xFF434655);
@@ -122,7 +122,7 @@ class _SmsPackScreenState extends State<SmsPackScreen> {
         if (!didPop) Navigator.pop(context, _submitted);
       },
       child: Scaffold(
-        backgroundColor: ColorPalette.gray50,
+        backgroundColor: ColorPalette.canvas,
         appBar: AppBar(
           backgroundColor: _appBarYellow,
           surfaceTintColor: Colors.transparent,
@@ -187,7 +187,7 @@ class _SmsPackScreenState extends State<SmsPackScreen> {
               child: Text(
                 _selected == null
                     ? s.buySms
-                    : '${s.buySms} • ${NumberFormatter.formatCurrencyInt(_selected!.priceBdt.toDouble())}',
+                    : '${s.buySms} • ${formatTaka(_selected!.priceBdt)}',
                 style: GoogleFonts.anekBangla(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -233,7 +233,7 @@ class _PendingBanner extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${request.packTitleBn} • ${NumberFormatter.formatCurrencyInt(request.amountBdt.toDouble())} • TrxID ${request.transactionId}',
+                  '${request.packTitleBn} • ${formatTaka(request.amountBdt)} • TrxID ${request.transactionId}',
                   style: GoogleFonts.anekBangla(
                     fontSize: 13,
                     color: _onSurfaceVariant,
@@ -299,7 +299,7 @@ class _PackTile extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'প্রতি এসএমএস ৳${NumberFormatter.formatToBengali(perSms.toDouble(), decimals: 2)}',
+                      'প্রতি এসএমএস ${formatTaka(perSms)}',
                       style: GoogleFonts.anekBangla(
                         fontSize: 12,
                         color: _onSurfaceVariant,
@@ -309,7 +309,7 @@ class _PackTile extends StatelessWidget {
                 ),
               ),
               Text(
-                NumberFormatter.formatCurrencyInt(pack.priceBdt.toDouble()),
+                formatTaka(pack.priceBdt),
                 style: GoogleFonts.anekBangla(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,

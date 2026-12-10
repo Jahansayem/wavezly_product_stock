@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:wavezly/models/customer.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 
 class CustomerCard extends StatelessWidget {
   final Customer customer;
@@ -123,7 +124,7 @@ class CustomerCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  '৳ ${NumberFormat('#,##0').format(customer.totalDue.abs())}',
+                  formatTaka(customer.totalDue.abs()),
                   style: TextStyle(
                     fontFamily: 'Nunito',
                     fontSize: 15,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/services/product_service.dart';
 import 'package:wavezly/models/product.dart';
 import 'package:wavezly/screens/select_product_buying_screen.dart';
@@ -95,8 +96,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
   static const Color _primary = ColorPalette.tealAccent;
   static const Color _secondary = ColorPalette.warningAmber;
   static const Color _danger = ColorPalette.danger;
-  static const Color _background = Colors.white;
-  static const Color _slate50 = ColorPalette.slate50;
+  static const Color _background = ColorPalette.canvas;
+  static const Color _slate50 = ColorPalette.canvas;
   static const Color _slate100 = ColorPalette.slate100;
   static const Color _slate200 = ColorPalette.slate200;
   static const Color _slate400 = ColorPalette.slate400;
@@ -452,7 +453,7 @@ class _FilterChip extends StatelessWidget {
   });
 
   static const Color _primary = ColorPalette.tealAccent;
-  static const Color _slate50 = ColorPalette.slate50;
+  static const Color _slate50 = ColorPalette.canvas;
   static const Color _slate200 = ColorPalette.slate200;
   static const Color _slate500 = ColorPalette.slate500;
 
@@ -599,7 +600,7 @@ class _ProductRow extends StatelessWidget {
             SizedBox(
               width: 80,
               child: Text(
-                '${product.value.toStringAsFixed(2)}৳',
+                formatTaka(product.value),
                 textAlign: TextAlign.right,
                 style: const TextStyle(
                   fontSize: 12,

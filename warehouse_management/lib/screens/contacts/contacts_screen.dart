@@ -7,6 +7,7 @@ import 'package:wavezly/screens/dynamic_due_details_screen.dart';
 import 'package:wavezly/screens/help_support_screen.dart';
 import 'package:wavezly/screens/new_customer_page.dart';
 import 'package:wavezly/services/customer_service.dart';
+import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/utils/phone_launcher.dart';
 
@@ -32,10 +33,10 @@ const _tabs = [
 ];
 
 // Colours from the Stitch design of this screen.
-const _appBarYellow = Color(0xFFFDC003);
+const _appBarYellow = ColorPalette.appBarStart;
 const _primary = Color(0xFF2563EB);
-const _surface = Color(0xFFF3F4F6);
-const _card = Colors.white;
+const _surface = ColorPalette.canvas;
+const _card = ColorPalette.surface;
 const _outline = Color(0xFFC3C6D7);
 const _onSurface = Color(0xFF191C1E);
 const _onSurfaceVariant = Color(0xFF434655);
@@ -536,7 +537,7 @@ class _ContactRow extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 '${due > 0 ? 'পাবো' : 'দিবো'} '
-                '${NumberFormatter.formatCurrencyInt(due.abs())}',
+                '${formatTaka(due.abs())}',
                 style: GoogleFonts.notoSansBengali(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,

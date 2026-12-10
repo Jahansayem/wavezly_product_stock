@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/models/product.dart';
 import 'package:wavezly/models/fast_sale_scan_result.dart';
 import 'package:wavezly/services/barcode_service.dart';
@@ -650,7 +651,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '$totalItems item(s) • ৳${totalAmount.toStringAsFixed(2)}',
+                      '${formatCount(totalItems)} • ${formatTaka(totalAmount)}',
                       style: TextStyle(
                         fontFamily: 'Nunito',
                         fontSize: 14,
@@ -734,7 +735,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '৳${(item.product.salePrice ?? item.product.cost ?? 0.0).toStringAsFixed(2)}',
+                  formatTaka(item.product.salePrice ?? item.product.cost ?? 0.0),
                   style: TextStyle(
                     fontFamily: 'Nunito',
                     fontSize: 14,

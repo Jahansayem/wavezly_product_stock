@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/utils/color_palette.dart';
 
@@ -9,8 +10,8 @@ class AppTheme {
   // Colors
   // ============================================================================
 
-  /// Primary yellow (#FFC838) - CTA buttons, accents, decorative bars
-  static const Color primaryYellow = Color(0xFFFFC838);
+  /// Brand yellow - CTA buttons, accents, decorative bars
+  static const Color primaryYellow = ColorPalette.appBarStart;
 
   /// Primary hover state (#E6B32F)
   static const Color primaryHover = Color(0xFFE6B32F);
@@ -48,9 +49,9 @@ class AppTheme {
   // Typography (Anek Bangla)
   // ============================================================================
 
-  /// Title style: 26px, weight 700 (bold), line-height 1.3
+  /// Title style: 20px, weight 700 (bold), line-height 1.3
   static TextStyle get titleBold => GoogleFonts.anekBangla(
-        fontSize: 26,
+        fontSize: 20,
         fontWeight: FontWeight.w700,
         height: 1.3,
         color: textPrimary,
@@ -135,6 +136,157 @@ class AppTheme {
     ),
   ];
 
+
+  // ============================================================================
+  // App-wide theme (F2)
+  // ============================================================================
+
+  /// Status bar: brand yellow with dark icons, on every screen.
+  static const SystemUiOverlayStyle statusBarStyle = SystemUiOverlayStyle(
+    statusBarColor: ColorPalette.statusBar,
+    statusBarIconBrightness: Brightness.dark, // Android
+    statusBarBrightness: Brightness.light, // iOS: dark icons
+    systemNavigationBarColor: Color(0xFF000000),
+    systemNavigationBarIconBrightness: Brightness.light,
+  );
+
+  static ThemeData light() {
+    const primary = ColorPalette.primary;
+    final base = ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: primary,
+        primary: primary,
+        error: ColorPalette.danger,
+        surface: ColorPalette.surface,
+      ),
+    );
+    final textTheme = _capWeights(
+      GoogleFonts.hindSiliguriTextTheme(base.textTheme),
+    ).apply(
+      bodyColor: textPrimary,
+      displayColor: textPrimary,
+    );
+
+    final buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(HkRadius.button),
+    );
+    const buttonSize = Size(64, HkSize.button);
+    final buttonText = HkText.button;
+
+    OutlineInputBorder outline(Color c) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(HkRadius.button),
+          borderSide: BorderSide(color: c, width: 1),
+        );
+
+    return base.copyWith(
+      scaffoldBackgroundColor: ColorPalette.canvas,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      textTheme: textTheme,
+      appBarTheme: AppBarTheme(
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        toolbarHeight: HkSize.appBar,
+        // Flat fallback; HkAppBar (F3) draws ColorPalette.appBarGradient.
+        backgroundColor: ColorPalette.appBarStart,
+        foregroundColor: textPrimary,
+        surfaceTintColor: Colors.transparent,
+        systemOverlayStyle: statusBarStyle,
+        titleTextStyle: HkText.title,
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          minimumSize: buttonSize,
+          shape: buttonShape,
+          backgroundColor: primary,
+          foregroundColor: Colors.white,
+          textStyle: buttonText,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: buttonSize,
+          shape: buttonShape,
+          backgroundColor: primary,
+          foregroundColor: Colors.white,
+          textStyle: buttonText,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: buttonSize,
+          shape: buttonShape,
+          foregroundColor: primary,
+          side: const BorderSide(color: primary, width: 1),
+          textStyle: buttonText,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(textStyle: buttonText),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: ColorPalette.surface,
+        border: outline(ColorPalette.gray300),
+        enabledBorder: outline(ColorPalette.gray300),
+        focusedBorder: outline(primary),
+        errorBorder: outline(ColorPalette.danger),
+        focusedErrorBorder: outline(ColorPalette.danger),
+      ),
+      chipTheme: base.chipTheme.copyWith(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(HkRadius.chip),
+        ),
+        labelStyle: GoogleFonts.hindSiliguri(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: textPrimary,
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: ColorPalette.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 1,
+        shadowColor: const Color(0x14000000),
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(HkRadius.card),
+        ),
+      ),
+      // Floating by default so snackbars do not sit on bottom bars.
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  /// Caps theme weights at 600 (no 700-800 in labels/buttons).
+  static TextTheme _capWeights(TextTheme t) {
+    TextStyle? cap(TextStyle? s) {
+      final w = s?.fontWeight;
+      if (w == null || w.value <= 600) return s;
+      return s!.copyWith(fontWeight: FontWeight.w600);
+    }
+
+    return t.copyWith(
+      displayLarge: cap(t.displayLarge),
+      displayMedium: cap(t.displayMedium),
+      displaySmall: cap(t.displaySmall),
+      headlineLarge: cap(t.headlineLarge),
+      headlineMedium: cap(t.headlineMedium),
+      headlineSmall: cap(t.headlineSmall),
+      titleLarge: cap(t.titleLarge),
+      titleMedium: cap(t.titleMedium),
+      titleSmall: cap(t.titleSmall),
+      bodyLarge: cap(t.bodyLarge),
+      bodyMedium: cap(t.bodyMedium),
+      bodySmall: cap(t.bodySmall),
+      labelLarge: cap(t.labelLarge),
+      labelMedium: cap(t.labelMedium),
+      labelSmall: cap(t.labelSmall),
+    );
+  }
+
   // ============================================================================
   // Responsive Breakpoints
   // ============================================================================
@@ -161,4 +313,64 @@ class AppTheme {
             vertical: spacing3xl,
           );
   }
+}
+
+/// Spacing tokens (dp).
+abstract final class HkSpace {
+  static const double screenMargin = 8;
+  static const double cardPadding = 12;
+  static const double gap = 8;
+}
+
+/// Corner radius tokens (dp).
+abstract final class HkRadius {
+  static const double card = 8;
+  static const double button = 8;
+  static const double chip = 6;
+  static const double pill = 999;
+}
+
+/// Component size tokens (dp).
+abstract final class HkSize {
+  static const double appBar = 64;
+  static const double homeAppBar = 69;
+  static const double button = 48;
+  static const double searchField = 50;
+  static const double chip = 30;
+  static const double chipTap = 48;
+  static const double minTap = 48;
+}
+
+/// Type tokens. Bangla font: Hind Siliguri.
+abstract final class HkText {
+  /// Screen / app-bar title: 20sp bold.
+  static TextStyle get title => GoogleFonts.hindSiliguri(
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        color: AppTheme.textPrimary,
+      );
+
+  /// Body: 14sp regular.
+  static TextStyle get body => GoogleFonts.hindSiliguri(
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+        color: AppTheme.textPrimary,
+      );
+
+  /// Labels on tiles: 14sp regular.
+  static TextStyle get tileLabel => body;
+
+  /// Stats numbers: 16sp regular ([statSmall] 14sp).
+  static TextStyle get stat => GoogleFonts.hindSiliguri(
+        fontSize: 16,
+        fontWeight: FontWeight.w400,
+        color: AppTheme.textPrimary,
+      );
+  static TextStyle get statSmall => stat.copyWith(fontSize: 14);
+
+  /// Buttons: 14sp semibold (not 700-800).
+  static TextStyle get button => GoogleFonts.hindSiliguri(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+      );
 }

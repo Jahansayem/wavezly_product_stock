@@ -224,7 +224,7 @@ class _LogCard extends StatelessWidget {
           ],
           const SizedBox(height: 8),
           Text(
-            '$time • ${NumberFormatter.formatIntToBengali(entry.segments)} ${s.smsUnit}',
+            '$time • ${formatCount(entry.segments, unit: s.smsUnit)}',
             style: GoogleFonts.anekBangla(
               fontSize: 12,
               color: ColorPalette.slate500,

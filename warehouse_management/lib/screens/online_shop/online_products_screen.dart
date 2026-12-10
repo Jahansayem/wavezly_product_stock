@@ -187,7 +187,7 @@ class _ProductRow extends StatelessWidget {
                 ),
               ),
               Text(
-                NumberFormatter.formatCurrencyInt(product.salePrice ?? 0),
+                formatTaka(product.salePrice ?? 0),
                 style: GoogleFonts.anekBangla(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,

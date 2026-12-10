@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/models/customer.dart';
 import 'package:wavezly/models/customer_transaction.dart';
 import 'package:wavezly/services/customer_service.dart';
@@ -65,7 +66,7 @@ class _TakeDueScreenState extends State<TakeDueScreen> {
 
   // Colors matching home screen tealAccent #00BFA5
   static const Color _primaryTeal = ColorPalette.tealAccent;
-  static const Color _bgLight = ColorPalette.gray50;
+  static const Color _bgLight = ColorPalette.canvas;
   static const Color _cardBg = ColorPalette.white;
   static const Color _inputBorder = ColorPalette.slate200;
   static const Color _redWarning = ColorPalette.danger;
@@ -153,24 +154,6 @@ class _TakeDueScreenState extends State<TakeDueScreen> {
       return date.isAfter(_startDate.subtract(const Duration(days: 1))) &&
              date.isBefore(_endDate.add(const Duration(days: 1)));
     }).toList();
-  }
-
-  String _formatBanglaAmount(double amount) {
-    final formatter = NumberFormat('#,##,##0', 'en_US');
-    String formatted = formatter.format(amount);
-
-    // Convert to Bangla numerals
-    const englishToBangla = {
-      '0': '০', '1': '১', '2': '২', '3': '৩', '4': '৪',
-      '5': '৫', '6': '৬', '7': '৭', '8': '৮', '9': '৯'
-    };
-
-    String banglaFormatted = formatted;
-    englishToBangla.forEach((english, bangla) {
-      banglaFormatted = banglaFormatted.replaceAll(english, bangla);
-    });
-
-    return banglaFormatted;
   }
 
   String _formatDateBangla(DateTime date) {
@@ -355,14 +338,7 @@ class _TakeDueScreenState extends State<TakeDueScreen> {
             Container(
               height: 56,
               decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    ColorPalette.offerYellowStart,
-                    ColorPalette.offerYellowEnd,
-                  ],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                ),
+                gradient: ColorPalette.appBarGradient,
                 boxShadow: [
                   BoxShadow(
                     color: Color(0x1A000000),
@@ -426,7 +402,7 @@ class _TakeDueScreenState extends State<TakeDueScreen> {
                             ],
                           ),
                           child: Text(
-                            'মোট পাবোঃ ${_formatBanglaAmount(_enteredAmount)} ৳',
+                            'মোট পাবোঃ ${formatTaka(_enteredAmount)}',
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               fontSize: 18,
@@ -440,7 +416,7 @@ class _TakeDueScreenState extends State<TakeDueScreen> {
 
                         // Red Warning Text (ORIGINAL)
                         Text(
-                          'মোট পাবোঃ ${_formatBanglaAmount(_enteredAmount)} ৳',
+                          'মোট পাবোঃ ${formatTaka(_enteredAmount)}',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 16,
@@ -796,7 +772,7 @@ class _TakeDueScreenState extends State<TakeDueScreen> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          '৳${_formatBanglaAmount(transaction.amount ?? 0)}',
+                          formatTaka(transaction.amount ?? 0),
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -805,7 +781,7 @@ class _TakeDueScreenState extends State<TakeDueScreen> {
                         ),
                         if (transaction.balance != null)
                           Text(
-                            'Balance: ৳${_formatBanglaAmount(transaction.balance!)}',
+                            'Balance: ${formatTaka(transaction.balance!)}',
                             style: const TextStyle(
                               fontSize: 12,
                               color: _gray500,

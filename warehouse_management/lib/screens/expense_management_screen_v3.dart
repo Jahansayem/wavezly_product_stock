@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/models/expense_category.dart';
 import 'package:wavezly/services/expense_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/screens/expense_entry_screen.dart';
 import 'package:wavezly/screens/expense_list_screen.dart';
 import 'package:wavezly/screens/category_creation_screen.dart';
@@ -259,14 +260,7 @@ class _ExpenseManagementScreenV3State extends State<ExpenseManagementScreenV3> {
         toolbarHeight: 64,
         flexibleSpace: Container(
           decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                ColorPalette.offerYellowStart,
-                ColorPalette.offerYellowEnd,
-              ],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
+            gradient: ColorPalette.appBarGradient,
           ),
         ),
         leading: IconButton(
@@ -558,7 +552,7 @@ class _SummaryCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            '৳ ${formatNumber(currentTotal)}',
+                            formatTaka(currentTotal),
                             style: GoogleFonts.anekBangla(
                               fontSize: 28,
                               fontWeight: FontWeight.bold,

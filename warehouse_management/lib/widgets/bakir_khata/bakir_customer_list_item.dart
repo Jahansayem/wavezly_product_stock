@@ -209,7 +209,7 @@ class BakirCustomerListItem extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  NumberFormatter.formatCurrencyInt(customer.totalDue.abs()),
+                  formatTaka(customer.totalDue.abs()),
                   style: GoogleFonts.hindSiliguri(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,

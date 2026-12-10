@@ -1,13 +1,14 @@
-import 'package:wavezly/services/currency_settings.dart';
+/// Formats money the one way the app shows it: Bengali digits,
+/// Bangladeshi grouping (১,২৩,৪৫৬), the taka sign after the number.
+/// Whole amounts have no decimals; fractional amounts show exactly 2.
+/// Examples: 5000 → "৫,০০০ ৳", -50 → "-৫০ ৳", 0 → "০ ৳", 12.5 → "১২.৫০ ৳".
+String formatTaka(num amount) => '${NumberFormatter._formatBn(amount)} ৳';
 
-/// Formats money the one way the app shows it: Bengali digits, comma groups,
-/// no decimals, and the taka sign after the number.
-/// Examples: 5000 → "৫,০০০ ৳", -50 → "-৫০ ৳", 0 → "০ ৳".
-String formatTaka(num amount) {
-  final rounded = amount.round();
-  final sign = rounded < 0 ? '-' : '';
-  final grouped = NumberFormatter._groupThousands(rounded.abs().toString());
-  return '$sign${NumberFormatter.englishToBengali(grouped)} ৳';
+/// Formats a count with Bengali digits and a unit: 20 → "২০ টি".
+/// Same grouping and decimal rule as [formatTaka].
+String formatCount(num count, {String unit = 'টি'}) {
+  final number = NumberFormatter._formatBn(count);
+  return unit.isEmpty ? number : '$number $unit';
 }
 
 class NumberFormatter {
@@ -85,48 +86,43 @@ class NumberFormatter {
     return englishToBengali(number.toString());
   }
 
-  /// Format currency with ৳ symbol and Bengali digits.
-  ///
-  /// Decimal places come from the user's দশমিক পয়েন্ট setting
-  /// ([CurrencySettings.decimals], 0/1/2, default 2) unless [decimals] is
-  /// given. Example (2 decimals): 1234.56 → "৳১,২৩৪.৫৬"
-  static String formatCurrency(double amount, {int? decimals}) {
-    final places = (decimals ?? CurrencySettings.decimals.value).clamp(0, 2);
-    final isNegative = amount < 0;
-    final parts = amount.abs().toStringAsFixed(places).split('.');
-    final grouped = _groupThousands(parts[0]);
-    final withDecimals =
-        places > 0 && parts.length > 1 ? '$grouped.${parts[1]}' : grouped;
-    return '৳${isNegative ? '-' : ''}${englishToBengali(withDecimals)}';
+  /// Bengali digits, Bangladeshi grouping, no decimals unless fractional
+  /// (then 2), minus before the digits. Used by [formatTaka]/[formatCount].
+  static String _formatBn(num value) {
+    // Work in paisa to avoid float noise (4570.0000001 → 4570).
+    final paisa = value.isFinite ? (value * 100).round() : 0;
+    if (paisa == 0) return englishToBengali('0');
+    final sign = paisa < 0 ? '-' : '';
+    final abs = paisa.abs();
+    final whole = _groupIndian((abs ~/ 100).toString());
+    final frac = abs % 100;
+    final text = frac == 0 ? whole : '$whole.${frac.toString().padLeft(2, '0')}';
+    return '$sign${englishToBengali(text)}';
   }
 
-  static String _groupThousands(String digits) {
-    final buffer = StringBuffer();
-    for (int i = 0; i < digits.length; i++) {
-      if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(',');
-      buffer.write(digits[i]);
+  /// Bangladeshi/Indian grouping: last three digits, then groups of two.
+  /// "1234567" → "12,34,567".
+  static String _groupIndian(String digits) {
+    if (digits.length <= 3) return digits;
+    final last3 = digits.substring(digits.length - 3);
+    var rest = digits.substring(0, digits.length - 3);
+    final groups = <String>[];
+    while (rest.length > 2) {
+      groups.insert(0, rest.substring(rest.length - 2));
+      rest = rest.substring(0, rest.length - 2);
     }
-    return buffer.toString();
+    if (rest.isNotEmpty) groups.insert(0, rest);
+    return '${groups.join(',')},$last3';
   }
 
-  /// Format currency with ৳ symbol and Bengali digits (integer only)
-  /// Example: 1234 → "৳১,২৩৪"
-  static String formatCurrencyInt(double amount) {
-    final integerPart = amount.round().toString();
+  /// Old money format. Amounts now show one way everywhere; the
+  /// দশমিক পয়েন্ট setting no longer changes them.
+  @Deprecated('Use formatTaka')
+  static String formatCurrency(double amount, {int? decimals}) =>
+      formatTaka(amount);
 
-    // Add thousand separators
-    String formatted = '';
-    int count = 0;
-    for (int i = integerPart.length - 1; i >= 0; i--) {
-      if (count > 0 && count % 3 == 0) {
-        formatted = ',$formatted';
-      }
-      formatted = '${integerPart[i]}$formatted';
-      count++;
-    }
-
-    return '৳${englishToBengali(formatted)}';
-  }
+  @Deprecated('Use formatTaka')
+  static String formatCurrencyInt(double amount) => formatTaka(amount.round());
 
   /// Format date with Bangla numerals and month names
   /// Example: DateTime(2025, 1, 15) → "১৫ জানু"

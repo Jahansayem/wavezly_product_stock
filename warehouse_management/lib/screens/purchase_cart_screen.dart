@@ -264,7 +264,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
         ),
       ),
       child: Scaffold(
-        backgroundColor: ColorPalette.slate50,
+        backgroundColor: ColorPalette.canvas,
         resizeToAvoidBottomInset: true,
         appBar: GradientAppBar(
           title: Text(
@@ -521,7 +521,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
             ),
           ),
           Text(
-            NumberFormatter.formatCurrencyInt(_subtotal),
+            formatTaka(_subtotal),
             style: GoogleFonts.anekBangla(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -747,7 +747,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
                   ),
                 ),
                 Text(
-                  NumberFormatter.formatCurrencyInt(_grandTotal),
+                  formatTaka(_grandTotal),
                   style: GoogleFonts.anekBangla(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,

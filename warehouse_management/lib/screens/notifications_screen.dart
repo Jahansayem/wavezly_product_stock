@@ -63,7 +63,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.gray100,
+      backgroundColor: ColorPalette.canvas,
       appBar: GradientAppBar(
         title: Text(
           'বিজ্ঞপ্তি',
@@ -128,7 +128,7 @@ class _NotificationCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: isRead ? 0 : 2,
-      color: isRead ? ColorPalette.gray50 : ColorPalette.white,
+      color: isRead ? ColorPalette.canvas : ColorPalette.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(

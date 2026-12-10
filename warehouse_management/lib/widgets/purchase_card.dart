@@ -115,7 +115,7 @@ class PurchaseCard extends StatelessWidget {
                       children: [
                         // Amount in Bengali
                         Text(
-                          '${NumberFormatter.formatToBengali(purchase.totalAmount, decimals: 1)} ৳',
+                          formatTaka(purchase.totalAmount),
                           style: GoogleFonts.anekBangla(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,

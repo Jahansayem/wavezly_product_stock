@@ -190,7 +190,7 @@ class _RecipientPickerSheetState extends State<_RecipientPickerSheet> {
                         ),
                         secondary: widget.showDue && due > 0
                             ? Text(
-                                NumberFormatter.formatCurrencyInt(due),
+                                formatTaka(due),
                                 style: GoogleFonts.anekBangla(
                                   fontWeight: FontWeight.w600,
                                   color: _dueColor,

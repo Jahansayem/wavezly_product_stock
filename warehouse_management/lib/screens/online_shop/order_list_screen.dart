@@ -442,11 +442,11 @@ class _OrderCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                      '${NumberFormatter.formatIntToBengali(o.itemCount)}টি পণ্য',
+                      '${formatCount(o.itemCount)} পণ্য',
                       style: GoogleFonts.anekBangla(
                           fontSize: 14, color: ColorPalette.gray700)),
                 ),
-                Text(NumberFormatter.formatCurrency(o.total),
+                Text(formatTaka(o.total),
                     style: GoogleFonts.anekBangla(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,

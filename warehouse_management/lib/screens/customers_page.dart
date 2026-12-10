@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:wavezly/models/customer.dart';
 import 'package:wavezly/services/customer_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/widgets/customer_card.dart';
 import 'package:wavezly/screens/new_customer_page.dart';
 import 'package:wavezly/screens/dynamic_due_details_screen.dart';
@@ -109,13 +110,7 @@ class _CustomersPageState extends State<CustomersPage> {
   @override
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
-      ),
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: ColorPalette.gray100,
         floatingActionButton: Padding(
           padding: const EdgeInsets.only(bottom: 80),
@@ -145,14 +140,7 @@ class _CustomersPageState extends State<CustomersPage> {
                   bottom: 16,
                 ),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [
-                      ColorPalette.offerYellowStart,
-                      ColorPalette.offerYellowEnd,
-                    ],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
+                  gradient: ColorPalette.appBarGradient,
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.08),
@@ -231,7 +219,7 @@ class _CustomersPageState extends State<CustomersPage> {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      '৳ ${NumberFormat('#,##0').format(summary['toReceive'])}',
+                                      formatTaka(summary['toReceive'] ?? 0),
                                       style: const TextStyle(
                                         fontFamily: 'Nunito',
                                         fontSize: 20,
@@ -268,7 +256,7 @@ class _CustomersPageState extends State<CustomersPage> {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      '৳ ${NumberFormat('#,##0').format(summary['toGive'])}',
+                                      formatTaka(summary['toGive'] ?? 0),
                                       style: const TextStyle(
                                         fontFamily: 'Nunito',
                                         fontSize: 20,
@@ -316,7 +304,7 @@ class _CustomersPageState extends State<CustomersPage> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    '৳ ${NumberFormat('#,##0').format(summary['netTotal'])}',
+                                    formatTaka(summary['netTotal'] ?? 0),
                                     style: const TextStyle(
                                       fontFamily: 'Nunito',
                                       fontSize: 24,
@@ -538,7 +526,6 @@ class _CustomersPageState extends State<CustomersPage> {
             ],
           ),
         ),
-      ),
     );
   }
 
@@ -1004,7 +991,7 @@ class _CustomersPageState extends State<CustomersPage> {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text(
-                                  '৳ ${NumberFormat('#,##0').format(amount)}',
+                                  formatTaka(amount),
                                   style: TextStyle(
                                     fontFamily: 'Nunito',
                                     fontWeight: FontWeight.bold,

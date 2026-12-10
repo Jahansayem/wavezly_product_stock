@@ -529,7 +529,7 @@ class _PinVerificationScreenState extends State<PinVerificationScreen> {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: const Color(0xFFFFC838), // Primary yellow #FFC838
+          color: ColorPalette.appBarStart,
           shape: BoxShape.circle, // Perfect circle
           boxShadow: [
             BoxShadow(

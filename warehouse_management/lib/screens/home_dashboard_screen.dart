@@ -891,7 +891,7 @@ class _SummaryCard extends StatelessWidget {
                     label: 'ব্যালেন্স',
                     value: isLoading
                         ? '...'
-                        : '${formatNumber(summary?.balance ?? 0)} ৳',
+                        : formatTaka(summary?.balance ?? 0),
                     valueColor: ColorPalette.red500,
                     isLarge: true,
                   ),
@@ -903,7 +903,7 @@ class _SummaryCard extends StatelessWidget {
                     label: isDayView ? 'আজকের বিক্রি' : 'এই মাসের বিক্রি',
                     value: isLoading
                         ? '...'
-                        : '${formatNumber(isDayView ? (summary?.todaySales ?? 0) : (summary?.monthSales ?? 0))} ৳',
+                        : formatTaka(isDayView ? (summary?.todaySales ?? 0) : (summary?.monthSales ?? 0)),
                     valueColor: ColorPalette.tealAccent,
                     isLarge: true,
                   ),
@@ -933,7 +933,7 @@ class _SummaryCard extends StatelessWidget {
                     label: isDayView ? 'আজকের ব্যয়' : 'এই মাসের ব্যয়',
                     value: isLoading
                         ? '...'
-                        : '${formatNumber(isDayView ? (summary?.todayExpenses ?? 0) : (summary?.monthExpenses ?? 0))} ৳',
+                        : formatTaka(isDayView ? (summary?.todayExpenses ?? 0) : (summary?.monthExpenses ?? 0)),
                     valueColor: ColorPalette.red500,
                   ),
                 ),
@@ -943,7 +943,7 @@ class _SummaryCard extends StatelessWidget {
                     label: AppStrings.of(context).dueToReceive,
                     value: isLoading
                         ? '...'
-                        : '${formatNumber(summary?.duesGiven ?? 0)} ৳',
+                        : formatTaka(summary?.duesGiven ?? 0),
                     valueColor: ColorPalette.red500,
                   ),
                 ),
@@ -1112,14 +1112,7 @@ class _OfferBanner extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          gradient: const LinearGradient(
-            colors: [
-              ColorPalette.offerYellowStart, // #FBBF24
-              ColorPalette.offerYellowEnd, // #F59E0B
-            ],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          ),
+          gradient: ColorPalette.appBarGradient,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.08),
@@ -1193,7 +1186,7 @@ class _OfferBanner extends StatelessWidget {
                           textBaseline: TextBaseline.alphabetic,
                           children: [
                             Text(
-                              '২০২৫৳',
+                              formatTaka(2025),
                               style: GoogleFonts.anekBangla(
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
@@ -1344,7 +1337,7 @@ class _SectionCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: ColorPalette.gray50,
+              color: ColorPalette.canvas,
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(12),
                 topRight: Radius.circular(12),

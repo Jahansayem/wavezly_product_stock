@@ -8,6 +8,7 @@ import 'package:wavezly/services/sms_service.dart';
 import 'package:wavezly/services/user_service.dart';
 import 'package:wavezly/utils/phone_launcher.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/functions/toast.dart';
 import 'package:wavezly/functions/recycle_bin_confirm_dialog.dart';
 import 'package:wavezly/screens/give_due_screen.dart';
@@ -43,10 +44,9 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
 
   // Primary color matching home screen tealAccent
   static const Color _primary = ColorPalette.tealAccent;
-  static const Color _bgLight = ColorPalette.slate50;
+  static const Color _bgLight = ColorPalette.canvas;
   static const Color _bgDark = ColorPalette.slate900;
   static const Color _white = ColorPalette.white;
-  static const Color _slate50 = ColorPalette.slate50;
   static const Color _slate100 = ColorPalette.slate100;
   static const Color _slate200 = ColorPalette.slate200;
   static const Color _slate300 = ColorPalette.slate300;
@@ -433,14 +433,7 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
     return Container(
       padding: const EdgeInsets.only(top: 48, left: 16, right: 16, bottom: 16),
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            ColorPalette.offerYellowStart,
-            ColorPalette.offerYellowEnd,
-          ],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
+        gradient: ColorPalette.appBarGradient,
         boxShadow: [
           BoxShadow(
             offset: Offset(0, 1),
@@ -642,7 +635,7 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '৳ ${_formatCurrency(widget.customer.totalDue.abs())}',
+                    formatTaka(widget.customer.totalDue.abs()),
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w700,
@@ -1115,7 +1108,7 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
   Widget _buildTableHeader(bool isDark) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0x800F172A) : _slate50,
+        color: isDark ? const Color(0x800F172A) : ColorPalette.canvas,
         border: Border(
           bottom: BorderSide(
             color: isDark ? _slate700 : _slate200,
@@ -1346,7 +1339,7 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
               ),
               child: Text(
                 isReceived && txn.amount != null
-                    ? '৳ ${_formatCurrency(txn.amount!.abs())}'
+                    ? formatTaka(txn.amount!.abs())
                     : '--',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -1380,7 +1373,7 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
               ),
               child: Text(
                 isGiven && txn.amount != null
-                    ? '৳ ${_formatCurrency(txn.amount!.abs())}'
+                    ? formatTaka(txn.amount!.abs())
                     : '--',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -1418,7 +1411,7 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
       double finalBalance, bool isDark) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0x800F172A) : _slate50,
+        color: isDark ? const Color(0x800F172A) : ColorPalette.canvas,
         border: Border(
           top: BorderSide(
             color: isDark ? _slate700 : _slate200,
@@ -1463,7 +1456,7 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
                 ),
               ),
               child: Text(
-                '৳ ${_formatCurrency(totalReceived)}',
+                formatTaka(totalReceived),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 12,
@@ -1486,7 +1479,7 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
                 ),
               ),
               child: Text(
-                '৳ ${_formatCurrency(totalGiven)}',
+                formatTaka(totalGiven),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 12,
@@ -1501,7 +1494,7 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
             child: Container(
               padding: const EdgeInsets.all(12),
               child: Text(
-                '৳ ${_formatCurrency(finalBalance.abs())}',
+                formatTaka(finalBalance.abs()),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,
@@ -1619,10 +1612,6 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
     );
   }
 
-  String _formatCurrency(double amount) {
-    final formatter = NumberFormat('#,##,##0', 'en_IN');
-    return formatter.format(amount);
-  }
 }
 
 class _FilterChip extends StatelessWidget {

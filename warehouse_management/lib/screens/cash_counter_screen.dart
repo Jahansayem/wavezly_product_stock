@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import '../utils/color_palette.dart';
+import '../utils/number_formatter.dart';
 
 /// A render-safe Cash Counter screen.
 /// Uses simple Column + Expanded + SingleChildScrollView structure.
@@ -77,10 +77,6 @@ class _CashCounterScreenState extends State<CashCounterScreen> {
 
   int _getSubtotal(int denom) {
     return denom * (_quantities[denom] ?? 0);
-  }
-
-  String _formatNumber(int value) {
-    return NumberFormat('#,##0').format(value);
   }
 
   @override
@@ -203,19 +199,10 @@ class _CashCounterScreenState extends State<CashCounterScreen> {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Text(
-                  _formatNumber(_grandTotal),
+                  formatTaka(_grandTotal),
                   style: const TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
-                    color: ColorPalette.tealAccent,
-                  ),
-                ),
-                const SizedBox(width: 3),
-                const Text(
-                  '৳',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
                     color: ColorPalette.tealAccent,
                   ),
                 ),
@@ -283,8 +270,7 @@ class _CashCounterScreenState extends State<CashCounterScreen> {
     final cardBg = isDark ? ColorPalette.slate800 : ColorPalette.white;
     final borderColor = isDark ? ColorPalette.slate700 : ColorPalette.slate100;
     final denomColor = isDark ? ColorPalette.slate200 : ColorPalette.slate700;
-    final labelColor = isDark ? ColorPalette.slate500 : ColorPalette.slate400;
-    final inputBg = isDark ? ColorPalette.timberGreen : ColorPalette.slate50;
+    final inputBg = isDark ? ColorPalette.timberGreen : ColorPalette.surface;
     final inputBorder = isDark ? ColorPalette.slate700 : ColorPalette.slate200;
     final subtotalColor = isDark ? ColorPalette.slate200 : ColorPalette.slate700;
 
@@ -380,16 +366,7 @@ class _CashCounterScreenState extends State<CashCounterScreen> {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Text(
-                  '৳',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                    color: labelColor,
-                  ),
-                ),
-                const SizedBox(width: 3),
-                Text(
-                  _formatNumber(subtotal),
+                  formatTaka(subtotal),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,

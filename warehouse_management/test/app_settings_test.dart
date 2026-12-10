@@ -10,27 +10,32 @@ import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/utils/security_helpers.dart';
 
 void main() {
-  group('NumberFormatter.formatCurrency decimals (দশমিক পয়েন্ট)', () {
+  // F2: amounts show one way everywhere (formatTaka). The দশমিক পয়েন্ট
+  // setting no longer changes them; the old helper is a wrapper.
+  group('NumberFormatter.formatCurrency (deprecated) = formatTaka', () {
     tearDown(() => CurrencySettings.decimals.value = 2);
 
-    test('explicit decimals 0/1/2', () {
-      expect(NumberFormatter.formatCurrency(1234.56, decimals: 0), '৳১,২৩৫');
-      expect(NumberFormatter.formatCurrency(1234.56, decimals: 1), '৳১,২৩৪.৬');
-      expect(NumberFormatter.formatCurrency(1234.56, decimals: 2), '৳১,২৩৪.৫৬');
+    test('ignores explicit decimals', () {
+      // ignore: deprecated_member_use_from_same_package
+      expect(NumberFormatter.formatCurrency(1234.56, decimals: 0), '১,২৩৪.৫৬ ৳');
+      // ignore: deprecated_member_use_from_same_package
+      expect(NumberFormatter.formatCurrency(1000, decimals: 2), '১,০০০ ৳');
     });
 
-    test('follows the saved setting', () {
+    test('ignores the saved setting', () {
       CurrencySettings.decimals.value = 0;
-      expect(NumberFormatter.formatCurrency(1234567.4), '৳১,২৩৪,৫৬৭');
+      // ignore: deprecated_member_use_from_same_package
+      expect(NumberFormatter.formatCurrency(1234567.4), '১২,৩৪,৫৬৭.৪০ ৳');
       CurrencySettings.decimals.value = 1;
-      expect(NumberFormatter.formatCurrency(5), '৳৫.০');
+      // ignore: deprecated_member_use_from_same_package
+      expect(NumberFormatter.formatCurrency(5), '৫ ৳');
     });
 
     test('grouping and negatives', () {
-      expect(NumberFormatter.formatCurrency(0, decimals: 2), '৳০.০০');
-      expect(NumberFormatter.formatCurrency(999, decimals: 0), '৳৯৯৯');
-      expect(NumberFormatter.formatCurrency(1000, decimals: 0), '৳১,০০০');
-      expect(NumberFormatter.formatCurrency(-1234.5, decimals: 1), '৳-১,২৩৪.৫');
+      // ignore: deprecated_member_use_from_same_package
+      expect(NumberFormatter.formatCurrency(0), '০ ৳');
+      // ignore: deprecated_member_use_from_same_package
+      expect(NumberFormatter.formatCurrency(-1234.5), '-১,২৩৪.৫০ ৳');
     });
   });
 

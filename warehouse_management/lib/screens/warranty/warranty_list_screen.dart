@@ -315,9 +315,7 @@ class _WarrantyListScreenState extends State<WarrantyListScreen> {
   Widget _buildAppBar(AppStrings s) {
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [ColorPalette.offerYellowStart, ColorPalette.offerYellowEnd],
-        ),
+        gradient: ColorPalette.appBarGradient,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.08),

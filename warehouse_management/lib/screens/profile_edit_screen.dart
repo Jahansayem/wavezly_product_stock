@@ -369,13 +369,13 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFFFF9E6),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFFFC107), width: 2),
+        border: Border.all(color: ColorPalette.appBarStart, width: 2),
       ),
       alignment: Alignment.center,
       child: const Icon(
         Icons.image_outlined,
         size: 42,
-        color: Color(0xFFFFC107),
+        color: ColorPalette.appBarStart,
       ),
     );
   }
@@ -451,7 +451,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFFFC107), width: 1.4),
+        borderSide: const BorderSide(color: ColorPalette.appBarStart, width: 1.4),
       ),
       suffixIcon: suffixIcon,
     );
@@ -462,9 +462,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     return Stack(
       children: [
         Scaffold(
-          backgroundColor: ColorPalette.gray50,
+          backgroundColor: ColorPalette.canvas,
           appBar: AppBar(
-            backgroundColor: const Color(0xFFFFC107),
+            backgroundColor: ColorPalette.appBarStart,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
             leading: IconButton(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/services/soft_delete_service.dart';
+import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/date_formatter.dart';
 import 'package:wavezly/utils/number_formatter.dart';
 
@@ -28,9 +29,9 @@ const _tabs = [
 ];
 
 // Same palette as the contacts screen.
-const _appBarYellow = Color(0xFFFDC003);
+const _appBarYellow = ColorPalette.appBarStart;
 const _primary = Color(0xFF2563EB);
-const _surface = Color(0xFFF3F4F6);
+const _surface = ColorPalette.canvas;
 const _card = Colors.white;
 const _outline = Color(0xFFC3C6D7);
 const _onSurface = Color(0xFF191C1E);
@@ -459,7 +460,7 @@ class _RecycleBinScreenState extends State<RecycleBinScreen>
                 children: [
                   if (item.amount != null)
                     Text(
-                      NumberFormatter.formatCurrency(item.amount!.abs()),
+                      formatTaka(item.amount!.abs()),
                       style: GoogleFonts.notoSansBengali(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,

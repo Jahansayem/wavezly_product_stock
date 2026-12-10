@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
@@ -83,15 +84,7 @@ void main() async {
   print('Starting sync service...');
   SyncService().startPeriodicSync();
 
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      systemNavigationBarColor: Color(0xFF000000),
-      systemNavigationBarIconBrightness: Brightness.light,
-      statusBarIconBrightness: Brightness.dark,
-      statusBarBrightness: Brightness.light,
-    ),
-  );
+  SystemChrome.setSystemUIOverlayStyle(AppTheme.statusBarStyle);
 
   print('App initialization complete');
   runApp(const MyApp());

@@ -29,7 +29,7 @@ class PurchaseCartItemCard extends StatelessWidget {
     double qty = double.tryParse(qtyController.text) ?? 0.0;
     double price = double.tryParse(priceController.text) ?? 0.0;
     double total = qty * price;
-    return NumberFormatter.formatIntToBengali(total.toInt());
+    return formatTaka(total);
   }
 
   @override

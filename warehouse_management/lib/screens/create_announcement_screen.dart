@@ -76,7 +76,7 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.slate50,
+      backgroundColor: ColorPalette.canvas,
       appBar: AppBar(
         backgroundColor: ColorPalette.tealAccent,
         elevation: 0,

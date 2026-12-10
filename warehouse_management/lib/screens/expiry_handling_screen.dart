@@ -1,6 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/models/product.dart';
 import 'package:wavezly/screens/barcode_scanner_screen.dart';
@@ -172,65 +171,58 @@ class _ExpiryHandlingScreenState extends State<ExpiryHandlingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarColor: Color(0xFFFFB300),
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
-      ),
-      child: Scaffold(
-        backgroundColor: ColorPalette.slate50,
-        body: SafeArea(
-          top: false,
-          bottom: false,
-          child: Column(
-            children: [
-              _buildHeader(),
-              _buildSearchBar(),
-              _buildTabs(),
-              Expanded(
-                child: StreamBuilder<List<Product>>(
-                  stream: _productService.getAllProducts(),
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting &&
-                        !(snapshot.hasData && snapshot.data!.isNotEmpty)) {
-                      return const Center(
-                        child: CircularProgressIndicator(
-                          color: ColorPalette.warningAmber,
-                        ),
-                      );
-                    }
-
-                    final products = _filterProducts(snapshot.data ?? const []);
-
-                    if (products.isEmpty) {
-                      return _EmptyState(
-                        isSearching: _searchQuery.isNotEmpty,
-                        isExpiredTab: _selectedTab == ExpiryFilterTab.expired,
-                      );
-                    }
-
-                    return ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                      itemCount: products.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final product = products[index];
-                        return _ExpiryProductCard(
-                          product: product,
-                          isExpiredTab: _selectedTab == ExpiryFilterTab.expired,
-                          dayBadge: _buildDayBadge(product.expiryDate!),
-                          expiryLabel: _formatExpiryDate(product.expiryDate),
-                          onManage: () => _openProduct(product),
-                          onUpdateStock: () => _openProduct(product),
-                        );
-                      },
+    return Scaffold(
+      backgroundColor: ColorPalette.canvas,
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: Column(
+          children: [
+            _buildHeader(),
+            _buildSearchBar(),
+            _buildTabs(),
+            Expanded(
+              child: StreamBuilder<List<Product>>(
+                stream: _productService.getAllProducts(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting &&
+                      !(snapshot.hasData && snapshot.data!.isNotEmpty)) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: ColorPalette.warningAmber,
+                      ),
                     );
-                  },
-                ),
+                  }
+
+                  final products = _filterProducts(snapshot.data ?? const []);
+
+                  if (products.isEmpty) {
+                    return _EmptyState(
+                      isSearching: _searchQuery.isNotEmpty,
+                      isExpiredTab: _selectedTab == ExpiryFilterTab.expired,
+                    );
+                  }
+
+                  return ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                    itemCount: products.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final product = products[index];
+                      return _ExpiryProductCard(
+                        product: product,
+                        isExpiredTab: _selectedTab == ExpiryFilterTab.expired,
+                        dayBadge: _buildDayBadge(product.expiryDate!),
+                        expiryLabel: _formatExpiryDate(product.expiryDate),
+                        onManage: () => _openProduct(product),
+                        onUpdateStock: () => _openProduct(product),
+                      );
+                    },
+                  );
+                },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -242,7 +234,7 @@ class _ExpiryHandlingScreenState extends State<ExpiryHandlingScreen> {
     return Container(
       padding: EdgeInsets.fromLTRB(16, topPadding + 12, 16, 16),
       decoration: const BoxDecoration(
-        color: Color(0xFFFFB300),
+        color: ColorPalette.appBarStart,
         boxShadow: [
           BoxShadow(
             color: Color(0x1A111827),
@@ -386,7 +378,7 @@ class _TabButton extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: isActive ? const Color(0xFFFFB300) : ColorPalette.gray200,
+              color: isActive ? ColorPalette.appBarStart : ColorPalette.gray200,
               width: isActive ? 3 : 1,
             ),
           ),
@@ -523,7 +515,7 @@ class _ExpiryProductCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          'বর্তমান স্টক: ${NumberFormatter.formatIntToBengali(product.quantity ?? 0)} পিস',
+                          'বর্তমান স্টক: ${formatCount(product.quantity ?? 0, unit: 'পিস')}',
                           style: GoogleFonts.anekBangla(
                             fontSize: 12,
                             color: ColorPalette.gray500,
@@ -575,7 +567,7 @@ class _ExpiryProductCard extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: onManage,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFFB300),
+                    backgroundColor: ColorPalette.appBarStart,
                     foregroundColor: ColorPalette.gray900,
                     elevation: 0,
                     shape: RoundedRectangleBorder(

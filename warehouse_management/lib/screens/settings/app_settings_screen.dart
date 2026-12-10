@@ -100,10 +100,9 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               for (final places in CurrencySettings.allowedDecimals) ...[
                 _OptionTile(
                   label: strings.decimalPlacesLabel(places),
-                  trailing: NumberFormatter.formatCurrency(
-                    1234.56,
-                    decimals: places,
-                  ),
+                  // Preview built locally: formatTaka ignores this setting.
+                  trailing:
+                      '${NumberFormatter.formatToBengali(1234.56, decimals: places)} ৳',
                   selected: places == current,
                   onTap: () => Navigator.of(sheetContext).pop(places),
                 ),
@@ -317,9 +316,9 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     final shopName = BusinessProfileService.instance.activeShopName;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: ColorPalette.canvas,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFFC107),
+        backgroundColor: ColorPalette.appBarStart,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         titleSpacing: 0,
@@ -351,6 +350,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 onTap: _openCustomCategory,
               ),
               ValueListenableBuilder<int>(
+                // TODO(F-later): amounts use formatTaka and ignore this setting.
                 valueListenable: CurrencySettings.decimals,
                 builder: (_, places, __) => _SettingsRow(
                   icon: Icons.tag_rounded,

@@ -16,7 +16,7 @@ import 'package:wavezly/services/app_lock_service.dart';
 import 'package:wavezly/services/payment_qr_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 
-const Color _pageBg = Color(0xFFF8F9FA);
+const Color _pageBg = ColorPalette.canvas;
 const Color _border = ColorPalette.gray200;
 const Color _accent = ColorPalette.blue600;
 const Color _accentTint = Color(0xFFDBE1FF);
@@ -298,7 +298,7 @@ class _PaymentQrScreenState extends State<PaymentQrScreen> {
     return Scaffold(
       backgroundColor: _pageBg,
       appBar: AppBar(
-        backgroundColor: ColorPalette.amberYellow,
+        backgroundColor: ColorPalette.appBarStart,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         titleSpacing: 0,

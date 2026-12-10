@@ -157,7 +157,7 @@ class _ExtraIncomeScreenState extends State<ExtraIncomeScreen> {
   Widget build(BuildContext context) {
     final services = _services;
     return Scaffold(
-      backgroundColor: ColorPalette.gray100,
+      backgroundColor: ColorPalette.canvas,
       appBar: GradientAppBar(
         showBackButton: false,
         title: Text(
@@ -311,7 +311,7 @@ class _HeroCard extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(4),
                     decoration: const BoxDecoration(
-                      color: Color(0xFFFDC003),
+                      color: ColorPalette.appBarStart,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -557,7 +557,7 @@ class _ContactOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: ColorPalette.gray50,
+      color: ColorPalette.canvas,
       borderRadius: BorderRadius.circular(12),
       child: ListTile(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

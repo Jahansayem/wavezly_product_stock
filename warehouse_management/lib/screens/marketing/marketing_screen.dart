@@ -10,13 +10,14 @@ import 'package:wavezly/screens/marketing/sms_recipient_picker.dart';
 import 'package:wavezly/services/customer_service.dart';
 import 'package:wavezly/services/sms_marketing_service.dart';
 import 'package:wavezly/services/sms_service.dart';
+import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
 
 // Colours from the Stitch design of this screen (মার্কেটিং, Bulk SMS).
-const _appBarYellow = Color(0xFFFDC003);
+const _appBarYellow = ColorPalette.appBarStart;
 const _primary = Color(0xFF2563EB);
 const _primarySoft = Color(0xFFDBE1FF);
-const _surface = Color(0xFFF3F4F6);
+const _surface = ColorPalette.canvas;
 const _outline = Color(0xFFC3C6D7);
 const _onSurface = Color(0xFF191C1E);
 const _onSurfaceVariant = Color(0xFF434655);

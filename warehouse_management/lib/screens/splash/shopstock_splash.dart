@@ -53,7 +53,7 @@ class _ShopStockSplashState extends State<ShopStockSplash> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.amberYellow,
+      backgroundColor: ColorPalette.appBarStart,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

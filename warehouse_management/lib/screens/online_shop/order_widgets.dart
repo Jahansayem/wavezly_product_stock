@@ -114,7 +114,7 @@ class FraudPill extends StatelessWidget {
     final risk = order.fraudRisk;
     final cancelled = order.priorCancelledCount;
     final suffix = cancelled > 0
-        ? ' (${NumberFormatter.formatIntToBengali(cancelled)}টি বাতিল)'
+        ? ' (${formatCount(cancelled)} বাতিল)'
         : '';
     switch (risk) {
       case FraudRisk.high:

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:wavezly/localization/app_locale_controller.dart';
@@ -6,7 +7,6 @@ import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/screens/splash/shopstock_splash.dart';
 import 'package:wavezly/services/app_lock_service.dart';
 import 'package:wavezly/services/currency_settings.dart';
-import 'package:wavezly/utils/color_palette.dart';
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
@@ -75,13 +75,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          theme: ThemeData(
-            colorScheme: ColorScheme.fromSwatch()
-                .copyWith(secondary: ColorPalette.white),
-            // Floating by default so snackbars do not sit on bottom bars.
-            snackBarTheme: const SnackBarThemeData(
-              behavior: SnackBarBehavior.floating,
-            ),
+          theme: AppTheme.light(),
+          // One status bar style app-wide, also for screens that draw
+          // their own header instead of an AppBar.
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: AppTheme.statusBarStyle,
+            child: child ?? const SizedBox.shrink(),
           ),
           home: const ShopStockSplash(),
         );

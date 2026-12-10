@@ -5,6 +5,7 @@ import 'package:wavezly/models/purchase.dart';
 import 'package:wavezly/models/purchase_item.dart';
 import 'package:wavezly/services/purchase_service.dart';
 import 'package:wavezly/services/receipt_printer.dart';
+import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/widgets/gradient_app_bar.dart';
 
@@ -45,7 +46,7 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
   }
 
   String _formatBengaliAmount(double amount) {
-    return '${NumberFormatter.formatToBengali(amount, decimals: 1)} ৳';
+    return formatTaka(amount);
   }
 
   String _formatDate(DateTime date) {
@@ -98,7 +99,7 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
     final purchase = widget.purchase;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F4F6),
+      backgroundColor: ColorPalette.canvas,
       appBar: GradientAppBar(
         title: Text(
           'ক্রয়ের বিবরণ',
@@ -475,7 +476,7 @@ class _ProductRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
+        color: ColorPalette.canvas,
         border: Border.all(color: const Color(0xFFF3F4F6)),
         borderRadius: BorderRadius.circular(8),
       ),

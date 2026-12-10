@@ -73,7 +73,7 @@ class _SalesScreenState extends State<SalesScreen> {
 
   // Colors
   static const Color primary = ColorPalette.tealAccent;
-  static const Color background = ColorPalette.slate50;
+  static const Color background = ColorPalette.canvas;
 
   void _handleBack() {
     if (Navigator.of(context).canPop()) {
@@ -96,13 +96,7 @@ class _SalesScreenState extends State<SalesScreen> {
           Theme.of(context).textTheme,
         ),
       ),
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: const SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.dark,
-          statusBarBrightness: Brightness.light,
-        ),
-        child: Scaffold(
+      child: Scaffold(
           backgroundColor: background,
           body: SafeArea(
             top: false,
@@ -133,7 +127,6 @@ class _SalesScreenState extends State<SalesScreen> {
             ),
           ),
         ),
-      ),
     );
   }
 
@@ -146,14 +139,7 @@ class _SalesScreenState extends State<SalesScreen> {
     return Container(
       height: 64 + topPadding,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            ColorPalette.offerYellowStart,
-            ColorPalette.offerYellowEnd,
-          ],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
+        gradient: ColorPalette.appBarGradient,
         boxShadow: [
           BoxShadow(
             offset: const Offset(0, 2),
@@ -669,7 +655,7 @@ class _QuickSellViewState extends State<_QuickSellView> {
       });
 
       showTextToast(
-          '${NumberFormatter.formatIntToBengali(result.totalItems)} টি পণ্য যোগ করা হয়েছে');
+          '${formatCount(result.totalItems)} পণ্য যোগ করা হয়েছে');
     }
   }
 
@@ -690,7 +676,7 @@ class _QuickSellViewState extends State<_QuickSellView> {
 
       final itemCount = result.totalItems;
       showTextToast(
-          '${NumberFormatter.formatIntToBengali(itemCount)} টি পণ্য স্ক্যান সম্পন্ন');
+          '${formatCount(itemCount)} পণ্য স্ক্যান সম্পন্ন');
     }
   }
 
@@ -1033,7 +1019,7 @@ class _QuickSellViewState extends State<_QuickSellView> {
                 ),
               ),
               Text(
-                '${NumberFormatter.formatIntToBengali(totalItems)} টি পণ্য • ${NumberFormatter.formatCurrency(totalAmount)}',
+                '${formatCount(totalItems, unit: 'টি পণ্য')} • ${formatTaka(totalAmount)}',
                 style: GoogleFonts.notoSansBengali(
                   fontSize: 12,
                   color: ColorPalette.gray600,
@@ -1069,7 +1055,7 @@ class _QuickSellViewState extends State<_QuickSellView> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          '${NumberFormatter.formatCurrency(item.product.salePrice ?? 0.0)} × ${NumberFormatter.formatIntToBengali(item.quantity)}',
+                          '${formatTaka(item.product.salePrice ?? 0.0)} × ${NumberFormatter.formatIntToBengali(item.quantity)}',
                           style: GoogleFonts.notoSansBengali(
                             fontSize: 11,
                             color: ColorPalette.gray600,
@@ -1079,7 +1065,7 @@ class _QuickSellViewState extends State<_QuickSellView> {
                     ),
                   ),
                   Text(
-                    NumberFormatter.formatCurrency(item.subtotal),
+                    formatTaka(item.subtotal),
                     style: GoogleFonts.notoSansBengali(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
@@ -1276,7 +1262,7 @@ class _QuickSellViewState extends State<_QuickSellView> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
-                    color: ColorPalette.gray50,
+                    color: ColorPalette.canvas,
                     border: Border(
                       right: BorderSide(color: ColorPalette.gray200),
                     ),
@@ -1670,7 +1656,7 @@ class _ProductListViewState extends State<_ProductListView>
 
   // Colors
   static const Color primary = ColorPalette.tealAccent;
-  static const Color background = ColorPalette.slate50;
+  static const Color background = ColorPalette.canvas;
   static const Color slate400 = ColorPalette.slate400;
   static const Color slate500 = ColorPalette.slate500;
   static const Color slate600 = ColorPalette.slate600;
@@ -1678,7 +1664,7 @@ class _ProductListViewState extends State<_ProductListView>
   static const Color slate800 = ColorPalette.slate800;
   static const Color orangeAccent = ColorPalette.warningOrange;
   static const Color danger = ColorPalette.danger;
-  static const Color amberYellow = ColorPalette.amberYellow;
+  static const Color amberYellow = ColorPalette.appBarStart;
   static const Color blue = ColorPalette.blue;
 
   @override
@@ -2480,7 +2466,7 @@ class _ProductListViewState extends State<_ProductListView>
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              NumberFormatter.formatCurrencyInt(
+                              formatTaka(
                                   product.salePrice ?? 0.0),
                               style: GoogleFonts.anekBangla(
                                 fontSize: 14,
@@ -2559,7 +2545,7 @@ class _ProductListViewState extends State<_ProductListView>
               ),
               const SizedBox(width: 8),
               Text(
-                NumberFormatter.formatCurrencyInt(_cartTotal),
+                formatTaka(_cartTotal),
                 style: GoogleFonts.anekBangla(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -2901,7 +2887,7 @@ class _ProductPickerDialogState extends State<_ProductPickerDialog> {
                                         ),
                                         const SizedBox(width: 12),
                                         Text(
-                                          NumberFormatter.formatCurrencyInt(
+                                          formatTaka(
                                               product.salePrice ?? 0.0),
                                           style: GoogleFonts.notoSansBengali(
                                             fontSize: 12,
@@ -2992,7 +2978,7 @@ class _ProductPickerDialogState extends State<_ProductPickerDialog> {
                   child: Text(
                     selectedCount == 0
                         ? 'একাধিক পণ্য যোগ করতে তালিকা থেকে বেছে নিন'
-                        : '${NumberFormatter.formatIntToBengali(selectedCount)} টি পণ্য প্রস্তুত',
+                        : '${formatCount(selectedCount)} পণ্য প্রস্তুত',
                     style: GoogleFonts.notoSansBengali(
                       fontSize: 12,
                       color: ColorPalette.gray600,

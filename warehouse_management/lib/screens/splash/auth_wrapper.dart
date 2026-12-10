@@ -129,7 +129,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
           } else {
             // Very brief resolving state - show splash background (no spinner)
             return Scaffold(
-              backgroundColor: ColorPalette.amberYellow,
+              backgroundColor: ColorPalette.appBarStart,
               body: const SizedBox.shrink(),
             );
           }

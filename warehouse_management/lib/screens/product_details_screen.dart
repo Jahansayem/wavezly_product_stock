@@ -9,6 +9,7 @@ import 'stock_history_screen.dart';
 import 'warranty/warranty_list_screen.dart';
 import '../models/warranty.dart';
 import '../utils/number_formatter.dart';
+import '../utils/color_palette.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final Product product;
@@ -28,10 +29,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   final ProductService _productService = ProductService();
 
   static const Color _primaryTeal = Color(0xFF4169E1);
-  static const Color _bgLight = Color(0xFFF8FAFC);
+  static const Color _bgLight = ColorPalette.canvas;
   static const Color _bgDark = Color(0xFF0F172A);
   static const Color _cardBgDark = Color(0xFF1E293B);
-  static const Color _slate50 = Color(0xFFF8FAFC);
   static const Color _slate100 = Color(0xFFF1F5F9);
   static const Color _slate200 = Color(0xFFE2E8F0);
   static const Color _slate400 = Color(0xFF94A3B8);
@@ -198,11 +198,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final productName = widget.product.name ?? 'Unknown Product';
     final salePriceText =
-        '${_toBengaliNumber(widget.product.salePrice ?? widget.product.cost ?? 0)} ৳';
-    final costPriceText = '${_toBengaliNumber(widget.product.cost ?? 0)} ৳';
-    final profitText = '${_toBengaliNumber(0)} ৳';
+        formatTaka(widget.product.salePrice ?? widget.product.cost ?? 0);
+    final costPriceText = formatTaka(widget.product.cost ?? 0);
+    final profitText = formatTaka(0);
     final stockText = _toBengaliNumber((widget.product.quantity ?? 0).toDouble());
-    final stockValueText = '${_toBengaliNumber((widget.product.cost ?? 0) * (widget.product.quantity ?? 0))} ৳';
+    final stockValueText = formatTaka((widget.product.cost ?? 0) * (widget.product.quantity ?? 0));
     final discountText = 'Not set';
     final subCatText = widget.product.group ?? 'Not set';
     final vatText = '0%';
@@ -290,7 +290,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             width: 96,
             height: 96,
             decoration: BoxDecoration(
-              color: isDark ? _slate700 : _slate50,
+              color: isDark ? _slate700 : ColorPalette.canvas,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: isDark ? _slate600 : _slate100,

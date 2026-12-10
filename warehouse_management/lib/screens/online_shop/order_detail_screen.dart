@@ -91,7 +91,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   Widget build(BuildContext context) {
     final o = _order;
     return Scaffold(
-      backgroundColor: ColorPalette.gray100,
+      backgroundColor: ColorPalette.canvas,
       appBar: GradientAppBar(
         title: Text(
           o == null ? 'অর্ডার' : '#${o.orderNumber}',
@@ -192,14 +192,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             Expanded(
                 child: Text(label,
                     style: s(total ? FontWeight.w700 : FontWeight.w500))),
-            Text(NumberFormatter.formatCurrency(amount),
+            Text(formatTaka(amount),
                 style: s(total ? FontWeight.w700 : FontWeight.w600,
                     total ? ColorPalette.blue600 : ColorPalette.gray800)),
           ]),
         );
 
     return _card(
-        title: 'পণ্য (${NumberFormatter.formatIntToBengali(o.itemCount)}টি)',
+        title: 'পণ্য (${formatCount(o.itemCount)})',
         children: [
           for (final i in o.items)
             Padding(
@@ -212,12 +212,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         Text(i.productName,
                             style: s(FontWeight.w600, ColorPalette.gray800)),
                         Text(
-                          '${NumberFormatter.formatIntToBengali(i.quantity)} × ${NumberFormatter.formatCurrency(i.unitPrice)}',
+                          '${NumberFormatter.formatIntToBengali(i.quantity)} × ${formatTaka(i.unitPrice)}',
                           style: s(FontWeight.w400, ColorPalette.gray500),
                         ),
                       ]),
                 ),
-                Text(NumberFormatter.formatCurrency(i.lineTotal),
+                Text(formatTaka(i.lineTotal),
                     style: s(FontWeight.w600, ColorPalette.gray800)),
               ]),
             ),

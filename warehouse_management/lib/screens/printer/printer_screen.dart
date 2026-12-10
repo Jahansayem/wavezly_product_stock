@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:wavezly/app/app_theme.dart';
 import 'package:wavezly/functions/toast.dart';
 import 'package:wavezly/services/payment_qr_service.dart';
 import 'package:wavezly/services/printer_settings.dart';
@@ -161,7 +160,7 @@ class _PrinterScreenState extends State<PrinterScreen> {
     return Scaffold(
       backgroundColor: ColorPalette.gray100,
       appBar: AppBar(
-        backgroundColor: AppTheme.primaryYellow,
+        backgroundColor: ColorPalette.appBarStart,
         foregroundColor: ColorPalette.gray900,
         elevation: 0,
         title: Text('প্রিন্টার',
@@ -230,7 +229,7 @@ class _PrinterScreenState extends State<PrinterScreen> {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: ColorPalette.gray50,
+                        color: ColorPalette.canvas,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: ColorPalette.gray200),
                       ),
@@ -314,7 +313,7 @@ class _PrinterScreenState extends State<PrinterScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: ColorPalette.gray50,
+        color: ColorPalette.canvas,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: ColorPalette.gray200),
       ),
@@ -461,7 +460,7 @@ class _PrinterScreenState extends State<PrinterScreen> {
           width: double.infinity,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: ColorPalette.gray50,
+            color: ColorPalette.canvas,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: ColorPalette.gray300),
           ),

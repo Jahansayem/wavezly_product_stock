@@ -161,7 +161,7 @@ class _PinInputRowState extends State<PinInputRow> {
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(
-                color: Color(0xFFFFC838), // Updated primary yellow
+                color: ColorPalette.appBarStart,
                 width: 2,
               ),
             ),

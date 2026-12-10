@@ -121,7 +121,7 @@ class LedgerDateTotalCard extends StatelessWidget {
 
                           // Total amount in Bengali
                           Text(
-                            '${NumberFormatter.formatToBengali(total, decimals: 1)} ৳',
+                            formatTaka(total),
                             style: GoogleFonts.anekBangla(
                               fontSize: 24,
                               fontWeight: FontWeight.bold,

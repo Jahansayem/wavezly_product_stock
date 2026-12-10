@@ -134,7 +134,7 @@ class SaleCard extends StatelessWidget {
                       children: [
                         // Amount in Bengali
                         Text(
-                          '${NumberFormatter.formatToBengali(sale.totalAmount ?? 0.0, decimals: 1)} ৳',
+                          formatTaka(sale.totalAmount ?? 0.0),
                           style: GoogleFonts.anekBangla(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,

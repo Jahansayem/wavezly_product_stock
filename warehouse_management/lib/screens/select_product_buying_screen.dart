@@ -36,7 +36,7 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
 
   // Colors (matching Home Dashboard theme)
   static const Color primary = ColorPalette.tealAccent;
-  static const Color background = ColorPalette.gray100;
+  static const Color background = ColorPalette.canvas;
 
   @override
   void dispose() {
@@ -71,14 +71,7 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
     return Container(
       height: 64,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            ColorPalette.offerYellowStart,
-            ColorPalette.offerYellowEnd,
-          ],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
+        gradient: ColorPalette.appBarGradient,
         boxShadow: [
           BoxShadow(
             offset: const Offset(0, 2),
@@ -383,7 +376,7 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
                         children: [
                           _buildStatColumn(
                             'স্টক',
-                            '${NumberFormatter.formatIntToBengali(product.quantity ?? 0)} টি',
+                            formatCount(product.quantity ?? 0),
                             stockColor,
                           ),
                           Container(
@@ -394,7 +387,7 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
                           ),
                           _buildStatColumn(
                             'বিক্রয়',
-                            '৳${_formatPrice(salePrice)}',
+                            formatTaka(salePrice),
                             ColorPalette.slate700,
                           ),
                           Container(
@@ -405,7 +398,7 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
                           ),
                           _buildStatColumn(
                             'ক্রয়',
-                            '৳${_formatPrice(product.cost ?? 0)}',
+                            formatTaka(product.cost ?? 0),
                             ColorPalette.slate700,
                           ),
                         ],
@@ -569,10 +562,6 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
     if (quantity < 0) return ColorPalette.danger;
     if (quantity == 0) return ColorPalette.slate400;
     return ColorPalette.tealAccent;
-  }
-
-  String _formatPrice(double price) {
-    return NumberFormatter.formatToBengali(price, decimals: 0);
   }
 
   List<Product> _applyFilter(List<Product> products) {

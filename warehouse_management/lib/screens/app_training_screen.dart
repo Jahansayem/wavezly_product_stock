@@ -49,9 +49,9 @@ class AppTrainingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F4F6),
+      backgroundColor: ColorPalette.canvas,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFFC107),
+        backgroundColor: ColorPalette.appBarStart,
         surfaceTintColor: Colors.transparent,
         elevation: 2,
         leading: IconButton(

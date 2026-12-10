@@ -322,14 +322,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
         elevation: 4,
         flexibleSpace: Container(
           decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                ColorPalette.offerYellowStart,
-                ColorPalette.offerYellowEnd,
-              ],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
+            gradient: ColorPalette.appBarGradient,
           ),
         ),
         title: Text(
@@ -515,7 +508,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
                         decoration: BoxDecoration(
                           color: isSelected
                               ? _getColorFromName(_selectedBgColor)
-                              : ColorPalette.gray50,
+                              : ColorPalette.canvas,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: isSelected

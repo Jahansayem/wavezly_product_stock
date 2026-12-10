@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:wavezly/services/reports_service.dart';
+import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 
 /// Shared palette for the report screens.
 class ReportColors {
-  static const yellow = Color(0xFFF9C423);
+  static const yellow = ColorPalette.appBarStart;
+  static const headerGradient = ColorPalette.appBarGradient;
   static const blue = Color(0xFF1E56D0);
   static const green = Color(0xFF16A34A);
   static const red = Color(0xFFDC2626);
-  static const background = Color(0xFFF4F6F8);
+  static const background = ColorPalette.canvas;
   static const text = Color(0xFF1F2937);
   static const muted = Color(0xFF6B7280);
   static const border = Color(0xFFE5E7EB);
@@ -59,18 +62,8 @@ class ReportFormat {
     return buffer.toString();
   }
 
-  /// ৳১২,৫০০ — rounded, with thousands separators.
-  static String currency(double amount) {
-    final rounded = amount.round();
-    final sign = rounded < 0 ? '-' : '';
-    final value = rounded.abs().toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < value.length; i++) {
-      if (i > 0 && (value.length - i) % 3 == 0) buffer.write(',');
-      buffer.write(value[i]);
-    }
-    return '$sign৳${digits(buffer.toString())}';
-  }
+  /// ১২,৫০০ ৳ — the app-wide money format (see [formatTaka]).
+  static String currency(double amount) => formatTaka(amount);
 
   static String date(DateTime date, {bool shortYear = false}) {
     final day = digits(date.day.toString().padLeft(2, '0'));
@@ -445,7 +438,7 @@ class ReportHeader extends StatelessWidget {
     return Container(
       height: 58,
       padding: const EdgeInsets.symmetric(horizontal: 4),
-      color: ReportColors.yellow,
+      decoration: const BoxDecoration(gradient: ReportColors.headerGradient),
       child: Row(
         children: [
           IconButton(

@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/models/subscription_purchase.dart';
 import 'package:wavezly/services/subscription_purchase_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 
 /// What the payment screen sells: a subscription plan or an SMS pack.
 class PurchasableItem {
@@ -121,9 +122,9 @@ class _SubscriptionPaymentScreenState extends State<SubscriptionPaymentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.gray50,
+      backgroundColor: ColorPalette.canvas,
       appBar: AppBar(
-        backgroundColor: ColorPalette.amberYellow,
+        backgroundColor: ColorPalette.appBarStart,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded, color: Colors.black),
@@ -197,7 +198,7 @@ class _SubscriptionPaymentScreenState extends State<SubscriptionPaymentScreen> {
           child: ElevatedButton(
             onPressed: _isSubmitting ? null : _submit,
             style: ElevatedButton.styleFrom(
-              backgroundColor: ColorPalette.amberYellow,
+              backgroundColor: ColorPalette.appBarStart,
               foregroundColor: Colors.black,
               disabledBackgroundColor: ColorPalette.gray300,
               minimumSize: const Size(double.infinity, 54),
@@ -238,7 +239,7 @@ class _SelectedPlanCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: ColorPalette.amberYellow, width: 2),
+        border: Border.all(color: ColorPalette.appBarStart, width: 2),
       ),
       child: Row(
         children: [
@@ -249,7 +250,7 @@ class _SelectedPlanCard extends StatelessWidget {
             ),
           ),
           Text(
-            '৳ ${item.priceBdt.toStringAsFixed(0)}',
+            formatTaka(item.priceBdt),
             style: _style(fontSize: 20, fontWeight: FontWeight.w700),
           ),
         ],
@@ -282,7 +283,7 @@ class _ChannelTile extends StatelessWidget {
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? ColorPalette.amberYellow : ColorPalette.gray200,
+              color: selected ? ColorPalette.appBarStart : ColorPalette.gray200,
               width: selected ? 2 : 1,
             ),
           ),

@@ -7,6 +7,7 @@ import 'package:wavezly/screens/subscription_payment_screen.dart';
 import 'package:wavezly/services/billing_access_service.dart';
 import 'package:wavezly/services/subscription_purchase_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 
 class SubscriptionScreen extends StatefulWidget {
   const SubscriptionScreen({super.key, this.gateway});
@@ -92,9 +93,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.gray50,
+      backgroundColor: ColorPalette.canvas,
       appBar: AppBar(
-        backgroundColor: ColorPalette.amberYellow,
+        backgroundColor: ColorPalette.appBarStart,
         surfaceTintColor: Colors.transparent,
         elevation: 1,
         leading: IconButton(
@@ -182,7 +183,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           child: ElevatedButton(
             onPressed: _canPurchase ? _openPayment : null,
             style: ElevatedButton.styleFrom(
-              backgroundColor: ColorPalette.amberYellow,
+              backgroundColor: ColorPalette.appBarStart,
               disabledBackgroundColor: ColorPalette.gray200,
               foregroundColor: Colors.black,
               disabledForegroundColor: ColorPalette.gray400,
@@ -360,7 +361,7 @@ class _PlanCard extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? ColorPalette.amberYellow : ColorPalette.gray200,
+            color: selected ? ColorPalette.appBarStart : ColorPalette.gray200,
             width: selected ? 2 : 1,
           ),
         ),
@@ -417,14 +418,14 @@ class _PlanCard extends StatelessWidget {
               children: [
                 if (plan.originalPriceBdt != null)
                   Text(
-                    '৳ ${plan.originalPriceBdt!.toStringAsFixed(0)}',
+                    formatTaka(plan.originalPriceBdt!),
                     style: _style(
                       fontSize: 13,
                       color: ColorPalette.red500,
                     ).copyWith(decoration: TextDecoration.lineThrough),
                   ),
                 Text(
-                  '৳ ${plan.priceBdt.toStringAsFixed(0)}',
+                  formatTaka(plan.priceBdt),
                   style: _style(fontSize: 20, fontWeight: FontWeight.w700),
                 ),
               ],
@@ -447,7 +448,7 @@ class _PendingRequestCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: ColorPalette.yellow50,
-        border: Border.all(color: ColorPalette.amberYellow),
+        border: Border.all(color: ColorPalette.appBarStart),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(

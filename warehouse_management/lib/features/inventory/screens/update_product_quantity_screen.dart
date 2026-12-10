@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/app/app_theme.dart';
 import 'package:wavezly/models/product.dart';
@@ -152,133 +151,126 @@ class _UpdateProductQuantityScreenState
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
-      ),
-      child: Scaffold(
-        backgroundColor: ColorPalette.gray100,
-        body: Column(
-          children: [
-            _buildHeader(),
-            SearchFilterBar(
-              searchController: _searchController,
-              onFilterTap: _showFilterDialog,
-            ),
-            Expanded(
-              child: StreamBuilder<List<Product>>(
-                stream: _productService.getAllProducts(),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(
-                      child: CircularProgressIndicator(
-                        color: ColorPalette.tealAccent,
-                      ),
-                    );
-                  }
+    return Scaffold(
+      backgroundColor: ColorPalette.gray100,
+      body: Column(
+        children: [
+          _buildHeader(),
+          SearchFilterBar(
+            searchController: _searchController,
+            onFilterTap: _showFilterDialog,
+          ),
+          Expanded(
+            child: StreamBuilder<List<Product>>(
+              stream: _productService.getAllProducts(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(
+                    child: CircularProgressIndicator(
+                      color: ColorPalette.tealAccent,
+                    ),
+                  );
+                }
 
-                  if (snapshot.hasError) {
-                    return Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.error_outline,
-                            size: 64,
-                            color: ColorPalette.danger,
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.error_outline,
+                          size: 64,
+                          color: ColorPalette.danger,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'ত্রুটি ঘটেছে',
+                          style: GoogleFonts.anekBangla(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: ColorPalette.gray900,
                           ),
-                          const SizedBox(height: 16),
-                          Text(
-                            'ত্রুটি ঘটেছে',
-                            style: GoogleFonts.anekBangla(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: ColorPalette.gray900,
-                            ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          '${snapshot.error}',
+                          style: GoogleFonts.anekBangla(
+                            fontSize: 14,
+                            color: ColorPalette.gray500,
                           ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                final products = snapshot.data ?? [];
+
+                // Update local products list and filter
+                if (_products != products) {
+                  _products = products;
+                  _filterProducts();
+                }
+
+                if (_filteredProducts.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          _searchQuery.isEmpty
+                              ? Icons.inventory_2_outlined
+                              : Icons.search_off,
+                          size: 64,
+                          color: ColorPalette.slate400,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          _searchQuery.isEmpty
+                              ? 'কোন পণ্য নেই'
+                              : 'কোন পণ্য পাওয়া যায়নি',
+                          style: GoogleFonts.anekBangla(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: ColorPalette.slate600,
+                          ),
+                        ),
+                        if (_searchQuery.isNotEmpty) ...[
                           const SizedBox(height: 8),
                           Text(
-                            '${snapshot.error}',
+                            'অন্য শব্দ দিয়ে খুঁজে দেখুন',
                             style: GoogleFonts.anekBangla(
                               fontSize: 14,
-                              color: ColorPalette.gray500,
+                              color: ColorPalette.slate500,
                             ),
-                            textAlign: TextAlign.center,
                           ),
                         ],
-                      ),
-                    );
-                  }
-
-                  final products = snapshot.data ?? [];
-
-                  // Update local products list and filter
-                  if (_products != products) {
-                    _products = products;
-                    _filterProducts();
-                  }
-
-                  if (_filteredProducts.isEmpty) {
-                    return Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            _searchQuery.isEmpty
-                                ? Icons.inventory_2_outlined
-                                : Icons.search_off,
-                            size: 64,
-                            color: ColorPalette.slate400,
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            _searchQuery.isEmpty
-                                ? 'কোন পণ্য নেই'
-                                : 'কোন পণ্য পাওয়া যায়নি',
-                            style: GoogleFonts.anekBangla(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: ColorPalette.slate600,
-                            ),
-                          ),
-                          if (_searchQuery.isNotEmpty) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              'অন্য শব্দ দিয়ে খুঁজে দেখুন',
-                              style: GoogleFonts.anekBangla(
-                                fontSize: 14,
-                                color: ColorPalette.slate500,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    );
-                  }
-
-                  return ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    itemCount: _filteredProducts.length,
-                    itemBuilder: (context, index) {
-                      final product = _filteredProducts[index];
-                      return ProductQuantityCard(
-                        product: product,
-                        currentQuantity: _getCurrentQuantity(product),
-                        onQuantityChange: (delta) {
-                          _updateQuantity(product.id!, delta);
-                        },
-                      );
-                    },
+                      ],
+                    ),
                   );
-                },
-              ),
+                }
+
+                return ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  itemCount: _filteredProducts.length,
+                  itemBuilder: (context, index) {
+                    final product = _filteredProducts[index];
+                    return ProductQuantityCard(
+                      product: product,
+                      currentQuantity: _getCurrentQuantity(product),
+                      onQuantityChange: (delta) {
+                        _updateQuantity(product.id!, delta);
+                      },
+                    );
+                  },
+                );
+              },
             ),
-          ],
-        ),
-        bottomNavigationBar: _buildBottomButton(),
+          ),
+        ],
       ),
+      bottomNavigationBar: _buildBottomButton(),
     );
   }
 
@@ -287,14 +279,7 @@ class _UpdateProductQuantityScreenState
     return Container(
       height: topInset + 72,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            ColorPalette.offerYellowStart,
-            ColorPalette.offerYellowEnd,
-          ],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
+        gradient: ColorPalette.appBarGradient,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.08),

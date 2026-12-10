@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/utils/color_palette.dart';
 
 enum DueTxnType { take, give }
@@ -50,7 +50,7 @@ class _GiveDueScreenState extends State<GiveDueScreen> {
 
   // Colors matching home screen tealAccent #00BFA5
   static const Color _primaryTeal = ColorPalette.tealAccent;
-  static const Color _bgLight = ColorPalette.gray50;
+  static const Color _bgLight = ColorPalette.canvas;
   static const Color _cardBg = ColorPalette.white;
   static const Color _inputBorder = ColorPalette.slate200;
   static const Color _redWarning = ColorPalette.danger;
@@ -80,24 +80,6 @@ class _GiveDueScreenState extends State<GiveDueScreen> {
     setState(() {
       _enteredAmount = double.tryParse(text) ?? 0.0;
     });
-  }
-
-  String _formatBanglaAmount(double amount) {
-    final formatter = NumberFormat('#,##,##0', 'en_US');
-    String formatted = formatter.format(amount);
-    
-    // Convert to Bangla numerals
-    const englishToBangla = {
-      '0': '০', '1': '১', '2': '২', '3': '৩', '4': '৪',
-      '5': '৫', '6': '৬', '7': '৭', '8': '৮', '9': '৯'
-    };
-    
-    String banglaFormatted = formatted;
-    englishToBangla.forEach((english, bangla) {
-      banglaFormatted = banglaFormatted.replaceAll(english, bangla);
-    });
-    
-    return banglaFormatted;
   }
 
   String _formatDateBangla(DateTime date) {
@@ -178,14 +160,7 @@ class _GiveDueScreenState extends State<GiveDueScreen> {
             Container(
               height: 56,
               decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    ColorPalette.offerYellowStart,
-                    ColorPalette.offerYellowEnd,
-                  ],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                ),
+                gradient: ColorPalette.appBarGradient,
                 boxShadow: [
                   BoxShadow(
                     color: Color(0x1A000000),
@@ -249,7 +224,7 @@ class _GiveDueScreenState extends State<GiveDueScreen> {
                           ],
                         ),
                         child: Text(
-                          'মোট দিবোঃ ${_formatBanglaAmount(_enteredAmount)} ৳',
+                          'মোট দিবোঃ ${formatTaka(_enteredAmount)}',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 18,
@@ -263,7 +238,7 @@ class _GiveDueScreenState extends State<GiveDueScreen> {
 
                       // Red Warning Text
                       Text(
-                        'মোট দিবোঃ ${_formatBanglaAmount(_enteredAmount)} ৳',
+                        'মোট দিবোঃ ${formatTaka(_enteredAmount)}',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontSize: 16,

@@ -58,14 +58,7 @@ class AddProductScreen extends StatelessWidget {
     return Container(
       height: 64,
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            ColorPalette.offerYellowStart,
-            ColorPalette.offerYellowEnd,
-          ],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
+        gradient: ColorPalette.appBarGradient,
       ),
       child: Row(
         children: [

@@ -2,7 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/models/cart_item.dart';
-import 'package:intl/intl.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 
 class CartItemCard extends StatelessWidget {
   final CartItem cartItem;
@@ -20,8 +20,6 @@ class CartItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currencyFormatter = NumberFormat.currency(symbol: '৳', decimalDigits: 2);
-
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -110,7 +108,7 @@ class CartItemCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  '${(cartItem.product.cost ?? 0).toStringAsFixed(2)}৳ ea',
+                  'প্রতিটি ${formatTaka(cartItem.product.cost ?? 0)}',
                   style: TextStyle(
                     fontFamily: 'Nunito',
                     fontSize: 11,
@@ -175,7 +173,7 @@ class CartItemCard extends StatelessWidget {
           SizedBox(
             width: 56,
             child: Text(
-              currencyFormatter.format(cartItem.subtotal),
+              formatTaka(cartItem.subtotal),
               textAlign: TextAlign.right,
               style: TextStyle(
                 fontFamily: 'Nunito',

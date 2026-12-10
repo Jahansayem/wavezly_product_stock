@@ -434,7 +434,7 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
               child: _StatCard(
                 label: 'আয় করেছেন',
                 icon: Icons.account_balance_wallet_outlined,
-                value: NumberFormatter.formatCurrencyInt(_earnings),
+                value: formatTaka(_earnings),
                 valueColor: _primary,
               ),
             ),
@@ -685,7 +685,7 @@ class _ToolTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: ColorPalette.gray50,
+      color: ColorPalette.canvas,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),

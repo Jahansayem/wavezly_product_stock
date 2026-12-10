@@ -560,7 +560,7 @@ class _SettingsPageState extends State<SettingsPage> {
       child: ElevatedButton(
         onPressed: _openShopSwitcher,
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFFFC107),
+          backgroundColor: ColorPalette.appBarStart,
           foregroundColor: Colors.black,
           elevation: 0,
           padding: const EdgeInsets.symmetric(vertical: 14),
@@ -867,9 +867,9 @@ class _SettingsPageState extends State<SettingsPage> {
     return Stack(
       children: [
         Scaffold(
-          backgroundColor: const Color(0xFFF8F9FA),
+          backgroundColor: ColorPalette.canvas,
           appBar: AppBar(
-            backgroundColor: const Color(0xFFFFC107),
+            backgroundColor: ColorPalette.appBarStart,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
             titleSpacing: 0,

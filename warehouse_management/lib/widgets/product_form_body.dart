@@ -111,7 +111,7 @@ class _ProductFormBodyState extends State<ProductFormBody> {
   static const Color textMuted = ColorPalette.gray500;
   static const Color borderColor = ColorPalette.gray200;
   static const Color cardBg = Colors.white;
-  static const Color toggleBg = ColorPalette.gray50;
+  static const Color toggleBg = ColorPalette.canvas;
 
   // Form key
   final _formKey = GlobalKey<FormState>();

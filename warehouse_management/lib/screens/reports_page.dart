@@ -13,6 +13,8 @@ import 'package:wavezly/screens/sales_book_screen.dart';
 import 'package:wavezly/screens/stock_book_screen_v2.dart';
 import 'package:wavezly/services/pdf_export_service.dart';
 import 'package:wavezly/services/reports_service.dart';
+import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 
 /// ব্যবসার রিপোর্ট: cash-flow report for a period, product profit, and
 /// links to the other reports.
@@ -118,7 +120,7 @@ class _ReportsPageState extends State<ReportsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ReportColors.background,
+      backgroundColor: ColorPalette.canvas,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -243,7 +245,7 @@ class _ReportsPageState extends State<ReportsPage> {
               ),
             ),
             Container(
-              color: const Color(0xFFF9FAFB),
+              color: ColorPalette.canvas,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: const Row(
                 children: [
@@ -309,7 +311,7 @@ class _ReportsPageState extends State<ReportsPage> {
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    ReportFormat.currency(balance),
+                    formatTaka(balance),
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
@@ -333,7 +335,7 @@ class _ReportsPageState extends State<ReportsPage> {
         child: ReportValueLine(
           label: 'পন্য বিক্রি থেকে লাভ',
           caption: '(বিক্রিত পণ্যের বিক্রয় - ক্রয় মূল্য)',
-          value: ReportFormat.currency(profit),
+          value: formatTaka(profit),
           color: profit < 0 ? ReportColors.red : ReportColors.green,
           bold: true,
         ),
@@ -510,7 +512,7 @@ class _CashFlowRowView extends StatelessWidget {
               alignment: Alignment.centerRight,
               fit: BoxFit.scaleDown,
               child: Text(
-                ReportFormat.currency(row.cash),
+                formatTaka(row.cash),
                 style: valueStyle(color),
               ),
             ),
@@ -521,7 +523,7 @@ class _CashFlowRowView extends StatelessWidget {
               alignment: Alignment.centerRight,
               fit: BoxFit.scaleDown,
               child: Text(
-                row.due == 0 ? '—' : ReportFormat.currency(row.due),
+                row.due == 0 ? '—' : formatTaka(row.due),
                 style: valueStyle(
                   row.due == 0 ? ReportColors.muted : color,
                 ),
@@ -534,7 +536,7 @@ class _CashFlowRowView extends StatelessWidget {
               alignment: Alignment.centerRight,
               fit: BoxFit.scaleDown,
               child: Text(
-                ReportFormat.currency(row.total),
+                formatTaka(row.total),
                 style: valueStyle(color),
               ),
             ),

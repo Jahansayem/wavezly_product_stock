@@ -254,7 +254,7 @@ class _BusinessCardScreenState extends State<BusinessCardScreen> {
   Widget build(BuildContext context) {
     final strings = _strings;
     return Scaffold(
-      backgroundColor: ColorPalette.slate50,
+      backgroundColor: ColorPalette.canvas,
       appBar: AppBar(
         backgroundColor: Colors.white,
         foregroundColor: ColorPalette.slate800,

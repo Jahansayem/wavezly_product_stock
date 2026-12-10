@@ -1,6 +1,37 @@
 import 'package:flutter/material.dart';
 
 mixin ColorPalette {
+  // ==========================================================================
+  // Halkhata design tokens (F2). Screens use these, not ad-hoc hex values.
+  // ==========================================================================
+
+  /// App bar gradient, left → right. The one app-bar yellow.
+  static const Color appBarStart = Color(0xFFF8AE17);
+  static const Color appBarEnd = Color(0xFFF59F0B);
+  static const LinearGradient appBarGradient = LinearGradient(
+    colors: [appBarStart, appBarEnd],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+  );
+
+  /// Status bar colour (with dark icons), app-wide.
+  static const Color statusBar = Color(0xFFF8AE17);
+
+  /// Screen background behind cards.
+  static const Color canvas = Color(0xFFF3F4F6);
+
+  /// Cards, tiles, list rows, inputs.
+  static const Color surface = Color(0xFFFFFFFF);
+
+  static const Color primary = Color(0xFF2563EB);
+  static const Color success = Color(0xFF22C55E);
+  // danger (#EF4444) is defined below.
+
+  /// Soft card shadow: 0 1 4 rgba(0,0,0,.08).
+  static const List<BoxShadow> cardShadow = [
+    BoxShadow(offset: Offset(0, 1), blurRadius: 4, color: Color(0x14000000)),
+  ];
+
   static const Color aquaHaze =  Color(0xffeff5f4);
   static const Color pacificBlue =  Color(0xff00b7b7);
   static const Color white =  Color(0xffffffff);
@@ -76,12 +107,15 @@ mixin ColorPalette {
   static const Color green600 = Color(0xFF16A34A);
 
   // Accent colors for product categories
-  static const Color amberYellow = Color(0xFFFFC107);
+  @Deprecated('Use appBarStart')
+  static const Color amberYellow = appBarStart;
   static const Color blue = Color(0xFF2196F3);
 
   // Stitch Design - Offer Banner Yellow Gradient
-  static const Color offerYellowStart = Color(0xFFFBBF24);  // amber-400
-  static const Color offerYellowEnd = Color(0xFFF59E0B);    // amber-500
+  @Deprecated('Use appBarStart / appBarGradient')
+  static const Color offerYellowStart = appBarStart;
+  @Deprecated('Use appBarEnd / appBarGradient')
+  static const Color offerYellowEnd = appBarEnd;
 
   // Additional colors for grid items
   static const Color orange100 = Color(0xFFFFEDD5);
@@ -111,14 +145,17 @@ mixin ColorPalette {
   static const Color yellow50 = Color(0xFFFFFBEB);   // Info banner background
   static const Color yellow100 = Color(0xFFFEF9C3);
   static const Color yellow600 = Color(0xFFCA8A04);
-  static const Color primaryYellow = Color(0xFFFACC15);  // Primary yellow for login screen
+  @Deprecated('Use appBarStart')
+  static const Color primaryYellow = appBarStart;
   static const Color green500 = Color(0xFF22C55E);
   static const Color navOrange = Color(0xFFF97316);
   static const Color navBlue = Color(0xFF3B82F6);
 
   // Bakir Khata Screen Colors (Stitch Design)
-  static const Color bakirHeaderStart = Color(0xFFFACC15);        // Yellow-400
-  static const Color bakirHeaderEnd = Color(0xFFEAB308);          // Yellow-500
+  @Deprecated('Use appBarGradient')
+  static const Color bakirHeaderStart = appBarStart;
+  @Deprecated('Use appBarGradient')
+  static const Color bakirHeaderEnd = appBarEnd;
   static const Color bakirReceiveRed = Color(0xFFFEE2E2);         // Red-100
   static const Color bakirReceiveRedBorder = Color(0xFFFECACA);   // Red-200
   static const Color bakirReceiveRedText = Color(0xFFDC2626);     // Red-600
@@ -128,8 +165,10 @@ mixin ColorPalette {
   static const Color bakirGiveGreenText = Color(0xFF16A34A);      // Green-600
   static const Color bakirGiveGreenDark = Color(0xFF14532D);      // Dark mode
   static const Color bakirHelpBlue = Color(0xFF3B82F6);           // Blue-500
-  static const Color bakirHeaderStartDark = Color(0xFFEAB308);    // Dark variant
-  static const Color bakirHeaderEndDark = Color(0xFFCA8A04);      // Dark variant
+  @Deprecated('Use appBarGradient')
+  static const Color bakirHeaderStartDark = appBarStart;
+  @Deprecated('Use appBarGradient')
+  static const Color bakirHeaderEndDark = appBarEnd;
   static const Color bakirButtonBlue = Color(0xFF2563EB);         // CTA button
 
   // Expense Screen Colors (Stitch Design - Material 3)

@@ -164,14 +164,7 @@ class _CashboxEntryScreenState extends State<CashboxEntryScreen> {
         toolbarHeight: 64,
         flexibleSpace: Container(
           decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                ColorPalette.offerYellowStart,
-                ColorPalette.offerYellowEnd,
-              ],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
+            gradient: ColorPalette.appBarGradient,
           ),
         ),
         leading: IconButton(

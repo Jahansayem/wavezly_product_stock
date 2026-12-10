@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:wavezly/models/buying_cart_item.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 
 // ═══════════════════════════════════════════════════════════════
 // MODELS & ENUMS (Screen-specific)
@@ -160,10 +161,6 @@ class _PaymentConfirmScreenState extends State<PaymentConfirmScreen> {
     return 0.0;
   }
 
-  String _formatCurrency(double amount) {
-    return '৳ ${amount.toStringAsFixed(2)}';
-  }
-
   String _formatBengaliDate(DateTime date) {
     final formatter = DateFormat('d MMMM', 'en');
     return formatter.format(date);
@@ -284,14 +281,7 @@ class _PaymentConfirmScreenState extends State<PaymentConfirmScreen> {
     return Container(
       height: 64,
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            ColorPalette.offerYellowStart,
-            ColorPalette.offerYellowEnd,
-          ],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
+        gradient: ColorPalette.appBarGradient,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
@@ -339,7 +329,7 @@ class _PaymentConfirmScreenState extends State<PaymentConfirmScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            _formatCurrency(widget.totalPayable),
+            formatTaka(widget.totalPayable),
             style: const TextStyle(
               fontSize: 36,
               fontWeight: FontWeight.bold,
@@ -437,7 +427,7 @@ class _PaymentConfirmScreenState extends State<PaymentConfirmScreen> {
           ),
           const Spacer(),
           Text(
-            _formatCurrency(_changeAmount),
+            formatTaka(_changeAmount),
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -480,7 +470,7 @@ class _PaymentConfirmScreenState extends State<PaymentConfirmScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
+              color: ColorPalette.surface,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: const Color(0xFFE2E8F0)),
             ),

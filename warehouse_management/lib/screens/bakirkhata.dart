@@ -103,43 +103,36 @@ class _CustomersPageState extends State<CustomersPage> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
-      ),
-      child: Scaffold(
-        backgroundColor: isDark ? ColorPalette.gray900 : ColorPalette.gray100,
-        body: Stack(
-          children: [
-            CustomScrollView(
-              slivers: [
-                _buildStickyHeader(isDark),
-                _buildSummarySection(),
-                _buildStickySearchBar(isDark),
-                _buildCountsSection(),
-                _buildCustomerList(),
-              ],
+    return Scaffold(
+      backgroundColor: isDark ? ColorPalette.gray900 : ColorPalette.gray100,
+      body: Stack(
+        children: [
+          CustomScrollView(
+            slivers: [
+              _buildStickyHeader(isDark),
+              _buildSummarySection(),
+              _buildStickySearchBar(isDark),
+              _buildCountsSection(),
+              _buildCustomerList(),
+            ],
+          ),
+          // Bottom CTA
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: BakirBottomCTA(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const NewCustomerPage(),
+                  ),
+                );
+              },
             ),
-            // Bottom CTA
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: BakirBottomCTA(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const NewCustomerPage(),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -153,20 +146,8 @@ class _CustomersPageState extends State<CustomersPage> {
       backgroundColor: Colors.transparent,
       automaticallyImplyLeading: false,
       flexibleSpace: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: isDark
-                ? [
-                    ColorPalette.bakirHeaderStartDark,
-                    ColorPalette.bakirHeaderEndDark,
-                  ]
-                : [
-                    ColorPalette.bakirHeaderStart,
-                    ColorPalette.bakirHeaderEnd,
-                  ],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          ),
+        decoration: const BoxDecoration(
+          gradient: ColorPalette.appBarGradient,
         ),
         child: SafeArea(
           child: Padding(
@@ -838,7 +819,7 @@ class _CustomersPageState extends State<CustomersPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                '${NumberFormatter.formatIntToBengali(transactions.length)} টি সাম্প্রতিক লেনদেন',
+                '${formatCount(transactions.length)} সাম্প্রতিক লেনদেন',
                 style: GoogleFonts.hindSiliguri(
                   fontSize: 13,
                   color: isDark ? ColorPalette.gray400 : ColorPalette.gray600,
@@ -954,7 +935,7 @@ class _CustomersPageState extends State<CustomersPage> {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text(
-                                  NumberFormatter.formatCurrencyInt(amount),
+                                  formatTaka(amount),
                                   style: GoogleFonts.hindSiliguri(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 14,

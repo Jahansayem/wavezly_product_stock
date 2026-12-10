@@ -219,14 +219,7 @@ class _ExpenseEntryScreenState extends State<ExpenseEntryScreen> {
         elevation: 4,
         flexibleSpace: Container(
           decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                ColorPalette.offerYellowStart,
-                ColorPalette.offerYellowEnd,
-              ],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
+            gradient: ColorPalette.appBarGradient,
           ),
         ),
         title: Text(

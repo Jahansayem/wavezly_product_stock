@@ -31,12 +31,12 @@ void main() {
   });
 
   group('formatTaka', () {
-    test('Bengali digits, comma groups, no decimals, ৳ after', () {
+    test('Bengali digits, BD grouping, decimals only if fractional, ৳ after', () {
       expect(formatTaka(5000), '৫,০০০ ৳');
-      expect(formatTaka(1400.4), '১,৪০০ ৳');
+      expect(formatTaka(1400.4), '১,৪০০.৪০ ৳');
       expect(formatTaka(0), '০ ৳');
       expect(formatTaka(-50), '-৫০ ৳');
-      expect(formatTaka(1234567), '১,২৩৪,৫৬৭ ৳');
+      expect(formatTaka(1234567), '১২,৩৪,৫৬৭ ৳');
     });
   });
 

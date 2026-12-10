@@ -13,7 +13,7 @@ import 'package:wavezly/services/app_lock_service.dart';
 import 'package:wavezly/services/online_store_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 
-const Color _pageBg = Color(0xFFF8F9FA);
+const Color _pageBg = ColorPalette.canvas;
 const Color _border = ColorPalette.gray200;
 const Color _accent = ColorPalette.blue600;
 const Color _accentTint = Color(0xFFDBE1FF);
@@ -376,7 +376,7 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
     return Scaffold(
       backgroundColor: _pageBg,
       appBar: AppBar(
-        backgroundColor: ColorPalette.amberYellow,
+        backgroundColor: ColorPalette.appBarStart,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         titleSpacing: 0,
@@ -816,7 +816,7 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
                 decoration: const BoxDecoration(
-                  color: ColorPalette.gray50,
+                  color: ColorPalette.canvas,
                   border: Border(left: BorderSide(color: ColorPalette.gray300)),
                 ),
                 child: Text(

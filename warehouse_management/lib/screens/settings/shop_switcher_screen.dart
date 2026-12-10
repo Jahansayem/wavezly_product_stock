@@ -164,9 +164,9 @@ class _ShopSwitcherScreenState extends State<ShopSwitcherScreen> {
       child: Stack(
         children: [
           Scaffold(
-            backgroundColor: const Color(0xFFF8F9FA),
+            backgroundColor: ColorPalette.canvas,
             appBar: AppBar(
-              backgroundColor: const Color(0xFFFFC107),
+              backgroundColor: ColorPalette.appBarStart,
               surfaceTintColor: Colors.transparent,
               elevation: 0,
               titleSpacing: 0,
@@ -192,7 +192,7 @@ class _ShopSwitcherScreenState extends State<ShopSwitcherScreen> {
                     style: _body(color: Colors.black, weight: FontWeight.w700),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFFC107),
+                    backgroundColor: ColorPalette.appBarStart,
                     foregroundColor: Colors.black,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 14),

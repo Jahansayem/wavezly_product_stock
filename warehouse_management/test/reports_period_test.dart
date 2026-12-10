@@ -84,9 +84,9 @@ void main() {
 
   group('ReportFormat', () {
     test('currency uses Bangla digits and separators', () {
-      expect(ReportFormat.currency(24300), '৳২৪,৩০০');
-      expect(ReportFormat.currency(-1500.4), '-৳১,৫০০');
-      expect(ReportFormat.currency(0), '৳০');
+      expect(ReportFormat.currency(24300), '২৪,৩০০ ৳');
+      expect(ReportFormat.currency(-1500.4), '-১,৫০০.৪০ ৳');
+      expect(ReportFormat.currency(0), '০ ৳');
     });
   });
 

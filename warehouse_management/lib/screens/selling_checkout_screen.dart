@@ -7,6 +7,7 @@ import 'package:wavezly/models/warranty.dart';
 import 'package:wavezly/services/product_service.dart';
 import 'package:wavezly/services/customer_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/utils/date_formatter.dart';
 
 class SellingCheckoutResult {
@@ -160,7 +161,7 @@ class _SellingCheckoutScreenState extends State<SellingCheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.slate50,
+      backgroundColor: ColorPalette.canvas,
       appBar: AppBar(
         title: Text('চেকআউট', style: GoogleFonts.notoSansBengali(
           fontSize: 18,
@@ -245,7 +246,7 @@ class _SellingCheckoutScreenState extends State<SellingCheckoutScreen> {
                   ),
                 ),
                 Text(
-                  '৳ ${item.totalPrice.toStringAsFixed(0)}',
+                  formatTaka(item.totalPrice),
                   style: GoogleFonts.anekBangla(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -268,7 +269,7 @@ class _SellingCheckoutScreenState extends State<SellingCheckoutScreen> {
                 ),
               ),
               Text(
-                '৳ ${widget.totalAmount.toStringAsFixed(0)}',
+                formatTaka(widget.totalAmount),
                 style: GoogleFonts.anekBangla(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,

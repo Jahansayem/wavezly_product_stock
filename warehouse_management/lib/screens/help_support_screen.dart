@@ -68,9 +68,9 @@ class HelpSupportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: ColorPalette.canvas,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFFC107),
+        backgroundColor: ColorPalette.appBarStart,
         surfaceTintColor: Colors.transparent,
         elevation: 1,
         leading: IconButton(
@@ -237,7 +237,7 @@ class _HeroSection extends StatelessWidget {
           width: 52,
           height: 4,
           decoration: BoxDecoration(
-            color: const Color(0xFFFACC15),
+            color: ColorPalette.appBarStart,
             borderRadius: BorderRadius.circular(999),
           ),
         ),
@@ -393,7 +393,7 @@ class _PrimaryCallCard extends StatelessWidget {
             child: ElevatedButton(
               onPressed: onCallTap,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFFFC107),
+                backgroundColor: ColorPalette.appBarStart,
                 foregroundColor: Colors.black,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 16),

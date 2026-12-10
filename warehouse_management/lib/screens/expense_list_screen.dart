@@ -6,6 +6,7 @@ import 'package:wavezly/models/expense.dart';
 import 'package:wavezly/models/expense_category.dart';
 import 'package:wavezly/services/expense_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/screens/expense_entry_screen.dart';
 
 /// Expense List Screen - View all expenses with filters
@@ -159,15 +160,6 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
     );
   }
 
-  String _formatBengaliNumber(double number) {
-    final bengaliDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-    final intValue = number.round();
-    return intValue.toString().split('').map((d) {
-      final digit = int.tryParse(d);
-      return digit != null ? bengaliDigits[digit] : d;
-    }).join('');
-  }
-
   String _formatDate(DateTime date) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -192,14 +184,7 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
         elevation: 4,
         flexibleSpace: Container(
           decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                ColorPalette.offerYellowStart,
-                ColorPalette.offerYellowEnd,
-              ],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
+            gradient: ColorPalette.appBarGradient,
           ),
         ),
         title: Text(
@@ -231,7 +216,7 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
                         ),
                       ),
                       Text(
-                        '৳ ${_formatBengaliNumber(_totalAmount)}',
+                        formatTaka(_totalAmount),
                         style: GoogleFonts.anekBangla(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -372,7 +357,7 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
                                                 ),
                                               ),
                                               Text(
-                                                '৳ ${_formatBengaliNumber(expense.amount)}',
+                                                formatTaka(expense.amount),
                                                 style: GoogleFonts.anekBangla(
                                                   fontSize: 16,
                                                   fontWeight: FontWeight.bold,

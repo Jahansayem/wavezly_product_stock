@@ -7,6 +7,7 @@ import 'package:wavezly/models/cashbox_transaction.dart';
 import 'package:wavezly/services/cashbox_service.dart';
 import 'package:wavezly/repositories/cashbox_repository.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/screens/cashbox_entry_screen.dart';
 
 /// Cashbox Screen V2 - Matching Google Stitch Design
@@ -292,7 +293,7 @@ class _CashboxScreenV2State extends State<CashboxScreenV2> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.gray100, // #F3F4F6
+      backgroundColor: ColorPalette.canvas,
       appBar: _buildAppBar(),
       body: RefreshIndicator(
         onRefresh: () async {
@@ -438,14 +439,7 @@ class _CashboxScreenV2State extends State<CashboxScreenV2> {
         toolbarHeight: 72,
         flexibleSpace: Container(
           decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                ColorPalette.offerYellowStart, // #FBBF24 (amber-400)
-                ColorPalette.offerYellowEnd, // #F59E0B (amber-500)
-              ],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
+            gradient: ColorPalette.appBarGradient,
           ),
         ),
         leading: IconButton(
@@ -597,7 +591,7 @@ class _BalanceCard extends StatelessWidget {
                   children: [
                     // Left chevron
                     Material(
-                      color: ColorPalette.gray50,
+                      color: ColorPalette.canvas,
                       shape: const CircleBorder(),
                       child: InkWell(
                         onTap: onChevronLeft,
@@ -629,7 +623,7 @@ class _BalanceCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            isLoading ? '...' : '৳ ${formatNumber(balance)}',
+                            isLoading ? '...' : formatTaka(balance),
                             style: GoogleFonts.anekBangla(
                               fontSize: 32,
                               fontWeight: FontWeight.bold,
@@ -642,7 +636,7 @@ class _BalanceCard extends StatelessWidget {
 
                     // Right chevron
                     Material(
-                      color: ColorPalette.gray50,
+                      color: ColorPalette.canvas,
                       shape: const CircleBorder(),
                       child: InkWell(
                         onTap: onChevronRight,
@@ -898,7 +892,7 @@ class _SummaryCard extends StatelessWidget {
 
               // Amount
               Text(
-                isLoading ? '...' : '৳ ${formatNumber(amount)}',
+                isLoading ? '...' : formatTaka(amount),
                 style: GoogleFonts.anekBangla(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -1132,7 +1126,7 @@ class _TransactionTile extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text(
-            '${isCashIn ? '+' : '-'} ৳${formatNumber(transaction.amount)}',
+            '${isCashIn ? '+' : '-'}${formatTaka(transaction.amount)}',
             style: GoogleFonts.anekBangla(
               fontSize: 15,
               fontWeight: FontWeight.bold,
