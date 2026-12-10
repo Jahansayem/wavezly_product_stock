@@ -1,5 +1,15 @@
 import 'package:wavezly/services/currency_settings.dart';
 
+/// Formats money the one way the app shows it: Bengali digits, comma groups,
+/// no decimals, and the taka sign after the number.
+/// Examples: 5000 → "৫,০০০ ৳", -50 → "-৫০ ৳", 0 → "০ ৳".
+String formatTaka(num amount) {
+  final rounded = amount.round();
+  final sign = rounded < 0 ? '-' : '';
+  final grouped = NumberFormatter._groupThousands(rounded.abs().toString());
+  return '$sign${NumberFormatter.englishToBengali(grouped)} ৳';
+}
+
 class NumberFormatter {
   // Bengali to English digit mapping
   static const Map<String, String> _bengaliToEnglishMap = {

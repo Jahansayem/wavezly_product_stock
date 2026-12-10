@@ -21,6 +21,7 @@ import 'package:wavezly/screens/settings_page.dart';
 import 'package:wavezly/screens/stock_book_screen_v2.dart';
 import 'package:wavezly/screens/subscription_screen.dart';
 import 'package:wavezly/screens/user_list_screen_v1.dart';
+import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/models/app_permission.dart';
 import 'package:wavezly/services/dashboard_service.dart';
 import 'package:wavezly/services/permission_service.dart';
@@ -595,7 +596,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                     Expanded(
                       child: _BigActionCard(
                         icon: Icons.add_shopping_cart,
-                        label: 'কেনা',
+                        label: AppStrings.of(context).buyTitle,
                         subtitle: 'মাল কিনুন',
                         color: ColorPalette.navOrange,
                         bgColor: ColorPalette.orange100,
@@ -637,7 +638,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                   items: [
                     _GridItemData(
                       icon: Icons.menu_book,
-                      label: 'কেনা খাতা',
+                      label: AppStrings.of(context).purchaseBookTitle,
                       permission: AppPermission.purchase,
                       bgColor: ColorPalette.orange100,
                       iconColor: ColorPalette.orange600,
@@ -648,7 +649,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                     ),
                     _GridItemData(
                       icon: Icons.receipt_long,
-                      label: 'বেচা খাতা',
+                      label: AppStrings.of(context).salesBookTitle,
                       permission: AppPermission.sell,
                       bgColor: ColorPalette.blue100,
                       iconColor: ColorPalette.blue600,
@@ -699,7 +700,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                     ),
                     _GridItemData(
                       icon: Icons.inventory_2,
-                      label: 'প্রোডাক্ট লিস্ট',
+                      label: AppStrings.of(context).productListTitle,
                       permission: AppPermission.stock,
                       bgColor: ColorPalette.amber100,
                       iconColor: ColorPalette.amber600,
@@ -939,7 +940,7 @@ class _SummaryCard extends StatelessWidget {
                 _VerticalDivider(),
                 Expanded(
                   child: _SummaryItem(
-                    label: 'বাকি দিয়েছি',
+                    label: AppStrings.of(context).dueToReceive,
                     value: isLoading
                         ? '...'
                         : '${formatNumber(summary?.duesGiven ?? 0)} ৳',

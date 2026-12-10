@@ -4,7 +4,7 @@ import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/screens/splash/auth_wrapper.dart';
 import 'package:wavezly/services/bootstrap_cache.dart';
 
-/// ShopStock splash screen with minimalist Hishabee-style design.
+/// ShopStock splash screen with minimalist design.
 /// Solid yellow background with centered black logo and text.
 /// Displays for 2 seconds then navigates to auth flow.
 /// Preloads dashboard data in parallel for instant Home screen render.

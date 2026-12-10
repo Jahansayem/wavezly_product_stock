@@ -54,10 +54,10 @@ class AppStrings {
   String get switchShop => _text('দোকান পরিবর্তন করুন', 'Switch shop');
 
   String get halkhataAppSettings =>
-      _text('হিসাবী অ্যাপ সেটিংস', 'Halkhata app settings');
+      _text('হালখাতা অ্যাপ সেটিংস', 'Halkhata app settings');
   String get appSettings => _text('অ্যাপ সেটিংস', 'App settings');
   String get cashCounter => _text('ক্যাশ কাউন্টার', 'Cash counter');
-  String get webApp => _text('হিসাবী ওয়েব অ্যাপ', 'Halkhata web app');
+  String get webApp => _text('হালখাতা ওয়েব অ্যাপ', 'Halkhata web app');
   String get appTraining => _text('অ্যাপ ট্রেনিং', 'App training');
   String get language => _text('ভাষা', 'Language');
   String get currency => _text('কারেন্সি', 'Currency');
@@ -113,7 +113,7 @@ class AppStrings {
 
   String get featureRequest => _text('ফিচার অনুরোধ', 'Feature request');
   String get growthPartner =>
-      _text('হিসাবী গ্রোথ পার্টনার', 'Halkhata growth partner');
+      _text('হালখাতা গ্রোথ পার্টনার', 'Halkhata growth partner');
   String get facebookCommunity =>
       _text('ফেসবুক কমিউনিটি', 'Facebook community');
 
@@ -511,6 +511,55 @@ class AppStrings {
   String get timeAfternoon => _text('বিকাল', 'PM');
   String get timeEvening => _text('সন্ধ্যা', 'PM');
   String get timeNight => _text('রাত', 'PM');
+
+  // ---- F1: due ledger totals --------------------------------------------
+  String get dueReceive => _text('পাবো', 'To receive');
+  String get dueGive => _text('দিবো', 'To give');
+  String get dueToReceive => _text('বাকি পাবো', 'Due to receive');
+  String get dueHistory => _text('বাকির ইতিহাস', 'Due history');
+  String dueNetReceive(String amount) => _text(
+      'বাকী পাবো/দিবো হিসাবের পর সর্বমোট পাবো: $amount',
+      'After dues to receive and give, net to receive: $amount');
+  String dueNetGive(String amount) => _text(
+      'বাকী পাবো/দিবো হিসাবের পর সর্বমোট দিবো: $amount',
+      'After dues to receive and give, net to give: $amount');
+  String dueNetZero(String amount) => _text(
+      'বাকী পাবো/দিবো হিসাবের পর সর্বমোট: $amount',
+      'After dues to receive and give, net: $amount');
+
+  // ---- F1: screen titles that match their Home tiles ---------------------
+  String get productListTitle => _text('প্রোডাক্ট লিস্ট', 'Product list');
+  String get addProduct => _text('প্রোডাক্ট যুক্ত করুন', 'Add product');
+  String get buyTitle => _text('কেনা', 'Buy');
+  String get salesBookTitle => _text('বেচার খাতা', 'Sales book');
+  String get purchaseBookTitle => _text('কেনার খাতা', 'Purchase book');
+
+  // ---- F1: add product ---------------------------------------------------
+  String get openingStockHint => _text(
+        'পূর্বের প্রোডাক্টের ক্ষেত্রে স্টকের পরিমাণ দিন। নতুন স্টক থাকলে জিরো পরিমাণ দিয়ে পরবর্তীতে স্টক আপডেট করুন।',
+        'For existing products, enter the stock quantity. For new stock, enter zero and update the stock later.',
+      );
+
+  // ---- F1: settings profile and subscription status ----------------------
+  String get addName => _text('নাম যোগ করুন', 'Add name');
+  String get support24Hours =>
+      _text('হালখাতায় ২৪ ঘণ্টা কাস্টমার সাপোর্ট', '24-hour customer support in Halkhata');
+  String get billingTrialActive => _text('ট্রায়াল চলছে', 'Trial active');
+  String get billingGrace => _text('গ্রেস পিরিয়ড', 'Grace period');
+  String get billingActive => _text('সাবস্ক্রিপশন সক্রিয়', 'Subscription active');
+  String get billingExpired => _text('মেয়াদ শেষ', 'Expired');
+  String get billingCancelled => _text('বাতিল', 'Cancelled');
+  String get billingPending => _text('অপেক্ষমাণ', 'Pending');
+  String billingTrialEnds(String date) =>
+      _text('ট্রায়াল শেষ হবে $date', 'Trial ends $date');
+  String billingGraceEnds(String date) =>
+      _text('গ্রেস পিরিয়ড শেষ হবে $date', 'Grace ends $date');
+  String billingAccessUntil(String date) =>
+      _text('$date পর্যন্ত ব্যবহার করা যাবে', 'Access until $date');
+  String get billingReadOnly =>
+      _text('শুধু দেখার মোড চালু আছে।', 'Read-only mode is enabled.');
+  String get billingAwaitingActivation => _text(
+      'সাবস্ক্রিপশন সক্রিয় হওয়ার অপেক্ষায়', 'Waiting for the subscription to be activated');
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

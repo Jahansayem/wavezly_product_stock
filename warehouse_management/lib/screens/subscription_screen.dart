@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/models/subscription_purchase.dart';
 import 'package:wavezly/screens/help_support_screen.dart';
@@ -263,7 +264,7 @@ class _TestimonialBanner extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '"২৪ ঘণ্টাই কাস্টমার সাপোর্ট পাই হিসাবীতে"',
+                          AppStrings.of(context).support24Hours,
                           style: _style(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,

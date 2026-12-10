@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
 
@@ -17,13 +18,13 @@ class BakirSummaryCard extends StatelessWidget {
     required this.onHistoryTap,
   });
 
-  String _getNetResultText() {
+  String _getNetResultText(AppStrings strings) {
     if (netTotal > 0) {
-      return 'বাকী পাবো/দিবো হিসাবের পর সর্বমোট পাবো: ${NumberFormatter.formatCurrencyInt(netTotal)}';
+      return strings.dueNetReceive(formatTaka(netTotal));
     } else if (netTotal < 0) {
-      return 'বাকী পাবো/দিবো হিসাবের পর সর্বমোট দিবো: ${NumberFormatter.formatCurrencyInt(netTotal.abs())}';
+      return strings.dueNetGive(formatTaka(netTotal.abs()));
     } else {
-      return 'বাকী পাবো/দিবো হিসাবের পর সর্বমোট: ${NumberFormatter.formatCurrencyInt(0.0)}';
+      return strings.dueNetZero(formatTaka(0));
     }
   }
 
@@ -40,6 +41,7 @@ class BakirSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final strings = AppStrings.of(context);
 
     return Container(
       margin: const EdgeInsets.all(16),
@@ -84,7 +86,7 @@ class BakirSummaryCard extends StatelessWidget {
                   child: Column(
                     children: [
                       Text(
-                        'পাবো',
+                        strings.dueReceive,
                         style: GoogleFonts.hindSiliguri(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -93,7 +95,7 @@ class BakirSummaryCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        NumberFormatter.formatCurrencyInt(toReceive),
+                        formatTaka(toReceive),
                         style: GoogleFonts.hindSiliguri(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
@@ -124,7 +126,7 @@ class BakirSummaryCard extends StatelessWidget {
                   child: Column(
                     children: [
                       Text(
-                        'দিবো',
+                        strings.dueGive,
                         style: GoogleFonts.hindSiliguri(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -133,7 +135,7 @@ class BakirSummaryCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        NumberFormatter.formatCurrencyInt(toGive),
+                        formatTaka(toGive),
                         style: GoogleFonts.hindSiliguri(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
@@ -149,7 +151,7 @@ class BakirSummaryCard extends StatelessWidget {
           const SizedBox(height: 16),
           // Net result text
           Text(
-            _getNetResultText(),
+            _getNetResultText(strings),
             textAlign: TextAlign.center,
             style: GoogleFonts.hindSiliguri(
               fontSize: 12,
@@ -162,7 +164,7 @@ class BakirSummaryCard extends StatelessWidget {
             onPressed: onHistoryTap,
             icon: const Icon(Icons.history, size: 16),
             label: Text(
-              'বাকির ইতিহাস',
+              strings.dueHistory,
               style: GoogleFonts.hindSiliguri(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,

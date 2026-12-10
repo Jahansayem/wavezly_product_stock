@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/supabase_config.dart';
+import '../localization/app_strings.dart';
 import '../models/billing_entitlement.dart';
 
 class BillingAccessException implements Exception {
@@ -89,7 +90,8 @@ class BillingAccessService {
     }
   }
 
-  String? buildSubscriptionSummary() {
+  /// With [strings], returns the user-facing localized label.
+  String? buildSubscriptionSummary([AppStrings? strings]) {
     final value = entitlement;
     if (value == null) return null;
     if (value.planName != null && value.planName!.trim().isNotEmpty) {
@@ -98,34 +100,43 @@ class BillingAccessService {
 
     switch (value.status) {
       case 'trialing':
-        return 'Trial active';
+        return strings?.billingTrialActive ?? 'Trial active';
       case 'grace':
-        return 'Grace period';
+        return strings?.billingGrace ?? 'Grace period';
       case 'active':
-        return 'Subscription active';
+        return strings?.billingActive ?? 'Subscription active';
       case 'expired':
-        return 'Expired';
+        return strings?.billingExpired ?? 'Expired';
       case 'cancelled':
-        return 'Cancelled';
+        return strings?.billingCancelled ?? 'Cancelled';
       default:
-        return 'Pending assignment';
+        return strings?.billingPending ?? 'Pending assignment';
     }
   }
 
-  String? buildStatusDetail() {
+  /// With [strings], returns the user-facing localized detail.
+  String? buildStatusDetail([AppStrings? strings]) {
     final value = entitlement;
     if (value == null) return null;
 
     if (value.isTrialing && value.trialEndsAt != null) {
-      return 'Trial ends ${_formatDate(value.trialEndsAt!)}';
+      final date = _formatDate(value.trialEndsAt!);
+      return strings?.billingTrialEnds(date) ?? 'Trial ends $date';
     }
     if (value.isGrace && value.graceEndsAt != null) {
-      return 'Grace ends ${_formatDate(value.graceEndsAt!)}';
+      final date = _formatDate(value.graceEndsAt!);
+      return strings?.billingGraceEnds(date) ?? 'Grace ends $date';
     }
     if (value.subscriptionEndsAt != null) {
-      return 'Access until ${_formatDate(value.subscriptionEndsAt!)}';
+      final date = _formatDate(value.subscriptionEndsAt!);
+      return strings?.billingAccessUntil(date) ?? 'Access until $date';
     }
 
+    if (strings != null) {
+      return value.readOnly
+          ? strings.billingReadOnly
+          : strings.billingAwaitingActivation;
+    }
     return value.readOnly
         ? 'Read-only mode is enabled.'
         : 'Manual billing assignment is pending.';

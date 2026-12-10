@@ -5,6 +5,7 @@
 import 'package:wavezly/functions/recycle_bin_confirm_dialog.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/functions/toast.dart';
 import 'package:wavezly/models/sale.dart';
@@ -379,7 +380,7 @@ class _SalesBookScreenState extends State<SalesBookScreen> {
             onPressed: () => Navigator.pop(context),
           ),
           title: Text(
-            'বেচা খাতা',
+            AppStrings.of(context).salesBookTitle,
             style: GoogleFonts.anekBangla(
               fontSize: 20,
               fontWeight: FontWeight.bold,

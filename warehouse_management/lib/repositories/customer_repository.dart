@@ -1,5 +1,6 @@
 import 'package:uuid/uuid.dart';
 import '../models/customer.dart';
+import '../utils/due_totals.dart';
 import '../models/customer_transaction.dart';
 import '../database/dao/customer_dao.dart';
 import '../database/dao/customer_transaction_dao.dart';
@@ -175,22 +176,7 @@ class CustomerRepository {
       final userId = _userId;
       final customers = await _customerDao.getCustomersByFilter(userId, null);
 
-      double toReceive = 0.0;
-      double toGive = 0.0;
-
-      for (var customer in customers) {
-        if (customer.totalDue > 0) {
-          toReceive += customer.totalDue;
-        } else {
-          toGive += customer.totalDue.abs();
-        }
-      }
-
-      return {
-        'toReceive': toReceive,
-        'toGive': toGive,
-        'netTotal': toGive - toReceive, // Net amount to give
-      };
+      return computeDueTotals(customers.map((c) => c.totalDue)).toMap();
     } catch (e) {
       print('Error getting customer summary: $e');
       rethrow;

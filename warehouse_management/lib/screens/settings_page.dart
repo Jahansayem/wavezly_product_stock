@@ -20,8 +20,10 @@ import 'package:wavezly/screens/settings/shop_switcher_screen.dart';
 import 'package:wavezly/screens/subscription_screen.dart';
 import 'package:wavezly/services/auth_service.dart';
 import 'package:wavezly/services/billing_access_service.dart';
+import 'package:wavezly/services/business_profile_service.dart';
 import 'package:wavezly/services/user_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/profile_display.dart';
 import 'package:wavezly/utils/support_launcher.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -38,6 +40,7 @@ class _SettingsPageState extends State<SettingsPage> {
       BillingAccessService.instance;
 
   UserProfile? _currentUser;
+  String? _shopName;
   BillingEntitlement? _entitlement;
   bool _isProfileLoading = true;
   bool _isLoggingOut = false;
@@ -459,9 +462,9 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildLocalizedSubscriptionCard() {
-    final summary = _billingAccessService.buildSubscriptionSummary() ??
+    final summary = _billingAccessService.buildSubscriptionSummary(_strings) ??
         _strings.subscriptionPending;
-    final detail = _billingAccessService.buildStatusDetail() ??
+    final detail = _billingAccessService.buildStatusDetail(_strings) ??
         _strings.subscriptionDetail;
     final accentColor = _entitlement?.readOnly == true
         ? ColorPalette.red500
@@ -637,9 +640,18 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _loadProfile() async {
     try {
       final profile = await _userService.getCurrentUserProfile();
+      String? shopName = BusinessProfileService.instance.activeShopName;
+      try {
+        shopName =
+            await BusinessProfileService.instance.fetchActiveShopName() ??
+                shopName;
+      } catch (_) {
+        // Offline: keep the cached shop name.
+      }
       if (!mounted) return;
       setState(() {
         _currentUser = profile;
+        _shopName = shopName;
         _isProfileLoading = false;
       });
     } catch (_) {
@@ -661,11 +673,11 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   String get _displayName {
-    final name = _currentUser?.name.trim();
-    if (name != null && name.isNotEmpty) {
-      return name;
-    }
-    return _strings.userFallbackName;
+    return profileDisplayName(
+          ownerName: _currentUser?.name,
+          shopName: _shopName,
+        ) ??
+        _strings.addName;
   }
 
   String get _displayRole {
@@ -676,16 +688,19 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   String get _displayPhone {
-    final phone = _currentUser?.phone?.trim();
-    if (phone != null && phone.isNotEmpty) {
-      return phone;
-    }
-    return _strings.phoneNotAdded;
+    return profileDisplayPhone(
+          phone: _currentUser?.phone,
+          email: _currentUser?.email,
+        ) ??
+        _strings.phoneNotAdded;
   }
 
   String get _avatarText {
-    final name = _displayName.trim();
-    if (name.isEmpty) {
+    final name = profileDisplayName(
+      ownerName: _currentUser?.name,
+      shopName: _shopName,
+    );
+    if (name == null) {
       return 'হ';
     }
     return name.characters.first.toUpperCase();

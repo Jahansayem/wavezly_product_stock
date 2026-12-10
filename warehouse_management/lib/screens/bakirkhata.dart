@@ -14,6 +14,7 @@ import 'package:wavezly/widgets/bakir_khata/bakir_customer_list_item.dart';
 import 'package:wavezly/widgets/bakir_khata/bakir_bottom_cta.dart';
 import 'package:wavezly/screens/new_customer_page.dart';
 import 'package:wavezly/screens/dynamic_due_details_screen.dart';
+import 'package:wavezly/utils/due_totals.dart';
 
 class CustomersPage extends StatefulWidget {
   const CustomersPage({super.key});
@@ -46,22 +47,7 @@ class _CustomersPageState extends State<CustomersPage> {
 
   // Compute summary from customer list (no separate fetch needed)
   Map<String, double> _computeSummary(List<Customer> customers) {
-    double toReceive = 0.0;
-    double toGive = 0.0;
-
-    for (var customer in customers) {
-      if (customer.totalDue > 0) {
-        toReceive += customer.totalDue;
-      } else {
-        toGive += customer.totalDue.abs();
-      }
-    }
-
-    return {
-      'toReceive': toReceive,
-      'toGive': toGive,
-      'netTotal': toGive - toReceive,
-    };
+    return computeDueTotals(customers.map((c) => c.totalDue)).toMap();
   }
 
   List<Customer> _applyFilters(List<Customer> customers) {

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
 import 'package:intl/intl.dart';
 import 'package:wavezly/models/product.dart';
 import 'package:wavezly/utils/color_palette.dart';
@@ -100,9 +101,9 @@ class _SelectProductBuyingScreenState extends State<SelectProductBuyingScreen> {
                 constraints: const BoxConstraints(),
               ),
               const SizedBox(width: 12),
-              const Text(
-                'পণ্য নির্বাচন করুন',
-                style: TextStyle(
+              Text(
+                AppStrings.of(context).buyTitle,
+                style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,

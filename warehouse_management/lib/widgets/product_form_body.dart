@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
 import 'package:flutter/services.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/models/product.dart';
@@ -477,7 +478,7 @@ class _ProductFormBodyState extends State<ProductFormBody> {
           const SizedBox(height: 16),
           if (widget.mode == ProductFormMode.create)
             _buildInfoBox(
-              'নতুন প্রোডাক্টের ক্ষেত্রে স্টকের পরিমাণ দিন। পূর্বের স্টক থাকলে জিরো পরিমাণ দিয়ে পরবর্তীতে স্টক আপডেট করুন।',
+              AppStrings.of(context).openingStockHint,
             ),
           if (widget.mode == ProductFormMode.create) const SizedBox(height: 16),
           _buildLabeledTextField(

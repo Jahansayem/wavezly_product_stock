@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/models/subscription_purchase.dart';
 import 'package:wavezly/screens/subscription_payment_screen.dart';
 import 'package:wavezly/screens/subscription_screen.dart';
@@ -16,7 +17,10 @@ void main() {
     final gateway = _FakeGateway(catalog: _catalog());
 
     await tester.pumpWidget(
-      MaterialApp(home: SubscriptionScreen(gateway: gateway)),
+      MaterialApp(
+        localizationsDelegates: const [AppStrings.delegate],
+        home: SubscriptionScreen(gateway: gateway),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -35,7 +39,10 @@ void main() {
     final gateway = _FakeGateway(catalog: _catalog(hasPending: true));
 
     await tester.pumpWidget(
-      MaterialApp(home: SubscriptionScreen(gateway: gateway)),
+      MaterialApp(
+        localizationsDelegates: const [AppStrings.delegate],
+        home: SubscriptionScreen(gateway: gateway),
+      ),
     );
     await tester.pumpAndSettle();
 

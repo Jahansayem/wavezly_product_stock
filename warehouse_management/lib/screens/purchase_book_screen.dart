@@ -5,6 +5,7 @@
 import 'package:wavezly/functions/recycle_bin_confirm_dialog.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/functions/toast.dart';
 import 'package:wavezly/models/purchase.dart';
@@ -360,7 +361,7 @@ class _PurchaseBookScreenState extends State<PurchaseBookScreen> {
             onPressed: () => Navigator.pop(context),
           ),
           title: Text(
-            'কেনা খাতা',
+            AppStrings.of(context).purchaseBookTitle,
             style: GoogleFonts.anekBangla(
               fontSize: 20,
               fontWeight: FontWeight.bold,

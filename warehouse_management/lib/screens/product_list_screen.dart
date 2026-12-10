@@ -1,6 +1,7 @@
 import 'package:wavezly/functions/recycle_bin_confirm_dialog.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../models/product.dart';
@@ -218,7 +219,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'পণ্যের তালিকা',
+              AppStrings.of(context).productListTitle,
               style: GoogleFonts.anekBangla(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
@@ -497,7 +498,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                'প্রোডাক্ত যুক্ত করুন',
+                AppStrings.of(context).addProduct,
                 style: GoogleFonts.anekBangla(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
