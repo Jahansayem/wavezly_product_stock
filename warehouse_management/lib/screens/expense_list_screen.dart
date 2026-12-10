@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/models/expense.dart';
 import 'package:wavezly/models/expense_category.dart';
@@ -178,25 +180,7 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.gray100,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 4,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: ColorPalette.appBarGradient,
-          ),
-        ),
-        title: Text(
-          'ব্যয়ের তালিকা',
-          style: GoogleFonts.anekBangla(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: ColorPalette.gray900,
-          ),
-        ),
-        iconTheme: const IconThemeData(color: ColorPalette.gray900),
-      ),
+      appBar: const HkAppBar(title: 'ব্যয়ের তালিকা'),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : Column(
@@ -251,7 +235,8 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
                           ),
                         )
                       : ListView.builder(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: HkSpace.screenMargin, vertical: 16),
                           itemCount: _expenses.length,
                           itemBuilder: (context, index) {
                             final expense = _expenses[index];

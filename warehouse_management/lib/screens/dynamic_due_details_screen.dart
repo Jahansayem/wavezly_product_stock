@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:intl/intl.dart';
 import 'package:wavezly/models/customer.dart';
 import 'package:wavezly/models/customer_transaction.dart';
@@ -44,8 +47,6 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
 
   // Primary color matching home screen tealAccent
   static const Color _primary = ColorPalette.tealAccent;
-  static const Color _bgLight = ColorPalette.canvas;
-  static const Color _bgDark = ColorPalette.slate900;
   static const Color _white = ColorPalette.white;
   static const Color _slate100 = ColorPalette.slate100;
   static const Color _slate200 = ColorPalette.slate200;
@@ -389,18 +390,17 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? _bgDark : _bgLight;
 
     return Scaffold(
-      backgroundColor: bgColor,
+      appBar: _buildHeader(),
       body: SafeArea(
         top: false,
         child: Column(
           children: [
-            _buildHeader(isDark),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+                padding: const EdgeInsets.fromLTRB(
+                    HkSpace.screenMargin, 16, HkSpace.screenMargin, 120),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 520),
@@ -429,86 +429,36 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
     );
   }
 
-  Widget _buildHeader(bool isDark) {
-    return Container(
-      padding: const EdgeInsets.only(top: 48, left: 16, right: 16, bottom: 16),
-      decoration: const BoxDecoration(
-        gradient: ColorPalette.appBarGradient,
-        boxShadow: [
-          BoxShadow(
-            offset: Offset(0, 1),
-            blurRadius: 3,
-            color: Color(0x1A000000),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  child: const Icon(
-                    Icons.arrow_back_ios,
-                    color: Colors.black87,
-                    size: 20,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              const Text(
-                'Due Details',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              GestureDetector(
-                onTap: _exportToPdf,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  child: const Icon(
-                    Icons.picture_as_pdf,
-                    color: Colors.black87,
-                    size: 24,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 16),
-              PopupMenuButton<String>(
-                icon: const Icon(
-                  Icons.more_vert,
-                  color: Colors.black87,
-                  size: 24,
-                ),
-                onSelected: (value) {
-                  if (value == 'delete') _deleteCustomer();
-                },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(
-                    value: 'delete',
-                    child: Row(
-                      children: [
-                        Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
-                        SizedBox(width: 8),
-                        Text('মুছুন'),
-                      ],
-                    ),
-                  ),
+  PreferredSizeWidget _buildHeader() {
+    final strings = AppStrings.maybeOf(context);
+    return HkAppBar(
+      title: 'Due Details',
+      actions: [
+        HkIconButton(
+          icon: Icons.picture_as_pdf_outlined,
+          filled: true,
+          tooltip: strings.hkPdf,
+          onPressed: _exportToPdf,
+        ),
+        HkMenuButton<String>(
+          tooltip: strings.hkMore,
+          onSelected: (value) {
+            if (value == 'delete') _deleteCustomer();
+          },
+          itemBuilder: (_) => const [
+            PopupMenuItem(
+              value: 'delete',
+              child: Row(
+                children: [
+                  Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
+                  SizedBox(width: 8),
+                  Text('মুছুন'),
                 ],
               ),
-            ],
-          ),
-        ],
-      ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 

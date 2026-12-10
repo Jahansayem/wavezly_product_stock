@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -109,9 +112,25 @@ class _CustomersPageState extends State<CustomersPage> {
 
   @override
   Widget build(BuildContext context) {
-    final topInset = MediaQuery.paddingOf(context).top;
+    final strings = AppStrings.maybeOf(context);
     return Scaffold(
-        backgroundColor: ColorPalette.gray100,
+        appBar: HkAppBar(
+          title: 'বাকির খাতা',
+          actions: [
+            HkIconButton(
+              icon: Icons.picture_as_pdf_outlined,
+              filled: true,
+              tooltip: strings.hkPdf,
+              onPressed: _exportToClipboard,
+            ),
+            HkIconButton(
+              icon: Icons.help_outline,
+              filled: true,
+              tooltip: strings.hkHelp,
+              onPressed: _showHelpDialog,
+            ),
+          ],
+        ),
         floatingActionButton: Padding(
           padding: const EdgeInsets.only(bottom: 80),
           child: FloatingActionButton(
@@ -131,56 +150,6 @@ class _CustomersPageState extends State<CustomersPage> {
           top: false,
           child: Column(
             children: [
-              // Header
-              Container(
-                padding: EdgeInsets.only(
-                  top: topInset + 16,
-                  left: 16,
-                  right: 16,
-                  bottom: 16,
-                ),
-                decoration: BoxDecoration(
-                  gradient: ColorPalette.appBarGradient,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.08),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back, color: Colors.black87),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'বাকির খাতা',
-                        style: GoogleFonts.anekBangla(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.picture_as_pdf,
-                          color: Colors.black87),
-                      onPressed: _exportToClipboard,
-                    ),
-                    IconButton(
-                      icon:
-                          const Icon(Icons.help_outline, color: Colors.black87),
-                      onPressed: _showHelpDialog,
-                    ),
-                  ],
-                ),
-              ),
-
               // Summary Cards (computed from stream data)
               StreamBuilder<List<Customer>>(
                 stream: _customersStream,
@@ -190,7 +159,8 @@ class _CustomersPageState extends State<CustomersPage> {
                       : {'toReceive': 0.0, 'toGive': 0.0, 'netTotal': 0.0};
 
                   return Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: HkSpace.screenMargin, vertical: 16),
                     child: Column(
                       children: [
                         Row(
@@ -335,8 +305,8 @@ class _CustomersPageState extends State<CustomersPage> {
 
               // Search & Filter
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: HkSpace.screenMargin, vertical: 12),
                 decoration: BoxDecoration(
                   color: ColorPalette.white,
                   border: Border(

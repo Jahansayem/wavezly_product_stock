@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
@@ -280,55 +282,13 @@ class _StockHistoryScreenState extends State<StockHistoryScreen> {
         textTheme: GoogleFonts.anekBanglaTextTheme(Theme.of(context).textTheme),
       ),
       child: Scaffold(
-        backgroundColor: ColorPalette.gray100,
+        appBar: HkAppBar(title: s.stockHistoryTitle),
         body: Column(
           children: [
-            _buildAppBar(s),
             _buildFilters(s),
             Expanded(child: _buildBody(s)),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildAppBar(AppStrings s) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: ColorPalette.appBarGradient,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      padding: EdgeInsets.only(
-        top: MediaQuery.paddingOf(context).top + 8,
-        left: 8,
-        right: 16,
-        bottom: 12,
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: const Icon(Icons.arrow_back, color: Colors.black87),
-          ),
-          Expanded(
-            child: Text(
-              s.stockHistoryTitle,
-              style: GoogleFonts.anekBangla(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -344,7 +304,8 @@ class _StockHistoryScreenState extends State<StockHistoryScreen> {
 
     return Container(
       color: ColorPalette.white,
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+      padding: const EdgeInsets.fromLTRB(
+          HkSpace.screenMargin, 8, HkSpace.screenMargin, 12),
       child: Column(
         children: [
           // Range label with prev / next
@@ -564,9 +525,9 @@ class _StockHistoryScreenState extends State<StockHistoryScreen> {
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-          16,
+          HkSpace.screenMargin,
           8,
-          16,
+          HkSpace.screenMargin,
           24 + MediaQuery.paddingOf(context).bottom,
         ),
         children: items,

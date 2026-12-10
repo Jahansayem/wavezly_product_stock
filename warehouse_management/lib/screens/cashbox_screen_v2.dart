@@ -294,7 +294,6 @@ class _CashboxScreenV2State extends State<CashboxScreenV2> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.canvas,
       appBar: HkAppBar(
         title: 'ক্যাশবক্স',
         actions: [

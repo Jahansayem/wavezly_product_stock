@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:wavezly/models/buying_cart_item.dart';
@@ -234,14 +236,15 @@ class _PaymentConfirmScreenState extends State<PaymentConfirmScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.gray100,
+      appBar: const HkAppBar(title: 'পেমেন্ট কনফার্ম'),
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
-            _buildHeader(),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                padding: const EdgeInsets.fromLTRB(
+                    HkSpace.screenMargin, 16, HkSpace.screenMargin, 24),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 420),
@@ -273,32 +276,6 @@ class _PaymentConfirmScreenState extends State<PaymentConfirmScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Container(
-      height: 64,
-      decoration: const BoxDecoration(
-        gradient: ColorPalette.appBarGradient,
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Row(
-        children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back, color: ColorPalette.gray900),
-            onPressed: () => Navigator.pop(context),
-          ),
-          const Text(
-            'পেমেন্ট কনফার্ম',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
-              color: ColorPalette.gray900,
-            ),
-          ),
-        ],
       ),
     );
   }

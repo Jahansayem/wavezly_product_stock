@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/models/cashbox_transaction.dart';
@@ -157,35 +159,13 @@ class _CashboxEntryScreenState extends State<CashboxEntryScreen> {
     final title = isCashIn ? 'ক্যাশ ইন যোগ করুন' : 'ক্যাশ আউট যোগ করুন';
 
     return Scaffold(
-      backgroundColor: ColorPalette.gray100,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 4,
-        toolbarHeight: 64,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: ColorPalette.appBarGradient,
-          ),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: ColorPalette.gray900),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          title,
-          style: GoogleFonts.anekBangla(
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 1.2,
-            color: ColorPalette.gray900,
-          ),
-        ),
-      ),
+      appBar: HkAppBar(title: title),
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(
+                horizontal: HkSpace.screenMargin, vertical: 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

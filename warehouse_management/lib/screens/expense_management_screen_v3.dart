@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/models/expense_category.dart';
 import 'package:wavezly/services/expense_service.dart';
@@ -228,7 +231,6 @@ class _ExpenseManagementScreenV3State extends State<ExpenseManagementScreenV3> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.gray100, // #F3F4F6
       appBar: _buildAppBar(),
       body: Stack(
         children: [
@@ -241,8 +243,8 @@ class _ExpenseManagementScreenV3State extends State<ExpenseManagementScreenV3> {
 
           // Bottom FAB
           Positioned(
-            left: 16,
-            right: 16,
+            left: HkSpace.screenMargin,
+            right: HkSpace.screenMargin,
             bottom: 24,
             child: _BottomAddButton(onTap: _onAddExpenseTap),
           ),
@@ -252,48 +254,18 @@ class _ExpenseManagementScreenV3State extends State<ExpenseManagementScreenV3> {
   }
 
   PreferredSizeWidget _buildAppBar() {
-    return PreferredSize(
-      preferredSize: const Size.fromHeight(64),
-      child: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 4,
-        toolbarHeight: 64,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: ColorPalette.appBarGradient,
-          ),
+    return HkAppBar(
+      title: 'খরচ',
+      actions: [
+        HkIconButton(
+          icon: Icons.help_outline,
+          filled: true,
+          tooltip: AppStrings.maybeOf(context).hkHelp,
+          onPressed: () {
+            // TODO: Show help dialog
+          },
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: ColorPalette.gray900),
-          onPressed: () => Navigator.pop(context),
-          style: IconButton.styleFrom(
-            backgroundColor: Colors.white.withOpacity(0.0),
-            shape: const CircleBorder(),
-          ),
-        ),
-        title: Text(
-          'খরচ',
-          style: GoogleFonts.anekBangla(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.2,
-            color: ColorPalette.gray900,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.help_outline, color: ColorPalette.gray900),
-            onPressed: () {
-              // TODO: Show help dialog
-            },
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withOpacity(0.0),
-              shape: const CircleBorder(),
-            ),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
+      ],
     );
   }
 
@@ -301,7 +273,8 @@ class _ExpenseManagementScreenV3State extends State<ExpenseManagementScreenV3> {
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(
+            horizontal: HkSpace.screenMargin, vertical: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

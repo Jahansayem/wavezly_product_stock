@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/models/expense_category.dart';
 import 'package:wavezly/repositories/product_repository.dart';
@@ -316,27 +318,12 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.gray100,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 4,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: ColorPalette.appBarGradient,
-          ),
-        ),
-        title: Text(
-          _isProduct ? 'কাস্টম ক্যাটাগরি' : 'নতুন খাত তৈরি করুন',
-          style: GoogleFonts.anekBangla(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: ColorPalette.gray900,
-          ),
-        ),
-        iconTheme: const IconThemeData(color: ColorPalette.gray900),
+      appBar: HkAppBar(
+        title: _isProduct ? 'কাস্টম ক্যাটাগরি' : 'নতুন খাত তৈরি করুন',
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(
+            horizontal: HkSpace.screenMargin, vertical: 16),
         child: Form(
           key: _formKey,
           child: Column(

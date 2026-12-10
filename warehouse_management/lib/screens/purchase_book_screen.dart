@@ -5,6 +5,8 @@
 import 'package:wavezly/functions/recycle_bin_confirm_dialog.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/localization/app_strings.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/functions/toast.dart';
@@ -340,38 +342,20 @@ class _PurchaseBookScreenState extends State<PurchaseBookScreen> {
         ),
       ),
       child: Scaffold(
-        backgroundColor: ColorPalette.canvas,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 4,
-          flexibleSpace: Container(
-            decoration: const BoxDecoration(
-              gradient: ColorPalette.appBarGradient,
-            ),
-          ),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: ColorPalette.gray900),
-            onPressed: () => Navigator.pop(context),
-          ),
-          title: Text(
-            AppStrings.of(context).purchaseBookTitle,
-            style: GoogleFonts.anekBangla(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: ColorPalette.gray900,
-            ),
-          ),
+        appBar: HkAppBar(
+          title: AppStrings.of(context).purchaseBookTitle,
           actions: [
-            IconButton(
-              icon:
-                  const Icon(Icons.picture_as_pdf, color: ColorPalette.gray900),
+            HkIconButton(
+              icon: Icons.picture_as_pdf_outlined,
+              filled: true,
+              tooltip: AppStrings.of(context).hkPdf,
               onPressed: _handleExportToPDF,
-              tooltip: 'Export PDF',
             ),
-            IconButton(
-              icon: const Icon(Icons.help_outline, color: ColorPalette.gray900),
+            HkIconButton(
+              icon: Icons.help_outline,
+              filled: true,
+              tooltip: AppStrings.of(context).hkHelp,
               onPressed: _showHelpDialog,
-              tooltip: 'Help',
             ),
           ],
         ),
@@ -386,7 +370,8 @@ class _PurchaseBookScreenState extends State<PurchaseBookScreen> {
                 children: [
                   Expanded(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: HkSpace.screenMargin, vertical: 16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

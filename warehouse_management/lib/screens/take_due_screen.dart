@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:wavezly/utils/color_palette.dart';
@@ -66,7 +68,6 @@ class _TakeDueScreenState extends State<TakeDueScreen> {
 
   // Colors matching home screen tealAccent #00BFA5
   static const Color _primaryTeal = ColorPalette.tealAccent;
-  static const Color _bgLight = ColorPalette.canvas;
   static const Color _cardBg = ColorPalette.white;
   static const Color _inputBorder = ColorPalette.slate200;
   static const Color _redWarning = ColorPalette.danger;
@@ -320,66 +321,22 @@ class _TakeDueScreenState extends State<TakeDueScreen> {
   Widget build(BuildContext context) {
     if (_isLoadingCustomer || _customer == null) {
       return Scaffold(
-        backgroundColor: _bgLight,
-        appBar: AppBar(
-          title: const Text('নতুন বাকি'),
-          backgroundColor: _primaryTeal,
-        ),
+        appBar: const HkAppBar(title: 'নতুন বাকি'),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     return Scaffold(
-      backgroundColor: _bgLight,
+      appBar: const HkAppBar(title: 'নতুন বাকি'),
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
-            // Fixed Header
-            Container(
-              height: 56,
-              decoration: const BoxDecoration(
-                gradient: ColorPalette.appBarGradient,
-                boxShadow: [
-                  BoxShadow(
-                    color: Color(0x1A000000),
-                    blurRadius: 4,
-                    offset: Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        child: const Icon(
-                          Icons.arrow_back,
-                          color: Colors.black87,
-                          size: 24,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    const Text(
-                      'নতুন বাকি',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black87,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
             // Scrollable Content (ORIGINAL DESIGN)
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: HkSpace.screenMargin, vertical: 16),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 420),

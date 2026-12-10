@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/models/expense.dart';
@@ -213,29 +215,14 @@ class _ExpenseEntryScreenState extends State<ExpenseEntryScreen> {
     final isEditing = widget.existingExpense != null;
 
     return Scaffold(
-      backgroundColor: ColorPalette.gray100,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 4,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: ColorPalette.appBarGradient,
-          ),
-        ),
-        title: Text(
-          isEditing ? 'খরচ সম্পাদনা করুন' : 'খরচ যোগ করুন',
-          style: GoogleFonts.anekBangla(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: ColorPalette.gray900,
-          ),
-        ),
-        iconTheme: const IconThemeData(color: ColorPalette.gray900),
+      appBar: HkAppBar(
+        title: isEditing ? 'খরচ সম্পাদনা করুন' : 'খরচ যোগ করুন',
       ),
       body: _isLoadingCategories
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: HkSpace.screenMargin, vertical: 16),
               child: Form(
                 key: _formKey,
                 child: Column(
