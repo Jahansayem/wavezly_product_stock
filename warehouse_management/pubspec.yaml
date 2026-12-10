@@ -53,12 +53,14 @@ dev_dependencies:
   lint: ^1.8.2
   flutter_launcher_icons: ^0.13.1
 
+  material_ui: any
 flutter:
   uses-material-design: true
   assets:
     - assets/app_training/
     - assets/help_support/
     - assets/subscription/
+    - assets/icons/hk/
   fonts:
     - family: Nunito
       fonts:
