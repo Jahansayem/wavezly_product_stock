@@ -42,6 +42,7 @@ class ProductFormResult {
   final bool warrantyEnabled;
   final int? warrantyDuration;
   final WarrantyUnit? warrantyUnit;
+  final String? serialNumber;
   final bool discountEnabled;
   final double? discountValue;
   final DiscountType? discountType;
@@ -69,6 +70,7 @@ class ProductFormResult {
     required this.warrantyEnabled,
     this.warrantyDuration,
     this.warrantyUnit,
+    this.serialNumber,
     required this.discountEnabled,
     this.discountValue,
     this.discountType,
@@ -130,6 +132,7 @@ class _ProductFormBodyState extends State<ProductFormBody> {
   late final TextEditingController _minStockLevelController;
   late final TextEditingController _vatPercentController;
   late final TextEditingController _warrantyDurationController;
+  late final TextEditingController _serialController;
   late final TextEditingController _discountValueController;
 
   // Dropdown values
@@ -171,6 +174,7 @@ class _ProductFormBodyState extends State<ProductFormBody> {
     _minStockLevelController = TextEditingController();
     _vatPercentController = TextEditingController();
     _warrantyDurationController = TextEditingController();
+    _serialController = TextEditingController();
     _discountValueController = TextEditingController();
 
     // Pre-fill data in edit mode
@@ -204,6 +208,22 @@ class _ProductFormBodyState extends State<ProductFormBody> {
     if (product.barcode != null && product.barcode!.isNotEmpty) {
       _barcodeLinked = true;
     }
+
+    // Warranty
+    if (product.warrantyEnabled == true) {
+      _warrantyEnabled = true;
+      if (product.warrantyDuration != null) {
+        _warrantyDurationController.text = '${product.warrantyDuration}';
+      }
+      _warrantyUnit = WarrantyUnit.values.firstWhere(
+        (u) => u.name == product.warrantyUnit,
+        orElse: () => WarrantyUnit.month,
+      );
+    }
+    _serialController.text = product.serialNumber ?? '';
+
+    // অনলাইনে বিক্রি
+    _sellOnline = product.sellOnline ?? false;
 
     // Stock alert
     if (product.stockAlertEnabled == true) {
@@ -290,6 +310,7 @@ class _ProductFormBodyState extends State<ProductFormBody> {
     _minStockLevelController.dispose();
     _vatPercentController.dispose();
     _warrantyDurationController.dispose();
+    _serialController.dispose();
     _discountValueController.dispose();
     super.dispose();
   }
@@ -350,6 +371,9 @@ class _ProductFormBodyState extends State<ProductFormBody> {
             ? int.tryParse(_warrantyDurationController.text)
             : null,
         warrantyUnit: _warrantyEnabled ? _warrantyUnit : null,
+        serialNumber: _warrantyEnabled && _serialController.text.trim().isNotEmpty
+            ? _serialController.text.trim()
+            : null,
         discountEnabled: _discountEnabled,
         discountValue: _discountEnabled
             ? double.tryParse(_discountValueController.text)
@@ -651,7 +675,10 @@ class _ProductFormBodyState extends State<ProductFormBody> {
                           onChanged: (v) =>
                               setState(() => _warrantyEnabled = v),
                           expandedContent: _warrantyEnabled
-                              ? Row(
+                              ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                  Row(
                                   children: [
                                     Text(
                                       'বিক্রি থেকে শুরু করে',
@@ -677,6 +704,15 @@ class _ProductFormBodyState extends State<ProductFormBody> {
                                       onChanged: (v) =>
                                           setState(() => _warrantyUnit = v!),
                                     ),
+                                  ],
+                                ),
+                                  const SizedBox(height: 8),
+                                  _buildMiniTextField(
+                                    controller: _serialController,
+                                    placeholder:
+                                        'সিরিয়াল / IMEI (ঐচ্ছিক, বিক্রির সময় বদলানো যাবে)',
+                                    keyboardType: TextInputType.text,
+                                  ),
                                   ],
                                 )
                               : null,

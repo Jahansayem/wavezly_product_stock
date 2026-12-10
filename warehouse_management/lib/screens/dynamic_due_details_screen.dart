@@ -6,8 +6,10 @@ import 'package:wavezly/services/customer_service.dart';
 import 'package:wavezly/services/pdf_export_service.dart';
 import 'package:wavezly/services/sms_service.dart';
 import 'package:wavezly/services/user_service.dart';
+import 'package:wavezly/utils/phone_launcher.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/functions/toast.dart';
+import 'package:wavezly/functions/recycle_bin_confirm_dialog.dart';
 import 'package:wavezly/screens/give_due_screen.dart';
 import 'package:wavezly/screens/take_due_screen.dart'
     hide DueTransactionResult, DueTxnType;
@@ -488,19 +490,27 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
                 ),
               ),
               const SizedBox(width: 16),
-              GestureDetector(
-                onTap: () {
-                  // TODO: Show more options
-                  showTextToast('More options coming soon!');
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  child: const Icon(
-                    Icons.more_vert,
-                    color: Colors.black87,
-                    size: 24,
-                  ),
+              PopupMenuButton<String>(
+                icon: const Icon(
+                  Icons.more_vert,
+                  color: Colors.black87,
+                  size: 24,
                 ),
+                onSelected: (value) {
+                  if (value == 'delete') _deleteCustomer();
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Row(
+                      children: [
+                        Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
+                        SizedBox(width: 8),
+                        Text('মুছুন'),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -570,10 +580,8 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
               Row(
                 children: [
                   GestureDetector(
-                    onTap: () {
-                      // TODO: Make phone call
-                      showTextToast('Phone call feature coming soon!');
-                    },
+                    onTap: () => PhoneLauncher.callNumber(
+                        context, widget.customer.phone),
                     child: Container(
                       width: 40,
                       height: 40,
@@ -590,10 +598,8 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
                   ),
                   const SizedBox(width: 8),
                   GestureDetector(
-                    onTap: () {
-                      // TODO: Open chat/WhatsApp
-                      showTextToast('Chat feature coming soon!');
-                    },
+                    onTap: () => PhoneLauncher.openWhatsApp(
+                        context, widget.customer.phone),
                     child: Container(
                       width: 40,
                       height: 40,
@@ -1211,6 +1217,45 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
     );
   }
 
+  Future<void> _deleteCustomer() async {
+    final name = widget.customer.name ?? '';
+    if (!await confirmMoveToRecycleBin(
+      context,
+      what: '"$name" ও তার সব লেনদেন',
+    )) {
+      return;
+    }
+    try {
+      await _customerService.deleteCustomer(widget.customer.id!);
+      if (!mounted) return;
+      showTextToast('রিসাইকেল বিনে রাখা হয়েছে');
+      Navigator.pop(context);
+    } catch (e) {
+      showTextToast('মুছে ফেলা যায়নি: $e');
+    }
+  }
+
+  Future<void> _showTransactionMenu(CustomerTransaction txn) async {
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: ListTile(
+          leading: const Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
+          title: const Text('লেনদেন মুছুন'),
+          onTap: () => Navigator.pop(ctx, 'delete'),
+        ),
+      ),
+    );
+    if (action != 'delete' || !mounted || txn.id == null) return;
+    if (!await confirmMoveToRecycleBin(context, what: 'এই লেনদেনটি')) return;
+    try {
+      await _customerService.deleteTransaction(txn.id!);
+      showTextToast('রিসাইকেল বিনে রাখা হয়েছে');
+    } catch (e) {
+      showTextToast('মুছে ফেলা যায়নি: $e');
+    }
+  }
+
   Widget _buildTableRow(CustomerTransaction txn, bool isDark) {
     final dateFormat = DateFormat('dd MMM yy');
     final timeFormat = DateFormat('hh:mm a');
@@ -1220,7 +1265,9 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
     final isGiven = txn.transactionType == 'GIVEN';
     final isReceived = txn.transactionType == 'RECEIVED';
 
-    return Container(
+    return InkWell(
+      onLongPress: () => _showTransactionMenu(txn),
+      child: Container(
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
@@ -1363,6 +1410,7 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 

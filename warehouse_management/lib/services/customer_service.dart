@@ -40,6 +40,11 @@ class CustomerService {
     await _repository.deleteCustomer(id);
   }
 
+  // Move one due transaction to the recycle bin
+  Future<void> deleteTransaction(String id) async {
+    await _repository.deleteTransaction(id);
+  }
+
   // Get summary (computed from local data via repository)
   Future<Map<String, double>> getSummary() async {
     return await _repository.getSummary();

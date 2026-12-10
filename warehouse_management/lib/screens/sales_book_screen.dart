@@ -2,12 +2,15 @@
 // Displays sales history with filtering, search, and date navigation
 // Import: import 'package:wavezly/screens/sales_book_screen.dart';
 
+import 'package:wavezly/functions/recycle_bin_confirm_dialog.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/functions/toast.dart';
 import 'package:wavezly/models/sale.dart';
+import 'package:wavezly/models/sale_item.dart';
 import 'package:wavezly/services/pdf_export_service.dart';
+import 'package:wavezly/services/receipt_printer.dart';
 import 'package:wavezly/services/sales_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/date_formatter.dart';
@@ -64,6 +67,41 @@ class _SalesBookScreenState extends State<SalesBookScreen> {
     final refunded = await SaleReturnSheet.show(context, sale);
     if (refunded != null && mounted) {
       showTextToast('বিক্রি ফেরত সংরক্ষণ হয়েছে');
+    }
+  }
+
+  Future<void> _printSale(Sale sale) async {
+    showTextToast('প্রিন্ট হচ্ছে…');
+    try {
+      final items = (sale.id == null || sale.isQuickSale)
+          ? <SaleItem>[]
+          : await _salesService.getSaleItems(sale.id!);
+      await ReceiptPrinter.instance.printSaleWithItems(sale, items);
+    } catch (e) {
+      showTextToast('প্রিন্ট ব্যর্থ হয়েছে');
+    }
+  }
+
+  /// Long-press menu of a sale card: move it to the recycle bin.
+  Future<void> _confirmDeleteSale(Sale item) async {
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: ListTile(
+          leading: const Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
+          title: Text('মুছুন', style: GoogleFonts.anekBangla()),
+          onTap: () => Navigator.pop(ctx, 'delete'),
+        ),
+      ),
+    );
+    if (action != 'delete' || !mounted || item.id == null) return;
+    if (!await confirmMoveToRecycleBin(context, what: 'এই বিক্রিটি')) return;
+    try {
+      await _salesService.deleteSale(item.id!);
+      showTextToast('রিসাইকেল বিনে রাখা হয়েছে');
+      await _loadSales();
+    } catch (e) {
+      showTextToast('মুছে ফেলা যায়নি: $e');
     }
   }
 
@@ -469,9 +507,15 @@ class _SalesBookScreenState extends State<SalesBookScreen> {
                                 )
                               : Column(
                                   children: _displayedSales
-                                      .map((sale) => SaleCard(
-                                            sale: sale,
-                                            onTap: () => _openReturnSheet(sale),
+                                      .map((sale) => GestureDetector(
+                                            onLongPress: () =>
+                                                _confirmDeleteSale(sale),
+                                            child: SaleCard(
+                                              sale: sale,
+                                              onTap: () =>
+                                                  _openReturnSheet(sale),
+                                              onPrint: () => _printSale(sale),
+                                            ),
                                           ))
                                       .toList(),
                                 ),

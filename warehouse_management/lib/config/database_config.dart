@@ -8,17 +8,29 @@ import '../models/customer.dart';
 import '../models/sale.dart';
 import '../models/customer_transaction.dart';
 import 'supabase_config.dart';
+import '../services/business_profile_service.dart';
 
 class DatabaseConfig {
   static Database? _database;
   static const String _databaseName = 'wavezly.db';
-  static const int _databaseVersion = 15;
+  static const int _databaseVersion = 18;
 
-  static Future<void> initialize() async {
+  /// File of the open database. Each shop (business) has its own file; see
+  /// [BusinessProfileService.databaseFileFor].
+  static String? _openFileName;
+  static String? get openFileName => _openFileName;
+
+  static Future<void> initialize({bool runFirstRunMigration = true}) async {
     if (_database != null) return;
 
+    final fileName = BusinessProfileService.databaseFileFor(
+      businessId: BusinessProfileService.instance.activeBusinessId,
+      primaryBusinessId: BusinessProfileService.instance.primaryBusinessId,
+      legacyName: _databaseName,
+    );
     final databasePath = await getDatabasesPath();
-    final path = join(databasePath, _databaseName);
+    final path = join(databasePath, fileName);
+    _openFileName = fileName;
 
     _database = await openDatabase(
       path,
@@ -28,8 +40,9 @@ class DatabaseConfig {
       onConfigure: _onConfigure,
     );
 
-    // First-run migration: Migrate existing Supabase data to local
-    if (await _isFirstRun()) {
+    // First-run migration: Migrate existing Supabase data to local.
+    // Not for a shop switch: that DB is filled by a business-scoped sync pull.
+    if (runFirstRunMigration && await _isFirstRun()) {
       await _migrateFromSupabase();
     }
   }
@@ -348,6 +361,105 @@ class DatabaseConfig {
       await _createStockMovementsTable(db);
       print('Database migrated to version 15: Added stock_movements ledger');
     }
+
+    if (oldVersion < 16) {
+      await _addSoftDeleteColumns(db);
+      print('Database migrated to version 16: Added soft-delete columns');
+    }
+
+    if (oldVersion < 17) {
+      await _addWarrantySchema(db);
+      print('Database migrated to version 17: Added warranties table');
+    }
+
+    if (oldVersion < 18) {
+      await _createPaymentQrTable(db);
+      print('Database migrated to version 18: Added payment_qr table');
+    }
+  }
+
+  /// Tables whose rows go to the recycle bin instead of being hard-deleted.
+  static const List<String> softDeleteTables = [
+    'customers',
+    'customer_transactions',
+    'sales',
+    'purchases',
+    'products',
+  ];
+
+  /// Soft delete: `deleted_at` (ISO timestamp) marks a row as in the recycle
+  /// bin, `deleted_by` holds the user who deleted it. Rows are purged for good
+  /// 30 days after `deleted_at`.
+  static Future<void> _addSoftDeleteColumns(Database db) async {
+    for (final table in softDeleteTables) {
+      await _addColumnIfMissing(db, table, 'deleted_at', 'TEXT');
+      await _addColumnIfMissing(db, table, 'deleted_by', 'TEXT');
+      await db.execute(
+          'CREATE INDEX IF NOT EXISTS idx_${table}_deleted ON $table(user_id, deleted_at)');
+    }
+    // Soft delete is an UPDATE, so sales need an updated_at like the others.
+    await _addColumnIfMissing(db, 'sales', 'updated_at', 'TEXT');
+  }
+
+  /// Payment QR (বিকাশ/নগদ/রকেট কিউ আর): one row per wallet, holding the
+  /// shop's account number, an optional uploaded QR image and the
+  /// print-on-receipt / show-on-online-shop flags. Synced to Supabase.
+  static Future<void> _createPaymentQrTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS payment_qr (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        provider TEXT NOT NULL,
+        account_type TEXT NOT NULL DEFAULT 'personal',
+        account_number TEXT NOT NULL DEFAULT '',
+        account_name TEXT,
+        qr_image_url TEXT,
+        print_on_receipt INTEGER NOT NULL DEFAULT 0,
+        show_online INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        is_synced INTEGER DEFAULT 0,
+        last_synced_at TEXT
+      )
+    ''');
+    await db.execute(
+        'CREATE UNIQUE INDEX IF NOT EXISTS idx_payment_qr_user_provider ON payment_qr(user_id, provider)');
+    await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_payment_qr_sync ON payment_qr(is_synced)');
+  }
+
+  /// Warranty tracker (ওয়ারেন্টি): one row per warrantied unit, created at
+  /// checkout or by hand. Synced to Supabase. Also adds the optional product
+  /// serial used to prefill the checkout serial.
+  static Future<void> _addWarrantySchema(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS warranties (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        product_id TEXT,
+        product_name TEXT NOT NULL,
+        sale_id TEXT,
+        customer_id TEXT,
+        customer_name TEXT,
+        customer_phone TEXT,
+        serial TEXT,
+        sold_at TEXT NOT NULL,
+        period_months INTEGER NOT NULL DEFAULT 0,
+        expires_at TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'active',
+        claim_notes TEXT,
+        claimed_at TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        is_synced INTEGER DEFAULT 0,
+        last_synced_at TEXT
+      )
+    ''');
+    await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_warranties_user_expiry ON warranties(user_id, expires_at)');
+    await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_warranties_sync ON warranties(is_synced)');
+    await _addColumnIfMissing(db, 'products', 'serial_number', 'TEXT');
   }
 
   /// Append-only stock ledger: one row per stock change (sale, purchase,
@@ -956,6 +1068,9 @@ class DatabaseConfig {
 
     await _createSaleReturnsTable(db);
     await _createStockMovementsTable(db);
+    await _addSoftDeleteColumns(db);
+    await _addWarrantySchema(db);
+    await _createPaymentQrTable(db);
 
     // Initialize default settings
     await db.insert(
@@ -1293,6 +1408,10 @@ class DatabaseConfig {
     await _database!.delete('expense_categories');
     await _database!.delete('expenses');
     await _database!.delete('stock_movements');
+    await _database!.delete('warranties');
+    await _database!.delete('payment_qr');
+    await _database!.delete('sale_returns');
+    await _database!.delete('local_notifications');
 
     // Reset migration flag
     final prefs = await SharedPreferences.getInstance();
@@ -1304,5 +1423,61 @@ class DatabaseConfig {
   static Future<void> close() async {
     await _database?.close();
     _database = null;
+    _openFileName = null;
+  }
+
+  /// Reopens the database for the shop now active in
+  /// [BusinessProfileService]. No-op when that file is already open.
+  static Future<void> switchBusiness() async {
+    final target = BusinessProfileService.instance.currentDatabaseFile;
+    if (_database != null && _openFileName == target) return;
+    await close();
+    await initialize(runFirstRunMigration: false);
+  }
+
+  /// Tables holding the shop's own data (everything a reset erases).
+  static const List<String> businessDataTables = [
+    'sale_items',
+    'purchase_items',
+    'sale_returns',
+    'stock_movements',
+    'warranties',
+    'payment_qr',
+    'sales',
+    'purchases',
+    'customer_transactions',
+    'customers',
+    'products',
+    'product_groups',
+    'locations',
+    'cashbox_transactions',
+    'expenses',
+    'expense_categories',
+    'local_notifications',
+  ];
+
+  /// app_settings keys that survive an app reset (device preferences).
+  static const List<String> _resetKeptSettingKeys = ['app_lock_enabled'];
+
+  /// অ্যাপ রিসেট: wipes all of the shop's local data, the sync queue and the
+  /// pull checkpoints, in one transaction. Device preferences stay.
+  static Future<void> wipeBusinessData() async {
+    final db = database;
+    await db.transaction((txn) async {
+      for (final table in [...businessDataTables, 'sync_queue', 'sync_metadata']) {
+        try {
+          await txn.delete(table);
+        } on DatabaseException catch (e) {
+          // A table from a newer schema step may not exist on old installs.
+          if (!e.toString().contains('no such table')) rethrow;
+        }
+      }
+      await txn.delete(
+        'app_settings',
+        where:
+            'key NOT IN (${List.filled(_resetKeptSettingKeys.length, '?').join(',')})',
+        whereArgs: _resetKeptSettingKeys,
+      );
+    });
   }
 }

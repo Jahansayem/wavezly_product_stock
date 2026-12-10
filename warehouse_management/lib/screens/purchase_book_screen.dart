@@ -2,6 +2,7 @@
 // Displays purchase history with filtering, search, and date navigation
 // Import: import 'package:wavezly/screens/purchase_book_screen.dart';
 
+import 'package:wavezly/functions/recycle_bin_confirm_dialog.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -59,6 +60,29 @@ class _PurchaseBookScreenState extends State<PurchaseBookScreen> {
     _searchController.dispose();
     _searchDebounce?.cancel();
     super.dispose();
+  }
+
+  /// Long-press menu of a purchase card: move it to the recycle bin.
+  Future<void> _confirmDeletePurchase(Purchase item) async {
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: ListTile(
+          leading: const Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
+          title: Text('মুছুন', style: GoogleFonts.anekBangla()),
+          onTap: () => Navigator.pop(ctx, 'delete'),
+        ),
+      ),
+    );
+    if (action != 'delete' || !mounted || item.id == null) return;
+    if (!await confirmMoveToRecycleBin(context, what: 'এই কেনাটি')) return;
+    try {
+      await _purchaseService.deletePurchase(item.id!);
+      showTextToast('রিসাইকেল বিনে রাখা হয়েছে');
+      await _loadPurchases();
+    } catch (e) {
+      showTextToast('মুছে ফেলা যায়নি: $e');
+    }
   }
 
   Future<void> _loadPurchases() async {
@@ -464,7 +488,10 @@ class _PurchaseBookScreenState extends State<PurchaseBookScreen> {
                                 )
                               : Column(
                                   children: _displayedPurchases
-                                      .map((purchase) => PurchaseCard(
+                                      .map((purchase) => GestureDetector(
+                                          onLongPress: () =>
+                                              _confirmDeletePurchase(purchase),
+                                          child: PurchaseCard(
                                             purchase: purchase,
                                             onTap: () {
                                               Navigator.push(
@@ -476,7 +503,7 @@ class _PurchaseBookScreenState extends State<PurchaseBookScreen> {
                                                 ),
                                               );
                                             },
-                                          ))
+                                          )))
                                       .toList(),
                                 ),
 

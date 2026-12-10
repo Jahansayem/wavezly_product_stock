@@ -8,6 +8,7 @@ import '../sync/sync_service.dart';
 import '../sync/connectivity_service.dart';
 import '../config/supabase_config.dart';
 import '../config/sync_config.dart';
+import '../services/soft_delete_service.dart';
 
 class CustomerRepository {
   final CustomerDao _customerDao = CustomerDao();
@@ -160,28 +161,13 @@ class CustomerRepository {
     }
   }
 
-  Future<void> deleteCustomer(String id) async {
-    try {
-      await BillingAccessService.instance.ensureCanWrite();
-      // Delete from local database
-      await _customerDao.deleteCustomer(id);
+  /// Moves the customer and its transactions to the recycle bin.
+  Future<void> deleteCustomer(String id) =>
+      SoftDeleteService().softDeleteCustomer(id);
 
-      // Queue for sync
-      await _syncService.queueOperation(
-        operation: SyncConfig.operationDelete,
-        tableName: 'customers',
-        recordId: id,
-      );
-
-      // Trigger immediate sync if online
-      if (await _connectivity.checkOnline()) {
-        _syncService.syncNow();
-      }
-    } catch (e) {
-      print('Error deleting customer: $e');
-      rethrow;
-    }
-  }
+  /// Moves one due transaction to the recycle bin and recomputes the balance.
+  Future<void> deleteTransaction(String id) =>
+      SoftDeleteService().softDeleteTransaction(id);
 
   // Get summary from local data (no remote call)
   Future<Map<String, double>> getSummary() async {

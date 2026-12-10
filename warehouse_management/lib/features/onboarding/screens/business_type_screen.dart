@@ -68,13 +68,17 @@ class _BusinessTypeScreenState extends State<BusinessTypeScreen> {
         toastLength: Toast.LENGTH_SHORT,
       );
 
-      // 1. Save business profile (Step 1 data)
-      // Delete existing record (if any) then insert fresh
-      await SupabaseConfig.client
+      // 1. Save business profile (Step 1 data).
+      // A user can own several shops now, and each shop's data points at its
+      // profile id, so update the first shop instead of deleting it.
+      final existingProfile = await SupabaseConfig.client
           .from('user_business_profiles')
-          .delete()
-          .eq('user_id', user.id);
-      await SupabaseConfig.client.from('user_business_profiles').insert({
+          .select('id')
+          .eq('user_id', user.id)
+          .order('created_at', ascending: true)
+          .limit(1)
+          .maybeSingle();
+      final profileData = {
         'user_id': user.id,
         'shop_name': widget.businessInfo.shopName,
         'age_group': widget.businessInfo.ageGroup.label,
@@ -83,7 +87,17 @@ class _BusinessTypeScreenState extends State<BusinessTypeScreen> {
             : widget.businessInfo.referralCode,
         'terms_accepted': widget.businessInfo.termsAccepted,
         'onboarding_completed_at': DateTime.now().toIso8601String(),
-      });
+      };
+      if (existingProfile == null) {
+        await SupabaseConfig.client
+            .from('user_business_profiles')
+            .insert(profileData);
+      } else {
+        await SupabaseConfig.client
+            .from('user_business_profiles')
+            .update(profileData)
+            .eq('id', existingProfile['id'] as String);
+      }
 
       // 2. Save PIN (Step 2 data) - HASHED!
       final hashedPin = SecurityHelpers.hashPin(widget.pinModel.pin);

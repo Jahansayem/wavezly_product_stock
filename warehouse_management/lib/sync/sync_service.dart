@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config/database_config.dart';
+import '../services/soft_delete_service.dart';
+import '../services/business_profile_service.dart';
 import '../config/supabase_config.dart';
 import '../config/sync_config.dart';
 import '../database/dao/sync_queue_dao.dart';
@@ -55,9 +57,71 @@ class SyncService {
 
   String? get _currentUserId => _supabase.auth.currentUser?.id;
 
+  // ---------------------------------------------------------------------------
+  // Shop (business) partitioning
+  // ---------------------------------------------------------------------------
+
+  /// Whether the server has the business_id / reset_at columns. Probed once
+  /// per session so a build that ships before the migration keeps syncing
+  /// the old way instead of failing every request.
+  bool? _partitionColumnsReady;
+
+  String? get _activeBusinessId =>
+      BusinessProfileService.instance.activeBusinessId;
+
+  bool get isSyncing => _isSyncing;
+
+  Future<bool> _ensurePartitionProbe() async {
+    if (_partitionColumnsReady != null) return _partitionColumnsReady!;
+    try {
+      await _supabase.from('products').select('business_id, reset_at').limit(1);
+      _partitionColumnsReady = true;
+    } catch (e) {
+      final text = e.toString();
+      // 42703 = undefined column. Anything else (network) retries next time.
+      if (text.contains('42703') || text.contains('does not exist')) {
+        print('SyncService: business partition columns missing on server');
+        _partitionColumnsReady = false;
+      } else {
+        return false;
+      }
+    }
+    return _partitionColumnsReady!;
+  }
+
+  bool get _partitioned =>
+      _partitionColumnsReady == true && _activeBusinessId != null;
+
+  /// True when a server record belongs to a different shop than the active
+  /// one. Rows without a business_id count as the user's primary shop.
+  static bool belongsToOtherBusiness(Map<String, dynamic> record) {
+    final active = BusinessProfileService.instance.activeBusinessId;
+    if (active == null) return false;
+    final recordBusiness = record['business_id']?.toString();
+    if (recordBusiness == null || recordBusiness.isEmpty) {
+      final primary = BusinessProfileService.instance.primaryBusinessId;
+      return primary != null && active != primary;
+    }
+    return recordBusiness != active;
+  }
+
+  /// True when the row was erased by অ্যাপ রিসেট on some device.
+  static bool isResetRecord(Map<String, dynamic> record) =>
+      record['reset_at'] != null;
+
+  /// Waits until a running sync finishes (used before switching shops).
+  Future<void> waitForIdle({Duration timeout = const Duration(seconds: 30)}) async {
+    final deadline = DateTime.now().add(timeout);
+    while (_isSyncing && DateTime.now().isBefore(deadline)) {
+      await Future.delayed(const Duration(milliseconds: 200));
+    }
+  }
+
   // Start periodic sync (every 5 minutes)
   void startPeriodicSync() {
     _periodicTimer?.cancel();
+    // Purge expired recycle-bin rows even if the device stays offline.
+    _purgeRecycleBinIfDue();
     _periodicTimer = Timer.periodic(
       Duration(milliseconds: SyncConfig.syncIntervalMilliseconds),
       (_) => syncAll(),
@@ -97,6 +161,10 @@ class SyncService {
     try {
       print('Starting full sync...');
 
+      // Know which shop we sync for before pushing or pulling anything.
+      await BusinessProfileService.instance.ensureResolved();
+      await _ensurePartitionProbe();
+
       // Step 1: PUSH - Upload queued local changes
       final pushResult = await _pushToServer(userId);
       totalSynced += pushResult.syncedCount;
@@ -105,6 +173,12 @@ class SyncService {
       // Step 2: PULL - Fetch latest from server
       final pullResult = await _pullFromServer(userId);
       totalSynced += pullResult.syncedCount;
+
+      // Step 3: Purge recycle-bin rows older than 30 days (once a day).
+      await _purgeRecycleBinIfDue();
+
+      // Local tables now hold the server data: let the dashboard recompute.
+      _notifyDashboardRefresh();
 
       print('Sync completed: $totalSynced synced, $totalFailed failed');
       return SyncResult(
@@ -119,6 +193,31 @@ class SyncService {
       _isSyncing = false;
     }
   }
+
+  static const String _purgeMetadataKey = '__recycle_bin_purge';
+
+  /// Runs [SoftDeleteService.purgeExpired] at most once a day, tracked in
+  /// sync_metadata. Also called at startup so offline devices purge too.
+  Future<void> _purgeRecycleBinIfDue() async {
+    try {
+      final last = await _getLastSync(_purgeMetadataKey);
+      final lastAt = last == null ? null : DateTime.tryParse(last);
+      if (lastAt != null &&
+          DateTime.now().difference(lastAt) < const Duration(days: 1)) {
+        return;
+      }
+      final purged = await SoftDeleteService().purgeExpired();
+      await _updateLastSync(_purgeMetadataKey, DateTime.now());
+      if (purged > 0) {
+        print('🗑️ SyncService: purged $purged expired recycle-bin rows');
+      }
+    } catch (e) {
+      print('⚠️ SyncService: recycle-bin purge failed: $e');
+    }
+  }
+
+  /// Purge entry point for app start, which works offline.
+  Future<void> purgeRecycleBinIfDue() => _purgeRecycleBinIfDue();
 
   // PUSH: Upload queued local changes
   Future<SyncResult> _pushToServer(String userId) async {
@@ -188,6 +287,13 @@ class SyncService {
     }
 
     final payload = data == null ? null : Map<String, dynamic>.from(data);
+    if (payload != null &&
+        _partitioned &&
+        SyncConfig.businessScopedTables.contains(tableName) &&
+        payload['business_id'] == null &&
+        !(tableName == 'expense_categories' && payload['is_system'] == true)) {
+      payload['business_id'] = _activeBusinessId;
+    }
 
     switch (op) {
       case SyncConfig.operationInsert:
@@ -424,11 +530,37 @@ class SyncService {
         // Scope purchase_items to user's purchases IDs
         query = query.inFilter('purchase_id', purchaseIds);
       } else if (tableName == 'expense_categories') {
-        // expense_categories: fetch system categories (user_id is null) and user's categories
-        query = query.or('is_system.eq.true,user_id.eq.$userId');
+        // expense_categories: fetch system categories (user_id is null) and
+        // the user's own, limited to the active shop when partitioned.
+        if (_partitioned) {
+          final active = _activeBusinessId!;
+          final isPrimary =
+              active == BusinessProfileService.instance.primaryBusinessId;
+          final business = isPrimary
+              ? 'or(business_id.eq.$active,business_id.is.null)'
+              : 'business_id.eq.$active';
+          query = query.or(
+              'is_system.eq.true,and(user_id.eq.$userId,$business)');
+        } else {
+          query = query.or('is_system.eq.true,user_id.eq.$userId');
+        }
       } else {
         // Default: filter by user_id
         query = query.eq('user_id', userId);
+      }
+
+      // Only the active shop's rows. Rows from before multi-shop support
+      // have no business_id; the server backfills them to the user's first
+      // shop, and until then they count as the primary shop's.
+      if (_partitioned && SyncConfig.businessScopedTables.contains(tableName)) {
+        final active = _activeBusinessId!;
+        final isPrimary =
+            active == BusinessProfileService.instance.primaryBusinessId;
+        if (tableName != 'expense_categories') {
+          query = isPrimary
+              ? query.or('business_id.eq.$active,business_id.is.null')
+              : query.eq('business_id', active);
+        }
       }
 
       // Filter by updated_at if table has it (some tables don't have updated_at)
@@ -457,7 +589,48 @@ class SyncService {
       final db = DatabaseConfig.database;
       final batch = db.batch();
 
+      final softDeleteTable =
+          DatabaseConfig.softDeleteTables.contains(tableName);
       for (var record in data) {
+        // অ্যাপ রিসেট on any device: drop the row here too, never re-insert.
+        if (isResetRecord(record)) {
+          await _queueDao.removeOperationsForRecord(tableName, record['id']);
+          batch.delete(tableName, where: 'id = ?', whereArgs: [record['id']]);
+          continue;
+        }
+        for (final column in SyncConfig.serverOnlyColumns) {
+          record.remove(column);
+        }
+        // A local soft delete or restore that has not reached the server
+        // yet wins over the server's deleted_at, and its queued update stays.
+        // This also keeps local deletes when the server lacks the column.
+        if (softDeleteTable) {
+          final local = await db.query(
+            tableName,
+            columns: ['deleted_at', 'deleted_by', 'is_synced'],
+            where: 'id = ?',
+            whereArgs: [record['id']],
+            limit: 1,
+          );
+          final pendingLocal = local.isNotEmpty &&
+              ((local.first['is_synced'] as num?)?.toInt() ?? 1) == 0 &&
+              local.first['deleted_at'] != record['deleted_at'];
+          if (pendingLocal || (local.isNotEmpty && !record.containsKey('deleted_at'))) {
+            record['deleted_at'] = local.first['deleted_at'];
+            record['deleted_by'] = local.first['deleted_by'];
+            if (pendingLocal) {
+              record['is_synced'] = 0;
+              record['last_synced_at'] = null;
+              batch.insert(
+                tableName,
+                _sanitizeForSqlite(record),
+                conflictAlgorithm: ConflictAlgorithm.replace,
+              );
+              continue;
+            }
+          }
+        }
+
         // Remove any pending sync operations for this record (server wins)
         await _queueDao.removeOperationsForRecord(tableName, record['id']);
 

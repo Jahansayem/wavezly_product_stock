@@ -15,11 +15,39 @@ import 'package:wavezly/screens/barcode_scanner_screen.dart';
 import 'package:wavezly/screens/purchase_cart_screen.dart';
 import 'package:wavezly/services/auth_service.dart';
 import 'package:wavezly/services/customer_service.dart';
+import 'package:wavezly/services/printer_settings.dart';
 import 'package:wavezly/services/product_service.dart';
+import 'package:wavezly/services/receipt_printer.dart';
 import 'package:wavezly/services/sales_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/date_formatter.dart';
 import 'package:wavezly/utils/number_formatter.dart';
+
+/// Sends a sale's receipt SMS and tells the user only when it failed
+/// (or the shop has run out of SMS credits).
+Future<void> _sendReceiptSms(
+  SalesService salesService, {
+  required String saleId,
+  required String phone,
+  required double totalAmount,
+  String? saleNumber,
+  String? customerName,
+  double dueAmount = 0,
+}) async {
+  final response = await salesService.sendReceiptSms(
+    saleId: saleId,
+    phone: phone,
+    totalAmount: totalAmount,
+    saleNumber: saleNumber,
+    customerName: customerName,
+    dueAmount: dueAmount,
+  );
+  if (!response.success) {
+    showTextToast(response.insufficientCredits
+        ? 'রিসিট এসএমএস যায়নি: এসএমএস শেষ। মার্কেটিং থেকে এসএমএস কিনুন।'
+        : 'রিসিট এসএমএস যায়নি: ${response.message}');
+  }
+}
 
 /// Unified Sales Screen with tab-based view switching
 /// Contains Quick Sell and Product List views with state preservation
@@ -494,7 +522,7 @@ class _QuickSellViewState extends State<_QuickSellView> {
           detailParts.isNotEmpty ? detailParts.join('\n') : null;
 
       // Process quick cash sale using new service method
-      await _salesService.processQuickCashSale(
+      final saleId = await _salesService.processQuickCashSale(
         userId: userId,
         cashReceived: amount,
         customerMobile: mobile.isNotEmpty ? mobile : null,
@@ -507,6 +535,26 @@ class _QuickSellViewState extends State<_QuickSellView> {
 
       // Success feedback
       showTextToast('বিক্রয় সফল হয়েছে!');
+
+      // Receipt SMS in the background; it never holds up the sale.
+      if (_receiptSmsEnabled && mobile.isNotEmpty) {
+        unawaited(_sendReceiptSms(
+          _salesService,
+          saleId: saleId,
+          phone: mobile,
+          totalAmount: amount,
+          customerName: _customerName,
+        ));
+      }
+
+      if (PrinterSettings.autoPrintAfterSale.value) {
+        unawaited(ReceiptPrinter.instance.printQuickSale(
+          amount: amount,
+          mobile: mobile.isNotEmpty ? mobile : null,
+          details: productDetailsText,
+          date: _selectedDate,
+        ));
+      }
 
       // Trigger dashboard refresh callback
       widget.onSaleCompleted?.call();
@@ -1775,7 +1823,18 @@ class _ProductListViewState extends State<_ProductListView>
   void _toggleProductSelection(Product product, {GlobalKey? productIconKey}) {
     if (product.id == null) return;
 
-    // Oversell support: Allow selling even when stock is 0 or negative
+    // Overselling is allowed, but tell the seller as soon as the cart
+    // quantity passes the stock on hand (checkout asks for confirmation).
+    final int stock = product.quantity ?? 0;
+    final int newQuantity = (_cartItems[product.id]?.quantity ?? 0) + 1;
+    if (newQuantity > stock) {
+      showTextToast(
+        'সতর্কতা: ${product.name ?? 'পণ্য'} স্টকে আছে '
+        '${NumberFormatter.formatIntToBengali(stock)}টি, কার্টে '
+        '${NumberFormatter.formatIntToBengali(newQuantity)}টি',
+      );
+    }
+
     setState(() {
       if (_selectedProductIds.contains(product.id)) {
         // Already in cart → increment quantity (no stock limit check)
@@ -1920,6 +1979,10 @@ class _ProductListViewState extends State<_ProductListView>
       MaterialPageRoute(
         builder: (_) => PurchaseCartScreen(
           initialItems: buyingItems,
+          stockByProductId: {
+            for (final item in _cartItems.values)
+              item.productId: item.stockAvailable,
+          },
         ),
       ),
     );
@@ -1944,6 +2007,7 @@ class _ProductListViewState extends State<_ProductListView>
         subtotal: finalTotal,
         taxAmount: 0.0,
         customerName: checkoutData.customerName,
+        customerPhone: checkoutData.customerPhone,
         paymentMethod: checkoutData.paymentMethod,
         createdAt: checkoutData.saleDate,
       );
@@ -1960,7 +2024,9 @@ class _ProductListViewState extends State<_ProductListView>
               ),
               quantity: item.quantity,
             );
-          }).toList());
+          }).toList(),
+          warranties: checkoutData.warranties,
+          warrantyCustomerId: checkoutData.customerId);
 
       // Apply local stock deductions immediately using final items
       // Build deduction map: productId -> total quantity sold
@@ -1994,6 +2060,31 @@ class _ProductListViewState extends State<_ProductListView>
       await _loadRecentUsageMap();
 
       showTextToast('বিক্রয় সফল হয়েছে!');
+
+      // Receipt SMS in the background; it never holds up the sale.
+      final receiptPhone = checkoutData.customerPhone?.trim() ?? '';
+      if (checkoutData.sendReceiptSms && receiptPhone.isNotEmpty) {
+        unawaited(_sendReceiptSms(
+          _salesService,
+          saleId: saleId,
+          phone: receiptPhone,
+          totalAmount: finalTotal,
+          saleNumber: sale.saleNumber,
+          customerName: checkoutData.customerName,
+          dueAmount: checkoutData.paymentMethod == 'due' ? finalTotal : 0,
+        ));
+      }
+
+      // Auto-print the receipt; a print failure never affects the sale.
+      if (PrinterSettings.autoPrintAfterSale.value) {
+        unawaited(ReceiptPrinter.instance.printSale(
+          sale,
+          items: finalItems
+              .map((item) => ReceiptPrinter.line(
+                  item.productName, item.quantity, item.salePrice))
+              .toList(),
+        ));
+      }
 
       // Trigger dashboard refresh callback
       widget.onSaleCompleted?.call();

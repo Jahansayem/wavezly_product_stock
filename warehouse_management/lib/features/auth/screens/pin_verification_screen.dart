@@ -8,6 +8,8 @@ import 'package:wavezly/features/auth/widgets/helpline_button.dart';
 import 'package:wavezly/features/auth/widgets/primary_button.dart';
 import 'package:wavezly/features/onboarding/widgets/pin_input_row.dart';
 import 'package:wavezly/screens/main_navigation.dart';
+import 'package:wavezly/services/app_lock_service.dart';
+import 'package:wavezly/services/auth_service.dart';
 import 'package:wavezly/services/sms_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/security_helpers.dart';
@@ -26,10 +28,23 @@ import 'package:wavezly/utils/security_helpers.dart';
 class PinVerificationScreen extends StatefulWidget {
   final String phoneNumber;
 
+  /// এ্যাপ লক mode: shown over the running app, checks the PIN against the
+  /// locally cached hash (works offline) and pops with `true` on success.
+  final bool lockMode;
+
+  /// Lock mode only: allow backing out (used to confirm the PIN before
+  /// turning the lock on). The real lock is never cancellable.
+  final bool cancellable;
+
   const PinVerificationScreen({
     super.key,
     required this.phoneNumber,
-  });
+  })  : lockMode = false,
+        cancellable = false;
+
+  const PinVerificationScreen.appLock({super.key, this.cancellable = false})
+      : phoneNumber = '',
+        lockMode = true;
 
   @override
   State<PinVerificationScreen> createState() => _PinVerificationScreenState();
@@ -71,6 +86,11 @@ class _PinVerificationScreenState extends State<PinVerificationScreen> {
     });
 
     try {
+      if (widget.lockMode) {
+        await _verifyLockPin();
+        return;
+      }
+
       // Check if user is already authenticated (e.g., from OTP flow)
       final currentUser = SupabaseConfig.client.auth.currentUser;
 
@@ -117,6 +137,9 @@ class _PinVerificationScreenState extends State<PinVerificationScreen> {
 
     // Verify PIN using SecurityHelpers
     if (SecurityHelpers.verifyPin(_pin, storedHash)) {
+      // Cache the hash so the app lock can verify offline later.
+      await AppLockService.instance.cachePinHash(storedHash);
+      AppLockService.instance.markUnlocked();
       // Success - navigate to main app
       if (mounted) {
         Navigator.of(context).pushAndRemoveUntil(
@@ -172,6 +195,8 @@ class _PinVerificationScreenState extends State<PinVerificationScreen> {
       );
 
       debugPrint('✅ User signed in after PIN verification');
+      await AppLockService.instance.cachePinHash(inputPinHash);
+      AppLockService.instance.markUnlocked();
 
       // Navigate to main app
       if (mounted) {
@@ -184,6 +209,28 @@ class _PinVerificationScreenState extends State<PinVerificationScreen> {
       // PIN verification failed
       _handleFailedAttempt();
     }
+  }
+
+  /// App lock: verify against the cached hash, then reveal the app.
+  Future<void> _verifyLockPin() async {
+    final ok = await AppLockService.instance.verifyPin(_pin);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    if (await AppLockService.instance.cachedPinHash() == null) {
+      // No hash on the device and the server is unreachable.
+      setState(() {
+        _isLoading = false;
+        _hasError = true;
+        _errorMessage =
+            'পিন যাচাই করা যায়নি। ইন্টারনেট সংযোগ দিয়ে আবার চেষ্টা করুন';
+        _pin = '';
+      });
+      return;
+    }
+    _handleFailedAttempt();
   }
 
   /// Handle failed PIN attempt
@@ -214,7 +261,12 @@ class _PinVerificationScreenState extends State<PinVerificationScreen> {
 
   Future<void> _logoutAndReturnToLogin() async {
     try {
-      await SupabaseConfig.client.auth.signOut();
+      if (widget.lockMode) {
+        // Full logout: also forgets the shop and the lock session.
+        await AuthService().signOut();
+      } else {
+        await SupabaseConfig.client.auth.signOut();
+      }
     } catch (e) {
       debugPrint('Logout error: $e');
     }
@@ -225,6 +277,10 @@ class _PinVerificationScreenState extends State<PinVerificationScreen> {
   }
 
   void _handleBack() {
+    if (widget.lockMode) {
+      Navigator.of(context).pop(false);
+      return;
+    }
     // Return to login screen
     Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
   }
@@ -237,6 +293,31 @@ class _PinVerificationScreenState extends State<PinVerificationScreen> {
   }
 
   Future<void> _handleForgotPin() async {
+    if (widget.lockMode) {
+      // Resetting the PIN goes through login again.
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('পিন ভুলে গেছেন?'),
+          content: const Text(
+            'লগ আউট করে আবার লগইন করুন। লগইনের সময় পিন রিসেট করতে পারবেন।',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('না'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('লগ আউট'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed == true) await _logoutAndReturnToLogin();
+      return;
+    }
+
     // Generate and send OTP
     final otp = _smsService.generateOTP();
     final response = await _smsService.sendOTP(widget.phoneNumber, otp);
@@ -266,6 +347,14 @@ class _PinVerificationScreenState extends State<PinVerificationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // The lock screen cannot be dismissed with the back button.
+    return PopScope(
+      canPop: !widget.lockMode || widget.cancellable,
+      child: _buildScaffold(context),
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       body: SafeArea(
@@ -311,7 +400,10 @@ class _PinVerificationScreenState extends State<PinVerificationScreen> {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  _buildBackButton(),
+                                  if (widget.lockMode && !widget.cancellable)
+                                    const SizedBox(width: 40, height: 40)
+                                  else
+                                    _buildBackButton(),
                                   HelplineButton(
                                     onTap: _handleHelpline,
                                   ),
@@ -319,8 +411,18 @@ class _PinVerificationScreenState extends State<PinVerificationScreen> {
                               ),
                               const SizedBox(height: 24),
                               // Title
+                              if (widget.lockMode) ...[
+                                const Icon(
+                                  Icons.lock_outline_rounded,
+                                  size: 40,
+                                  color: ColorPalette.gray700,
+                                ),
+                                const SizedBox(height: 12),
+                              ],
                               Text(
-                                'আপনার ৫ ডিজিটের PIN দিয়ে দোকানে প্রবেশ করুন',
+                                widget.lockMode
+                                    ? 'অ্যাপ লক করা আছে। ৫ ডিজিটের PIN দিয়ে আনলক করুন'
+                                    : 'আপনার ৫ ডিজিটের PIN দিয়ে দোকানে প্রবেশ করুন',
                                 style: AppTheme.titleBold.copyWith(
                                   fontSize: 20, // text-xl on mobile
                                   height: 1.375, // leading-snug
@@ -400,7 +502,7 @@ class _PinVerificationScreenState extends State<PinVerificationScreen> {
                         Padding(
                           padding: const EdgeInsets.all(24),
                           child: PrimaryButton(
-                            text: 'সাইন ইন',
+                            text: widget.lockMode ? 'আনলক' : 'সাইন ইন',
                             enabled: _isFormValid && !_isLoading,
                             isLoading: _isLoading,
                             onPressed: _isFormValid && !_isLoading

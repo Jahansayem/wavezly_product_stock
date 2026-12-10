@@ -252,7 +252,7 @@ class ProductDao extends BaseDao<Product> {
 
       final results = await db.query(
         tableName,
-        where: 'user_id = ?',
+        where: 'user_id = ? AND deleted_at IS NULL',
         whereArgs: [userId],
         orderBy: 'name ASC',
       );
@@ -267,6 +267,26 @@ class ProductDao extends BaseDao<Product> {
       print('Stack trace: $stackTrace');
       rethrow;
     }
+  }
+
+  /// Products marked "অনলাইনে বিক্রি" (sell_online = 1).
+  Future<List<Product>> getOnlineProducts(String userId) async {
+    final results = await _db.query(
+      tableName,
+      where: 'user_id = ? AND sell_online = 1 AND deleted_at IS NULL',
+      whereArgs: [userId],
+      orderBy: 'name ASC',
+    );
+    return results.map((map) => fromMap(map)).toList();
+  }
+
+  Future<int> countOnlineProducts(String userId) async {
+    final rows = await _db.rawQuery(
+      'SELECT COUNT(*) AS c FROM $tableName '
+      'WHERE user_id = ? AND sell_online = 1 AND deleted_at IS NULL',
+      [userId],
+    );
+    return (rows.first['c'] as num?)?.toInt() ?? 0;
   }
 
   // Get products by group
@@ -285,7 +305,7 @@ class ProductDao extends BaseDao<Product> {
   Future<List<Product>> _queryProductsByGroup(String userId, String group) async {
     final results = await _db.query(
       tableName,
-      where: 'user_id = ? AND product_group = ?',
+      where: 'user_id = ? AND product_group = ? AND deleted_at IS NULL',
       whereArgs: [userId, group],
       orderBy: 'name ASC',
     );
@@ -325,7 +345,7 @@ class ProductDao extends BaseDao<Product> {
   Future<List<Product>> searchProducts(String userId, String query) async {
     final results = await _db.query(
       tableName,
-      where: 'user_id = ? AND name LIKE ?',
+      where: 'user_id = ? AND deleted_at IS NULL AND name LIKE ?',
       whereArgs: [userId, '%$query%'],
       orderBy: 'name ASC',
     );
@@ -341,7 +361,7 @@ class ProductDao extends BaseDao<Product> {
   ) async {
     final results = await _db.query(
       tableName,
-      where: 'user_id = ? AND product_group = ? AND name LIKE ?',
+      where: 'user_id = ? AND product_group = ? AND deleted_at IS NULL AND name LIKE ?',
       whereArgs: [userId, group, '%$query%'],
       orderBy: 'name ASC',
     );
@@ -353,7 +373,7 @@ class ProductDao extends BaseDao<Product> {
   Future<Product?> getProductByBarcode(String userId, String barcode) async {
     final results = await _db.query(
       tableName,
-      where: 'user_id = ? AND barcode = ?',
+      where: 'user_id = ? AND barcode = ? AND deleted_at IS NULL',
       whereArgs: [userId, barcode],
       limit: 1,
     );
@@ -473,7 +493,15 @@ class ProductDao extends BaseDao<Product> {
   }
 
   // Delete product group
-  Future<void> deleteProductGroup(String userId, String groupName) async {
+  /// Deletes the group and returns the ids of the removed rows, so the
+  /// caller can queue the delete for sync.
+  Future<List<String>> deleteProductGroup(String userId, String groupName) async {
+    final rows = await _db.query(
+      'product_groups',
+      columns: ['id'],
+      where: 'user_id = ? AND name = ?',
+      whereArgs: [userId, groupName],
+    );
     await _db.delete(
       'product_groups',
       where: 'user_id = ? AND name = ?',
@@ -482,6 +510,7 @@ class ProductDao extends BaseDao<Product> {
 
     // Notify stream listeners
     await notifyGroupsChanged(userId);
+    return rows.map((row) => row['id'] as String).toList();
   }
 
   // Get locations
@@ -646,6 +675,7 @@ class ProductDao extends BaseDao<Product> {
         FROM sale_items si
         INNER JOIN sales s ON si.sale_id = s.id
         WHERE s.user_id = ?
+          AND s.deleted_at IS NULL
           AND si.product_id IS NOT NULL
         GROUP BY si.product_id
         ''',

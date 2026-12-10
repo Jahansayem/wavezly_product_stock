@@ -389,7 +389,7 @@ class ReportsService {
           END
         ), 0) AS due_part
       FROM sales
-      WHERE user_id = ? ${filter.sql}
+      WHERE user_id = ? AND deleted_at IS NULL ${filter.sql}
     ''', [userId, ...filter.args]);
 
     final itemFilter = _DateFilter(
@@ -414,7 +414,7 @@ class ReportsService {
         ), 0) AS cost
       FROM sale_items si
       INNER JOIN sales s ON s.id = si.sale_id
-      WHERE s.user_id = ? ${itemFilter.sql}
+      WHERE s.user_id = ? AND s.deleted_at IS NULL ${itemFilter.sql}
     ''', [userId, ...itemFilter.args]);
 
     final quickFilter = _DateFilter(
@@ -426,7 +426,7 @@ class ReportsService {
         COALESCE(SUM(COALESCE(total_amount, 0)), 0) AS revenue,
         COALESCE(SUM(COALESCE(profit_margin, 0)), 0) AS profit
       FROM sales
-      WHERE user_id = ? ${quickFilter.sql}
+      WHERE user_id = ? AND deleted_at IS NULL ${quickFilter.sql}
         AND NOT EXISTS (SELECT 1 FROM sale_items si WHERE si.sale_id = sales.id)
     ''', [userId, ...quickFilter.args]);
 
@@ -464,7 +464,7 @@ class ReportsService {
         ), 0) AS cash_part,
         COALESCE(SUM(COALESCE(due_amount, 0)), 0) AS due_part
       FROM purchases
-      WHERE user_id = ? ${filter.sql}
+      WHERE user_id = ? AND deleted_at IS NULL ${filter.sql}
     ''', [userId, ...filter.args]);
     return _CashDue(
       cash: _asDouble(rows.first['cash_part']),
@@ -512,6 +512,8 @@ class ReportsService {
       FROM customer_transactions ct
       INNER JOIN customers c ON c.id = ct.customer_id
       WHERE ct.user_id = ?
+        AND ct.deleted_at IS NULL
+        AND c.deleted_at IS NULL
         AND UPPER(COALESCE(ct.transaction_type, '')) = ?
         AND LOWER(COALESCE(c.customer_type, 'customer')) = ?
         ${filter.sql}
@@ -570,7 +572,7 @@ class ReportsService {
         COALESCE(SUM(COALESCE(s.total_amount, 0)), 0) AS total
       FROM sales s
       LEFT JOIN customers c ON c.id = s.customer_id
-      WHERE s.user_id = ? ${filter.sql}
+      WHERE s.user_id = ? AND s.deleted_at IS NULL ${filter.sql}
         AND (s.customer_id IS NOT NULL OR NULLIF(TRIM(s.customer_name), '') IS NOT NULL)
       GROUP BY COALESCE(s.customer_id, LOWER(TRIM(s.customer_name)))
       ORDER BY total DESC
@@ -627,18 +629,22 @@ class ReportsService {
         (SELECT COALESCE(SUM(COALESCE(p.total_amount, 0)), 0)
            FROM purchases p
           WHERE p.user_id = c.user_id AND p.supplier_id = c.id
+            AND p.deleted_at IS NULL
             ${purchaseFilter.sql}) AS purchase_total,
         (SELECT COALESCE(SUM(COALESCE(p.paid_amount, 0)), 0)
            FROM purchases p
           WHERE p.user_id = c.user_id AND p.supplier_id = c.id
+            AND p.deleted_at IS NULL
             ${purchaseFilter.sql}) AS paid_at_purchase,
         (SELECT COALESCE(SUM(ct.amount), 0)
            FROM customer_transactions ct
           WHERE ct.customer_id = c.id
+            AND ct.deleted_at IS NULL
             AND UPPER(COALESCE(ct.transaction_type, '')) = 'GIVEN'
             ${paymentFilter.sql}) AS due_paid
       FROM customers c
-      WHERE c.user_id = ? AND LOWER(COALESCE(c.customer_type, '')) = 'supplier'
+      WHERE c.user_id = ? AND c.deleted_at IS NULL
+        AND LOWER(COALESCE(c.customer_type, '')) = 'supplier'
       ORDER BY purchase_total DESC, c.name COLLATE NOCASE
     ''', [
       ...purchaseFilter.args,
@@ -677,6 +683,14 @@ class ReportsService {
   // Supabase fallback (aggregated in Dart)
   // ---------------------------------------------------------------------------
 
+  static const Set<String> _softDeleteTables = {
+    'customers',
+    'customer_transactions',
+    'sales',
+    'purchases',
+    'products',
+  };
+
   Future<List<Map<String, dynamic>>> _remoteRows(
     String table,
     String columns,
@@ -686,6 +700,10 @@ class ReportsService {
   }) async {
     var query =
         SupabaseConfig.client.from(table).select(columns).eq('user_id', userId);
+    if (_softDeleteTables.contains(table)) {
+      // Rows in the recycle bin never count in reports.
+      query = query.isFilter('deleted_at', null);
+    }
     if (dateColumn != null && range.start != null) {
       query = query.gte(dateColumn, range.start!.toIso8601String());
     }
@@ -970,7 +988,8 @@ class ReportsService {
         .from('customers')
         .select('id, name, phone, total_due')
         .eq('user_id', userId)
-        .eq('customer_type', 'supplier');
+        .eq('customer_type', 'supplier')
+        .isFilter('deleted_at', null);
     final purchases = await _remoteRows(
       'purchases',
       'supplier_id, total_amount, paid_amount, purchase_date',

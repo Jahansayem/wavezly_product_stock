@@ -263,6 +263,8 @@ class _StockHistoryScreenState extends State<StockHistoryScreen> {
         return s.stockMovementReturn;
       case StockMovementType.opening:
         return s.stockMovementOpening;
+      case StockMovementType.recycleBin:
+        return s.recycleBin;
       default:
         return s.stockMovementAdjustment;
     }
@@ -623,6 +625,8 @@ class _MovementTile extends StatelessWidget {
         return (bg: const Color(0xFFF3E8FF), fg: const Color(0xFF7E22CE));
       case StockMovementType.opening:
         return (bg: const Color(0xFFE0F2FE), fg: const Color(0xFF0369A1));
+      case StockMovementType.recycleBin:
+        return (bg: const Color(0xFFFEE2E2), fg: ColorPalette.red600);
       default:
         return (bg: const Color(0xFFFEF3C7), fg: const Color(0xFFB45309));
     }

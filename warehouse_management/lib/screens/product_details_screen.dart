@@ -1,3 +1,4 @@
+import 'package:wavezly/functions/recycle_bin_confirm_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../models/product.dart';
@@ -5,6 +6,9 @@ import '../services/product_service.dart';
 import '../widgets/gradient_app_bar.dart';
 import 'edit_product_screen.dart';
 import 'stock_history_screen.dart';
+import 'warranty/warranty_list_screen.dart';
+import '../models/warranty.dart';
+import '../utils/number_formatter.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final Product product;
@@ -98,23 +102,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   }
 
   Future<void> _handleDelete() async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('নিশ্চিত করুন', style: GoogleFonts.anekBangla()),
-        content: Text('এই পণ্যটি মুছে ফেলতে চান?', style: GoogleFonts.anekBangla()),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text('না', style: GoogleFonts.anekBangla()),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text('হ্যাঁ', style: GoogleFonts.anekBangla()),
-          ),
-        ],
-      ),
-    );
+    final confirm =
+        await confirmMoveToRecycleBin(context, what: 'এই পণ্যটি');
 
     if (confirm == true) {
       try {
@@ -124,7 +113,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'পণ্য সফলভাবে মুছে ফেলা হয়েছে',
+                'পণ্যটি রিসাইকেল বিনে রাখা হয়েছে',
                 style: GoogleFonts.anekBangla(),
               ),
               backgroundColor: _primaryTeal,
@@ -173,6 +162,25 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     );
   }
 
+  void _handleWarranties() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => WarrantyListScreen(
+          productId: widget.product.id ?? widget.docID,
+          productName: widget.product.name,
+        ),
+      ),
+    );
+  }
+
+  String _warrantyText() {
+    final p = widget.product;
+    if (!p.hasWarranty) return 'নেই';
+    final unit = WarrantyPeriodUnit.label(p.warrantyUnit ?? WarrantyPeriodUnit.month);
+    return '${NumberFormatter.formatIntToBengali(p.warrantyDuration!)} $unit';
+  }
+
   void _handleHistory() {
     Navigator.push(
       context,
@@ -198,7 +206,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     final discountText = 'Not set';
     final subCatText = widget.product.group ?? 'Not set';
     final vatText = '0%';
-    final warrantyText = 'Not set';
+    final warrantyText = _warrantyText();
     final lowStockText = widget.product.stockAlertEnabled == true
         ? _toBengaliNumber((widget.product.minStockLevel ?? 0).toDouble())
         : 'Not set';
@@ -498,11 +506,15 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: _StatTile(
-            label: 'Warranty',
-            value: warrantyText,
-            isItalic: warrantyText == "Not set",
-            isDark: isDark,
+          child: InkWell(
+            onTap: _handleWarranties,
+            borderRadius: BorderRadius.circular(12),
+            child: _StatTile(
+              label: 'Warranty ›',
+              value: warrantyText,
+              isItalic: !widget.product.hasWarranty,
+              isDark: isDark,
+            ),
           ),
         ),
         const SizedBox(width: 12),

@@ -8,6 +8,9 @@ import 'package:wavezly/repositories/purchase_repository.dart';
 class PurchaseService {
   final PurchaseRepository _repository = PurchaseRepository();
 
+  /// Moves the record to the recycle bin (restorable for 30 days).
+  Future<void> deletePurchase(String id) => _repository.deletePurchase(id);
+
   /// Generate purchase number (now handled locally by repository)
   Future<String> generatePurchaseNumber() async {
     // Generate local purchase number format: P-YYYYMMDD-XXXXX

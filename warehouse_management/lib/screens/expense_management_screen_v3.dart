@@ -488,6 +488,19 @@ class _SummaryCard extends StatelessWidget {
       isDecrease = percentageChange < 0;
     }
 
+    // No change (including both months at 0) is neutral, not a red increase.
+    // With nothing spent last month a percentage cannot be computed.
+    final bool isUnchanged = currentTotal == previousTotal;
+    final bool isNewSpending = previousTotal <= 0 && currentTotal > 0;
+    final Color comparisonColor = isUnchanged
+        ? ColorPalette.gray500
+        : (isDecrease ? ColorPalette.green600 : ColorPalette.red500);
+    final String comparisonText = isUnchanged
+        ? 'পরিবর্তন নেই'
+        : isNewSpending
+            ? 'গত মাসে খরচ ছিল না'
+            : '${formatNumber(percentageChange.abs())}% ${isDecrease ? "কম" : "বেশি"}';
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -612,22 +625,22 @@ class _SummaryCard extends StatelessWidget {
                     ),
                     Row(
                       children: [
-                        Icon(
-                          isDecrease ? Icons.trending_down : Icons.trending_up,
-                          color: isDecrease
-                              ? ColorPalette.green600
-                              : ColorPalette.red500,
-                          size: 16,
-                        ),
-                        const SizedBox(width: 4),
+                        if (!isUnchanged) ...[
+                          Icon(
+                            isDecrease
+                                ? Icons.trending_down
+                                : Icons.trending_up,
+                            color: comparisonColor,
+                            size: 16,
+                          ),
+                          const SizedBox(width: 4),
+                        ],
                         Text(
-                          '${formatNumber(percentageChange.abs())}% ${isDecrease ? "কম" : "বেশি"}',
+                          comparisonText,
                           style: GoogleFonts.anekBangla(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: isDecrease
-                                ? ColorPalette.green600
-                                : ColorPalette.red500,
+                            color: comparisonColor,
                           ),
                         ),
                       ],

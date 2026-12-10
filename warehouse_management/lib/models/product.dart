@@ -15,6 +15,11 @@ class Product {
         this.expiryDate,
         this.stockAlertEnabled,
         this.minStockLevel,
+        this.warrantyEnabled,
+        this.warrantyDuration,
+        this.warrantyUnit,
+        this.serialNumber,
+        this.sellOnline,
     });
 
     String? id;
@@ -32,6 +37,19 @@ class Product {
     DateTime? expiryDate;
     bool? stockAlertEnabled;
     int? minStockLevel;
+    /// Null means "not loaded/not edited": toMap then leaves the stored
+    /// warranty and serial columns untouched.
+    bool? warrantyEnabled;
+    int? warrantyDuration;
+    /// 'day' | 'month' | 'year'
+    String? warrantyUnit;
+    String? serialNumber;
+    /// "অনলাইনে বিক্রি" flag. Null means "not loaded/not edited": toMap then
+    /// leaves the stored sell_online column untouched.
+    bool? sellOnline;
+
+    bool get hasWarranty =>
+        (warrantyEnabled ?? false) && (warrantyDuration ?? 0) > 0;
 
     factory Product.fromMap(Map<String, dynamic> json) => Product(
         id: json["id"] as String?,
@@ -51,6 +69,11 @@ class Product {
             : null,
         stockAlertEnabled: _parseBoolSafe(json["stock_alert_enabled"]),
         minStockLevel: _parseIntSafe(json["min_stock_level"]),
+        warrantyEnabled: _parseBoolSafe(json["warranty_enabled"]),
+        warrantyDuration: _parseIntSafe(json["warranty_duration"]),
+        warrantyUnit: json["warranty_unit"] as String?,
+        serialNumber: json["serial_number"] as String?,
+        sellOnline: _parseBoolSafe(json["sell_online"]),
     );
 
     static int? _parseIntSafe(dynamic value) {
@@ -74,6 +97,12 @@ class Product {
     }
 
     Map<String, dynamic> toMap() => {
+        if (warrantyEnabled != null) ...{
+            "warranty_enabled": warrantyEnabled! ? 1 : 0,
+            "warranty_duration": warrantyEnabled! ? warrantyDuration : null,
+            "warranty_unit": warrantyEnabled! ? warrantyUnit : null,
+            "serial_number": serialNumber,
+        },
         "name": name,
         "cost": cost,
         "sale_price": salePrice,
@@ -88,5 +117,6 @@ class Product {
         "expiry_date": expiryDate?.toIso8601String().split('T')[0],
         "stock_alert_enabled": stockAlertEnabled == null ? null : (stockAlertEnabled! ? 1 : 0),
         "min_stock_level": minStockLevel,
+        if (sellOnline != null) "sell_online": sellOnline! ? 1 : 0,
     };
 }

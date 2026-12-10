@@ -5,17 +5,64 @@ import 'package:wavezly/models/subscription_purchase.dart';
 import 'package:wavezly/services/subscription_purchase_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 
-class SubscriptionPaymentScreen extends StatefulWidget {
-  const SubscriptionPaymentScreen({
-    super.key,
-    required this.plan,
-    required this.channels,
-    required this.gateway,
+/// What the payment screen sells: a subscription plan or an SMS pack.
+class PurchasableItem {
+  const PurchasableItem({
+    required this.id,
+    required this.titleBn,
+    required this.priceBdt,
+    this.descriptionBn,
   });
 
-  final SubscriptionPlan plan;
+  final String id;
+  final String titleBn;
+  final num priceBdt;
+  final String? descriptionBn;
+}
+
+/// Sends the payment request for the chosen channel and transaction id.
+typedef PaymentRequestSubmitter = Future<void> Function(
+  SubscriptionPaymentChannel channel,
+  String transactionId,
+);
+
+/// Manual payment (bKash/Nagad Send Money + transaction id) for any
+/// [PurchasableItem]. Pops with `true` once the request is submitted.
+class SubscriptionPaymentScreen extends StatefulWidget {
+  /// Pays for a subscription plan through [gateway].
+  SubscriptionPaymentScreen({
+    super.key,
+    required SubscriptionPlan plan,
+    required this.channels,
+    required SubscriptionPurchaseGateway gateway,
+  })  : item = PurchasableItem(
+          id: plan.id,
+          titleBn: plan.titleBn,
+          priceBdt: plan.priceBdt,
+          descriptionBn: plan.descriptionBn,
+        ),
+        onSubmit = ((channel, transactionId) => gateway.submitRequest(
+              plan: plan,
+              channel: channel,
+              transactionId: transactionId,
+            )),
+        footnote = 'আপনার পেমেন্ট যাচাই হওয়ার পর সাবস্ক্রিপশন চালু হবে।';
+
+  /// Pays for any other item, such as an SMS pack.
+  const SubscriptionPaymentScreen.generic({
+    super.key,
+    required this.item,
+    required this.channels,
+    required this.onSubmit,
+    required this.footnote,
+  });
+
+  final PurchasableItem item;
   final List<SubscriptionPaymentChannel> channels;
-  final SubscriptionPurchaseGateway gateway;
+  final PaymentRequestSubmitter onSubmit;
+
+  /// Shown under the transaction id field: what happens after approval.
+  final String footnote;
 
   @override
   State<SubscriptionPaymentScreen> createState() =>
@@ -48,11 +95,7 @@ class _SubscriptionPaymentScreenState extends State<SubscriptionPaymentScreen> {
     }
     setState(() => _isSubmitting = true);
     try {
-      await widget.gateway.submitRequest(
-        plan: widget.plan,
-        channel: _selectedChannel!,
-        transactionId: transactionId,
-      );
+      await widget.onSubmit(_selectedChannel!, transactionId);
       if (!mounted) return;
       Navigator.pop(context, true);
     } catch (error) {
@@ -98,7 +141,7 @@ class _SubscriptionPaymentScreenState extends State<SubscriptionPaymentScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _SelectedPlanCard(plan: widget.plan),
+          _SelectedPlanCard(item: widget.item),
           const SizedBox(height: 18),
           Text(
             'পেমেন্ট মাধ্যম বেছে নিন',
@@ -184,9 +227,9 @@ class _SubscriptionPaymentScreenState extends State<SubscriptionPaymentScreen> {
 }
 
 class _SelectedPlanCard extends StatelessWidget {
-  const _SelectedPlanCard({required this.plan});
+  const _SelectedPlanCard({required this.item});
 
-  final SubscriptionPlan plan;
+  final PurchasableItem item;
 
   @override
   Widget build(BuildContext context) {
@@ -201,12 +244,12 @@ class _SelectedPlanCard extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              plan.titleBn,
+              item.titleBn,
               style: _style(fontSize: 18, fontWeight: FontWeight.w700),
             ),
           ),
           Text(
-            '৳ ${plan.priceBdt.toStringAsFixed(0)}',
+            '৳ ${item.priceBdt.toStringAsFixed(0)}',
             style: _style(fontSize: 20, fontWeight: FontWeight.w700),
           ),
         ],

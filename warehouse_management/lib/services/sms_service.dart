@@ -2,12 +2,21 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:wavezly/config/supabase_config.dart';
+import 'package:wavezly/services/user_service.dart';
 import 'package:wavezly/utils/number_formatter.dart';
 
-/// SMS service for BulkSMS BD API integration
-/// Handles OTP generation, verification, and customer notifications
+/// SMS service.
+///
+/// Customer SMS (marketing, sale receipts, due notices) go through the
+/// `send_sms` Supabase Edge Function, which holds the bulksmsbd.net key and
+/// charges the shop's SMS credits ([sendViaServer]).
+///
+/// OTP still calls bulksmsbd.net directly from the app ([sendOTP]): login
+/// happens before there is a session to authenticate the function call.
 class SmsService {
-  // API Configuration
+  // API Configuration (OTP only)
   static const String _apiUrl = 'http://bulksmsbd.net/api/smsapi';
   static const String _apiKey = '0PZE9ZsVOBNCjRuT4Ybs';
   static const String _senderId = '8809617611031';
@@ -280,8 +289,170 @@ class SmsService {
         );
     }
 
-    return await sendSms(phone, message);
+    return await sendViaServer(
+      kind: SmsKind.due,
+      messages: [SmsOutgoing(phone: phone, name: customerName, text: message)],
+    );
   }
+
+  /// The shop's name and phone for the SMS signature line
+  /// (`- দোকানের নাম (01XXXXXXXXX)`).
+  static Future<ShopIdentity> loadShopIdentity() async {
+    final userService = UserService();
+    var name = 'Halkhata';
+    String? phone;
+    try {
+      name = await userService.getShopNameWithFallback();
+    } catch (e) {
+      debugPrint('Could not load shop name for SMS: $e');
+    }
+    try {
+      final raw = (await userService.getCurrentUserProfile())?.phone;
+      if (raw != null && raw.trim().isNotEmpty) {
+        var digits = raw.replaceAll(RegExp(r'\D'), '');
+        if (digits.startsWith('880')) digits = digits.substring(2);
+        phone = digits.isEmpty ? null : digits;
+      }
+    } catch (e) {
+      debugPrint('Could not load shop phone for SMS: $e');
+    }
+    return ShopIdentity(name: name, phone: phone);
+  }
+
+  /// Send the sale receipt SMS for a completed sale.
+  ///
+  /// [dueAmount] > 0 adds the unpaid part to the message.
+  Future<SmsResponse> sendSaleReceipt({
+    required String phone,
+    required double totalAmount,
+    String? customerName,
+    String? saleNumber,
+    String? saleId,
+    double dueAmount = 0,
+    String? shopName,
+    String? shopPhone,
+  }) {
+    final total = NumberFormatter.formatCurrencyInt(totalAmount);
+    final lines = <String>[
+      saleNumber != null && saleNumber.isNotEmpty
+          ? 'আপনার ক্রয় $total (রসিদ $saleNumber)।'
+          : 'আপনার ক্রয় $total।',
+      if (dueAmount > 0)
+        'বাকি ${NumberFormatter.formatCurrencyInt(dueAmount)}।',
+      'ধন্যবাদ।',
+      _buildShopIdentity(shopName, shopPhone),
+    ];
+    return sendViaServer(
+      kind: SmsKind.receipt,
+      messages: [
+        SmsOutgoing(phone: phone, name: customerName, text: lines.join('\n')),
+      ],
+      saleId: saleId,
+    );
+  }
+
+  /// Send SMS through the `send_sms` Edge Function.
+  ///
+  /// Each message carries its own text, so personalized bulk messages
+  /// (বাকি রিমাইন্ডার) cost one call. The function charges credits per
+  /// segment and refunds the ones the provider rejects.
+  Future<SmsResponse> sendViaServer({
+    required SmsKind kind,
+    required List<SmsOutgoing> messages,
+    String? saleId,
+  }) async {
+    if (messages.isEmpty) {
+      return SmsResponse(
+          success: false, message: 'কোনো নম্বর নেই', code: 'NO_RECIPIENTS');
+    }
+    try {
+      final response = await SupabaseConfig.client.functions.invoke(
+        'send_sms',
+        body: {
+          'kind': kind.name,
+          'messages': messages.map((m) => m.toJson()).toList(),
+          if (saleId != null) 'sale_id': saleId,
+        },
+      );
+      final data = response.data is Map
+          ? Map<String, dynamic>.from(response.data as Map)
+          : <String, dynamic>{};
+      return SmsResponse.fromServer(data);
+    } on FunctionException catch (e) {
+      final details = e.details is Map
+          ? Map<String, dynamic>.from(e.details as Map)
+          : <String, dynamic>{};
+      if (e.status == 402 || details['error'] == 'insufficient_credits') {
+        return SmsResponse(
+          success: false,
+          message: 'পর্যাপ্ত এসএমএস নেই। এসএমএস কিনুন।',
+          code: 'INSUFFICIENT_CREDITS',
+          balance: (details['balance'] as num?)?.toInt(),
+          needed: (details['needed'] as num?)?.toInt(),
+        );
+      }
+      if (e.status == 401) {
+        return SmsResponse(
+            success: false,
+            message: 'আবার লগইন করুন',
+            code: 'NOT_AUTHENTICATED');
+      }
+      return SmsResponse(
+        success: false,
+        message: 'SMS পাঠানো যায়নি: ${details['error'] ?? e.status}',
+        code: 'SERVER_${e.status}',
+      );
+    } catch (e) {
+      debugPrint('send_sms error: $e');
+      return SmsResponse(
+        success: false,
+        message: 'ইন্টারনেট সংযোগ পরীক্ষা করুন',
+        code: 'NETWORK_ERROR',
+      );
+    }
+  }
+
+  /// SMS segment math, the same rules the `send_sms` function charges by.
+  ///
+  /// GSM-7 text: 160 characters in one SMS, 153 per part when longer
+  /// (extension characters such as `{}[]~` count twice).
+  /// Anything else (Bangla): Unicode, 70 in one SMS, 67 per part.
+  static SmsSegmentInfo countSegments(String text) {
+    var gsmUnits = 0;
+    var isGsm = true;
+    for (final rune in text.runes) {
+      final ch = String.fromCharCode(rune);
+      if (_gsmBasic.contains(ch)) {
+        gsmUnits += 1;
+      } else if (_gsmExtended.contains(ch)) {
+        gsmUnits += 2;
+      } else {
+        isGsm = false;
+        break;
+      }
+    }
+    if (isGsm) {
+      return SmsSegmentInfo(
+        unicode: false,
+        units: gsmUnits,
+        segments: gsmUnits <= 160 ? 1 : (gsmUnits / 153).ceil(),
+      );
+    }
+    var units = 0;
+    for (final rune in text.runes) {
+      units += rune > 0xFFFF ? 2 : 1;
+    }
+    return SmsSegmentInfo(
+      unicode: true,
+      units: units,
+      segments: units <= 70 ? 1 : (units / 67).ceil(),
+    );
+  }
+
+  static const String _gsmBasic =
+      '@£\$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?'
+      '¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà';
+  static const String _gsmExtended = '^{}\\[~]|€\f';
 
   /// Build Bengali SMS for due transaction (received/given)
   String _buildDueTransactionMessage({
@@ -429,17 +600,114 @@ class OtpEntry {
   OtpEntry(this.otp, this.expiresAt);
 }
 
+/// What the `send_sms` function is sending for.
+enum SmsKind { marketing, receipt, due }
+
+/// Shop name and phone for SMS signatures.
+class ShopIdentity {
+  final String name;
+  final String? phone;
+
+  const ShopIdentity({required this.name, this.phone});
+
+  /// `- name (phone)`, or `- name` without a phone.
+  String get signature =>
+      phone == null || phone!.isEmpty ? '- $name' : '- $name ($phone)';
+}
+
+/// One message to one recipient.
+class SmsOutgoing {
+  final String phone;
+  final String? name;
+  final String text;
+
+  const SmsOutgoing({required this.phone, required this.text, this.name});
+
+  Map<String, dynamic> toJson() => {
+        'phone': phone,
+        if (name != null && name!.isNotEmpty) 'name': name,
+        'text': text,
+      };
+}
+
+/// Segment count of one SMS text.
+class SmsSegmentInfo {
+  /// True when the text needs Unicode (any Bangla character).
+  final bool unicode;
+
+  /// Characters as the network counts them.
+  final int units;
+  final int segments;
+
+  const SmsSegmentInfo({
+    required this.unicode,
+    required this.units,
+    required this.segments,
+  });
+
+  /// Characters that fit in one SMS: 160 (GSM) or 70 (Unicode).
+  int get singleLimit => unicode ? 70 : 160;
+
+  /// Characters per part once the text is split: 153 or 67.
+  int get partLimit => unicode ? 67 : 153;
+
+  /// Limit to show next to the count: one SMS, or all parts so far.
+  int get displayLimit => segments <= 1 ? singleLimit : partLimit * segments;
+}
+
 /// SMS Response model
 class SmsResponse {
   final bool success;
   final String message;
   final String? code;
 
+  /// From the server: recipients sent and failed, segments charged and the
+  /// SMS balance after the send.
+  final int sent;
+  final int failed;
+  final int segmentsUsed;
+  final int? balance;
+  final int? needed;
+
   SmsResponse({
     required this.success,
     required this.message,
     this.code,
+    this.sent = 0,
+    this.failed = 0,
+    this.segmentsUsed = 0,
+    this.balance,
+    this.needed,
   });
+
+  factory SmsResponse.fromServer(Map<String, dynamic> data) {
+    final sent = (data['sent'] as num?)?.toInt() ?? 0;
+    final failed = (data['failed'] as num?)?.toInt() ?? 0;
+    final ok = data['success'] == true && sent > 0;
+    String? firstError;
+    final results = data['results'];
+    if (results is List) {
+      for (final r in results) {
+        if (r is Map && r['status'] != 'sent' && r['error'] != null) {
+          firstError = r['error'].toString();
+          break;
+        }
+      }
+    }
+    return SmsResponse(
+      success: ok,
+      message: ok
+          ? 'SMS পাঠানো হয়েছে'
+          : (firstError ?? data['error']?.toString() ?? 'SMS পাঠানো যায়নি'),
+      code: ok ? '202' : 'SEND_FAILED',
+      sent: sent,
+      failed: failed,
+      segmentsUsed: (data['segments_used'] as num?)?.toInt() ?? 0,
+      balance: (data['balance'] as num?)?.toInt(),
+    );
+  }
+
+  bool get insufficientCredits => code == 'INSUFFICIENT_CREDITS';
 
   @override
   String toString() {

@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/support_launcher.dart';
 
 class HelpSupportScreen extends StatelessWidget {
   const HelpSupportScreen({super.key});
 
   static const String _logoAssetPath = 'assets/help_support/halkhata_logo.png';
-  static final Uri _callUri = Uri.parse('tel:+8809649132132');
   static final Uri _emailUri = Uri.parse('mailto:support@wavezly.com');
 
   bool _isEnglish(BuildContext context) {
@@ -142,7 +142,7 @@ class HelpSupportScreen extends StatelessWidget {
                 labelBuilder: (bn, en) => _text(context, bn, en),
                 onCallTap: () => _launchOrShowError(
                   context,
-                  uri: _callUri,
+                  uri: SupportLauncher.supportCallUri,
                   banglaError: 'কল করা যাচ্ছে না। পরে আবার চেষ্টা করুন।',
                   englishError:
                       'Could not place the call. Please try again later.',
@@ -151,10 +151,7 @@ class HelpSupportScreen extends StatelessWidget {
               const SizedBox(height: 24),
               _LiveChatCard(
                 labelBuilder: (bn, en) => _text(context, bn, en),
-                onChatTap: () => _showPlaceholder(
-                  context,
-                  _text(context, 'লাইভ চ্যাট', 'Live chat'),
-                ),
+                onChatTap: () => SupportLauncher.openSupportChat(context),
               ),
               const SizedBox(height: 26),
               Text(

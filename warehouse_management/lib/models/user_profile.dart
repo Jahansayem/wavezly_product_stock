@@ -2,6 +2,8 @@
 /// Represents a user in the multi-tenant staff management system
 /// Maps to the 'profiles' table in Supabase
 
+import 'app_permission.dart';
+
 class UserProfile {
   final String id; // UUID from auth.users
   final String name; // Display name
@@ -14,6 +16,8 @@ class UserProfile {
   final String role; // 'OWNER' or 'STAFF'
   final String? ownerId; // null for OWNER, UUID for STAFF
   final bool isActive; // Active status
+  final String? staffRole; // MANAGER / SALESMAN / CASHIER for STAFF
+  final Map<String, bool> permissions; // Feature flags for STAFF
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -29,6 +33,8 @@ class UserProfile {
     required this.role,
     this.ownerId,
     required this.isActive,
+    this.staffRole,
+    this.permissions = const {},
     required this.createdAt,
     required this.updatedAt,
   });
@@ -37,21 +43,37 @@ class UserProfile {
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     return UserProfile(
       id: json['id'] as String,
-      name: json['name'] as String,
+      name: json['name'] as String? ?? '',
       phone: json['phone'] as String?,
       address: json['address'] as String?,
       email: json['email'] as String?,
       birthday: json['birthday'] != null
-          ? DateTime.parse(json['birthday'] as String)
+          ? DateTime.tryParse(json['birthday'].toString())
           : null,
       gender: json['gender'] as String?,
       avatarUrl: json['avatar_url'] as String?,
-      role: json['role'] as String,
+      role: json['role'] as String? ?? 'OWNER',
       ownerId: json['owner_id'] as String?,
       isActive: json['is_active'] as bool? ?? true,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
+      staffRole: json['staff_role'] as String?,
+      permissions: _parsePermissions(json['permissions']),
+      createdAt: _parseDate(json['created_at']),
+      updatedAt: _parseDate(json['updated_at'] ?? json['created_at']),
     );
+  }
+
+  static Map<String, bool> _parsePermissions(dynamic value) {
+    if (value is! Map) return const {};
+    return {
+      for (final entry in value.entries)
+        entry.key.toString(): entry.value == true,
+    };
+  }
+
+  // A null or malformed timestamp must not make the whole profile unreadable.
+  static DateTime _parseDate(dynamic value) {
+    if (value == null) return DateTime.now();
+    return DateTime.tryParse(value.toString()) ?? DateTime.now();
   }
 
   /// Convert UserProfile to Supabase JSON
@@ -68,12 +90,16 @@ class UserProfile {
       'role': role,
       'owner_id': ownerId,
       'is_active': isActive,
+      'staff_role': staffRole,
+      'permissions': permissions,
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
     };
   }
 
   /// Convert the mutable profile fields to a Supabase update payload.
+  /// staff_role and permissions are left out: only the owner changes them,
+  /// through UserService.updateStaffAccess.
   Map<String, dynamic> toUpdateJson() {
     return {
       'name': name,
@@ -94,6 +120,17 @@ class UserProfile {
   bool get isOwner => role == 'OWNER';
   bool get isStaff => role == 'STAFF';
 
+  StaffRole? get staffRoleEnum => StaffRole.fromValue(staffRole);
+
+  /// Badge text: OWNER for the owner, else the staff job title.
+  String get roleBadge => isOwner ? 'OWNER' : (staffRole ?? 'STAFF');
+
+  /// Bengali role label for the UI.
+  String get roleLabel =>
+      isOwner ? 'মালিক' : (staffRoleEnum?.label ?? 'স্টাফ');
+
+  Set<AppPermission> get grantedPermissions => permissionsFromMap(permissions);
+
   /// Copy with method for updates
   UserProfile copyWith({
     String? name,
@@ -109,6 +146,8 @@ class UserProfile {
     String? role,
     String? ownerId,
     bool? isActive,
+    String? staffRole,
+    Map<String, bool>? permissions,
   }) {
     return UserProfile(
       id: id,
@@ -122,6 +161,8 @@ class UserProfile {
       role: role ?? this.role,
       ownerId: ownerId ?? this.ownerId,
       isActive: isActive ?? this.isActive,
+      staffRole: staffRole ?? this.staffRole,
+      permissions: permissions ?? this.permissions,
       createdAt: createdAt,
       updatedAt: DateTime.now(),
     );
@@ -147,7 +188,9 @@ class UserProfile {
         other.avatarUrl == avatarUrl &&
         other.role == role &&
         other.ownerId == ownerId &&
-        other.isActive == isActive;
+        other.isActive == isActive &&
+        other.staffRole == staffRole &&
+        _mapEquals(other.permissions, permissions);
   }
 
   @override
@@ -162,7 +205,16 @@ class UserProfile {
         avatarUrl.hashCode ^
         role.hashCode ^
         ownerId.hashCode ^
-        isActive.hashCode;
+        isActive.hashCode ^
+        staffRole.hashCode;
+  }
+
+  static bool _mapEquals(Map<String, bool> a, Map<String, bool> b) {
+    if (a.length != b.length) return false;
+    for (final entry in a.entries) {
+      if (b[entry.key] != entry.value) return false;
+    }
+    return true;
   }
 
   static String _formatDateOnly(DateTime value) {

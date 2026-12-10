@@ -10,6 +10,7 @@ import '../sync/connectivity_service.dart';
 import '../services/image_storage_service.dart';
 import '../config/supabase_config.dart';
 import '../config/sync_config.dart';
+import '../services/soft_delete_service.dart';
 
 class ProductRepository {
   final ProductDao _productDao = ProductDao();
@@ -216,6 +217,15 @@ class ProductRepository {
         'stock_alert_enabled': product.stockAlertEnabled,
         'min_stock_level': product.minStockLevel,
         'image_url': product.image,
+        if (product.sellOnline != null) 'sell_online': product.sellOnline,
+        if (product.warrantyEnabled != null) ...{
+          'warranty_enabled': product.warrantyEnabled,
+          'warranty_duration':
+              product.warrantyEnabled! ? product.warrantyDuration : null,
+          'warranty_unit':
+              product.warrantyEnabled! ? product.warrantyUnit : null,
+          'serial_number': product.serialNumber,
+        },
         'updated_at': DateTime.now().toIso8601String(),
       };
 
@@ -309,41 +319,10 @@ class ProductRepository {
     }
   }
 
-  Future<void> deleteProduct(String id) async {
-    try {
-      await BillingAccessService.instance.ensureCanWrite();
-      final userId = _userId;
-
-      // Get product image URL before deletion (for cleanup)
-      final product = await _productDao.getProductById(id, userId: userId);
-      final imageUrl = product?.image;
-
-      // Delete from local database
-      await _productDao.deleteProduct(id);
-
-      // Queue for sync
-      await _syncService.queueOperation(
-        operation: SyncConfig.operationDelete,
-        tableName: 'products',
-        recordId: id,
-      );
-
-      // Delete image if exists (non-blocking)
-      if (imageUrl != null && imageUrl.isNotEmpty && await _connectivity.checkOnline()) {
-        _imageService.deleteProductImage(imageUrl).catchError((error) {
-          print('Warning: Could not delete product image: $error');
-        });
-      }
-
-      // Trigger immediate sync if online
-      if (await _connectivity.checkOnline()) {
-        _syncService.syncNow();
-      }
-    } catch (e) {
-      print('Error deleting product: $e');
-      rethrow;
-    }
-  }
+  /// Moves the product to the recycle bin. The image is removed only when the
+  /// product is deleted for good.
+  Future<void> deleteProduct(String id) =>
+      SoftDeleteService().softDeleteProduct(id);
 
   Future<void> deleteProductImage(String productId, String imageUrl) async {
     try {
@@ -385,6 +364,12 @@ class ProductRepository {
     final userId = _userId;
     return await _productDao.getProductById(id, userId: userId);
   }
+
+  Future<List<Product>> getOnlineProducts() =>
+      _productDao.getOnlineProducts(_userId);
+
+  Future<int> countOnlineProducts() =>
+      _productDao.countOnlineProducts(_userId);
 
   Future<Product?> getProductByBarcode(String barcode) async {
     final userId = _userId;
@@ -446,11 +431,17 @@ class ProductRepository {
   Future<void> deleteProductGroup(String groupName) async {
     try {
       final userId = _userId;
-      await _productDao.deleteProductGroup(userId, groupName);
+      final ids = await _productDao.deleteProductGroup(userId, groupName);
 
-      // Note: We don't have the ID here, so we can't queue for sync properly
-      // This is a limitation - ideally we'd fetch the ID first
-      // For now, this will be synced on next full pull
+      // Queue the delete, otherwise the next pull brings the group back.
+      for (final id in ids) {
+        await _syncService.queueOperation(
+          operation: SyncConfig.operationDelete,
+          tableName: 'product_groups',
+          recordId: id,
+          data: {'id': id, 'user_id': userId},
+        );
+      }
 
       if (await _connectivity.checkOnline()) {
         _syncService.syncNow();
@@ -527,6 +518,7 @@ class ProductRepository {
       'expiry_date': product.expiryDate?.toIso8601String().split('T')[0],
       'stock_alert_enabled': product.stockAlertEnabled,
       'min_stock_level': product.minStockLevel,
+      if (product.sellOnline != null) 'sell_online': product.sellOnline,
       'user_id': userId,
       'created_at': DateTime.now().toIso8601String(),
       'updated_at': DateTime.now().toIso8601String(),

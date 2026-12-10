@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:wavezly/models/purchase.dart';
 import 'package:wavezly/models/purchase_item.dart';
 import 'package:wavezly/services/purchase_service.dart';
+import 'package:wavezly/services/receipt_printer.dart';
 import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/widgets/gradient_app_bar.dart';
 
@@ -362,9 +363,8 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                         child: _ActionTile(
                           icon: Icons.print,
                           label: 'রিসিপ্ট প্রিন্ট করুন',
-                          onTap: () {
-                            // TODO: Handle print
-                          },
+                          onTap: () => ReceiptPrinter.instance
+                              .printPurchase(widget.purchase, _items),
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -372,9 +372,8 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                         child: _ActionTile(
                           icon: Icons.share,
                           label: 'রিসিপ্ট শেয়ার',
-                          onTap: () {
-                            // TODO: Handle share
-                          },
+                          onTap: () => ReceiptPrinter.instance
+                              .sharePurchasePdf(widget.purchase, _items),
                         ),
                       ),
                     ],

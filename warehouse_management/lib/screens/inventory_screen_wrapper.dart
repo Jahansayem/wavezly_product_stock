@@ -91,6 +91,12 @@ class InventoryScreenWrapper extends StatelessWidget {
         barcode: result.barcode,
         stockAlertEnabled: result.stockAlertEnabled,
         minStockLevel: result.minStockLevel,
+        warrantyEnabled: result.warrantyEnabled &&
+            (result.warrantyDuration ?? 0) > 0,
+        warrantyDuration: result.warrantyDuration,
+        warrantyUnit: result.warrantyUnit?.name,
+        serialNumber: result.serialNumber,
+        sellOnline: result.sellOnline,
       );
 
       // Persist to database with image file

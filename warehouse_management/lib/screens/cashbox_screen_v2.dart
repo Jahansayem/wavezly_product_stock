@@ -179,12 +179,13 @@ class _CashboxScreenV2State extends State<CashboxScreenV2> {
           break;
         case TimeRange.month:
           _startDate = DateTime(_startDate.year, _startDate.month + 1, 1);
+          // _startDate is already the new month: its last day is month+1, day 0
           _endDate =
-              DateTime(_startDate.year, _startDate.month + 2, 0, 23, 59, 59);
+              DateTime(_startDate.year, _startDate.month + 1, 0, 23, 59, 59);
           break;
         case TimeRange.year:
           _startDate = DateTime(_startDate.year + 1, 1, 1);
-          _endDate = DateTime(_startDate.year + 1, 12, 31, 23, 59, 59);
+          _endDate = DateTime(_startDate.year, 12, 31, 23, 59, 59);
           break;
         default:
           break;
@@ -261,11 +262,11 @@ class _CashboxScreenV2State extends State<CashboxScreenV2> {
       case TimeRange.day:
         return '${_formatBengaliNumber(_startDate.day.toDouble())} ${banglaMonths[_startDate.month - 1]}';
       case TimeRange.month:
-        return banglaMonths[_startDate.month - 1];
+        return '${banglaMonths[_startDate.month - 1]} ${_formatBengaliNumber(_startDate.year.toDouble())}';
       case TimeRange.year:
         final startDay = _formatBengaliNumber(1);
         final endDay = _formatBengaliNumber(31);
-        return '$startDay ${banglaMonths[0]} - $endDay ${banglaMonths[11]}';
+        return '$startDay ${banglaMonths[0]} - $endDay ${banglaMonths[11]} ${_formatBengaliNumber(_startDate.year.toDouble())}';
       case TimeRange.allTime:
         return 'সব সময়';
       case TimeRange.custom:
@@ -299,6 +300,9 @@ class _CashboxScreenV2State extends State<CashboxScreenV2> {
           await _loadData(isRefresh: true);
         },
         child: Stack(
+          // Fill the screen so the action bar stays at the bottom even when
+          // the list is short.
+          fit: StackFit.expand,
           children: [
             SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -394,8 +398,16 @@ class _CashboxScreenV2State extends State<CashboxScreenV2> {
                     if (_transactions.isEmpty && !_isLoading)
                       const _EmptyState()
                     else if (_transactions.isNotEmpty)
-                      // TODO: Implement transaction list in future
-                      const _EmptyState(),
+                      // Same list the totals above are built from
+                      Column(
+                        children: [
+                          for (final transaction in _transactions)
+                            _TransactionTile(
+                              transaction: transaction,
+                              formatNumber: _formatBengaliNumber,
+                            ),
+                        ],
+                      ),
                   ],
                 ),
               ),
@@ -1020,6 +1032,114 @@ class _EmptyState extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// TRANSACTION TILE WIDGET
+// ============================================================================
+
+class _TransactionTile extends StatelessWidget {
+  final CashboxTransaction transaction;
+  final String Function(double) formatNumber;
+
+  const _TransactionTile({
+    required this.transaction,
+    required this.formatNumber,
+  });
+
+  static const _banglaMonths = [
+    'জানুয়ারী',
+    'ফেব্রুয়ারি',
+    'মার্চ',
+    'এপ্রিল',
+    'মে',
+    'জুন',
+    'জুলাই',
+    'আগস্ট',
+    'সেপ্টেম্বর',
+    'অক্টোবর',
+    'নভেম্বর',
+    'ডিসেম্বর'
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final isCashIn = transaction.transactionType == TransactionType.cashIn;
+    final color = isCashIn ? ColorPalette.green500 : ColorPalette.red500;
+    final date = transaction.transactionDate;
+    final dateText = '${formatNumber(date.day.toDouble())} '
+        '${_banglaMonths[date.month - 1]} '
+        '${formatNumber(date.year.toDouble())}';
+    final description = transaction.description.trim();
+    final category = transaction.category?.trim() ?? '';
+    final title = description.isNotEmpty
+        ? description
+        : (isCashIn ? 'ক্যাশ ইন' : 'ক্যাশ আউট');
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: ColorPalette.gray100),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              isCashIn ? Icons.south_west : Icons.north_east,
+              size: 18,
+              color: color,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.anekBangla(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  category.isNotEmpty ? '$dateText • $category' : dateText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.anekBangla(
+                    fontSize: 12,
+                    color: ColorPalette.gray500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '${isCashIn ? '+' : '-'} ৳${formatNumber(transaction.amount)}',
+            style: GoogleFonts.anekBangla(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+        ],
       ),
     );
   }

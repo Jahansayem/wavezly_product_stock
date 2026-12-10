@@ -43,6 +43,12 @@ class _EditProductScreenState extends State<EditProductScreen> {
         barcode: result.barcode,
         stockAlertEnabled: result.stockAlertEnabled,
         minStockLevel: result.minStockLevel,
+        warrantyEnabled: result.warrantyEnabled &&
+            (result.warrantyDuration ?? 0) > 0,
+        warrantyDuration: result.warrantyDuration,
+        warrantyUnit: result.warrantyUnit?.name,
+        serialNumber: result.serialNumber,
+        sellOnline: result.sellOnline,
         image: result.imagePaths.isNotEmpty ? result.imagePaths.first : null,
       );
 

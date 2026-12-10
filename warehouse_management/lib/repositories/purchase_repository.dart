@@ -9,6 +9,7 @@ import '../sync/sync_service.dart';
 import '../sync/connectivity_service.dart';
 import '../config/supabase_config.dart';
 import '../config/sync_config.dart';
+import '../services/soft_delete_service.dart';
 
 class PurchaseRepository {
   final PurchaseDao _purchaseDao = PurchaseDao();
@@ -180,28 +181,9 @@ class PurchaseRepository {
   }
 
   // Delete purchase
-  Future<void> deletePurchase(String id) async {
-    try {
-      await BillingAccessService.instance.ensureCanWrite();
-      // Delete from local database (cascade will handle items)
-      await _purchaseDao.deletePurchase(id);
-
-      // Queue for sync
-      await _syncService.queueOperation(
-        operation: SyncConfig.operationDelete,
-        tableName: 'purchases',
-        recordId: id,
-      );
-
-      // Trigger immediate sync if online
-      if (await _connectivity.checkOnline()) {
-        _syncService.syncNow();
-      }
-    } catch (e) {
-      print('Error deleting purchase: $e');
-      rethrow;
-    }
-  }
+  /// Moves the purchase to the recycle bin and takes its goods out of stock.
+  Future<void> deletePurchase(String id) =>
+      SoftDeleteService().softDeletePurchase(id);
 
   // ============================================================================
   // PURCHASE ITEM OPERATIONS: Offline-first

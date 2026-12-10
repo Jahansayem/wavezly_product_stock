@@ -2,12 +2,17 @@ import 'package:wavezly/config/supabase_config.dart';
 import 'package:wavezly/models/sale.dart';
 import 'package:wavezly/models/sale_item.dart';
 import 'package:wavezly/models/cart_item.dart';
+import 'package:wavezly/models/warranty.dart';
 import 'package:wavezly/repositories/sales_repository.dart';
+import 'package:wavezly/services/sms_service.dart';
 
 /// SalesService - Backward-compatible facade over SalesRepository
 /// Maintains existing public API while using offline-first repository internally
 class SalesService {
   final SalesRepository _repository = SalesRepository();
+
+  /// Moves the record to the recycle bin (restorable for 30 days).
+  Future<void> deleteSale(String id) => _repository.deleteSale(id);
 
   /// Generate sale number (now handled locally by repository)
   Future<String> generateSaleNumber() async {
@@ -35,7 +40,12 @@ class SalesService {
   }
 
   /// Process sale - now uses offline-first repository
-  Future<String> processSale(Sale sale, List<CartItem> cartItems) async {
+  Future<String> processSale(
+    Sale sale,
+    List<CartItem> cartItems, {
+    List<WarrantyDraft> warranties = const [],
+    String? warrantyCustomerId,
+  }) async {
     // Validate product IDs (basic format check)
     final productIds = cartItems
         .map((item) => item.product.id)
@@ -52,11 +62,65 @@ class SalesService {
     }
 
     try {
-      return await _repository.processSale(sale, cartItems);
+      return await _repository.processSale(
+        sale,
+        cartItems,
+        warranties: warranties,
+        warrantyCustomerId: warrantyCustomerId,
+      );
     } catch (e) {
       throw Exception('বিক্রয় প্রক্রিয়া সম্পূর্ণ করা সম্ভব হয়নি: ${e.toString()}');
     }
   }
+
+  /// Sends the receipt SMS of a saved sale through the `send_sms` function
+  /// and records it on the sale when it went out. Never throws: the result
+  /// says whether it was sent.
+  Future<SmsResponse> sendReceiptSms({
+    required String saleId,
+    required String phone,
+    required double totalAmount,
+    String? saleNumber,
+    String? customerName,
+    double dueAmount = 0,
+  }) async {
+    try {
+      var number = saleNumber;
+      if (number == null || number.isEmpty) {
+        number = (await _repository.getSaleById(saleId))?.saleNumber;
+      }
+      final shop = await SmsService.loadShopIdentity();
+      final response = await SmsService().sendSaleReceipt(
+        phone: phone,
+        totalAmount: totalAmount,
+        customerName: customerName,
+        saleNumber: number,
+        saleId: saleId,
+        dueAmount: dueAmount,
+        shopName: shop.name,
+        shopPhone: shop.phone,
+      );
+      if (response.success) {
+        try {
+          await _repository.markReceiptSmsSent(saleId);
+        } catch (e) {
+          // The SMS went out; only the flag on the sale is missing.
+          print('Could not mark receipt SMS sent: $e');
+        }
+      }
+      return response;
+    } catch (e) {
+      return SmsResponse(
+        success: false,
+        message: 'রিসিট এসএমএস পাঠানো যায়নি',
+        code: 'RECEIPT_ERROR',
+      );
+    }
+  }
+
+  /// Records that the receipt SMS of a sale was sent.
+  Future<void> markReceiptSmsSent(String saleId) =>
+      _repository.markReceiptSmsSent(saleId);
 
   /// Process quick cash sale - uses offline-first repository
   Future<String> processQuickCashSale({

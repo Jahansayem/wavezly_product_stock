@@ -5,6 +5,12 @@ import '../../config/database_config.dart';
 import 'base_dao.dart';
 
 class PurchaseDao extends BaseDao<Purchase> {
+  // Singleton: every repository shares the same stream controllers, so a
+  // change made through one instance refreshes every listening screen.
+  static final PurchaseDao _instance = PurchaseDao._internal();
+  factory PurchaseDao() => _instance;
+  PurchaseDao._internal();
+
   @override
   String get tableName => 'purchases';
 
@@ -125,6 +131,9 @@ class PurchaseDao extends BaseDao<Purchase> {
       );
     } else {
       print('♻️ Reusing existing stream controller');
+      // Other listeners may keep the controller alive, so onListen will not
+      // fire for this caller: push a fresh snapshot after it subscribes.
+      Future.microtask(() => _refreshPurchases(userId));
     }
 
     return _purchasesController!.stream;
@@ -171,7 +180,7 @@ class PurchaseDao extends BaseDao<Purchase> {
       final db = DatabaseConfig.database;
       final results = await db.query(
         tableName,
-        where: 'user_id = ?',
+        where: 'user_id = ? AND deleted_at IS NULL',
         whereArgs: [userId],
         orderBy: 'purchase_date DESC',
       );
@@ -216,7 +225,7 @@ class PurchaseDao extends BaseDao<Purchase> {
   Future<List<Purchase>> getPurchasesBySupplier(String userId, String supplierId) async {
     final results = await _db.query(
       tableName,
-      where: 'user_id = ? AND supplier_id = ?',
+      where: 'user_id = ? AND supplier_id = ? AND deleted_at IS NULL',
       whereArgs: [userId, supplierId],
       orderBy: 'purchase_date DESC',
     );

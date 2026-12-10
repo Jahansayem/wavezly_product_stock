@@ -1,3 +1,4 @@
+import 'package:wavezly/services/app_lock_service.dart';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -173,11 +174,14 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     try {
       setState(() => _isAvatarPicking = true);
 
-      final pickedFile = await _imagePicker.pickImage(
-        source: source,
-        maxWidth: 900,
-        maxHeight: 900,
-        imageQuality: 60,
+      // The camera/gallery leaves the app; don't trigger the app lock.
+      final pickedFile = await AppLockService.instance.runWithoutLock(
+        () => _imagePicker.pickImage(
+          source: source,
+          maxWidth: 900,
+          maxHeight: 900,
+          imageQuality: 60,
+        ),
       );
 
       if (pickedFile == null) {

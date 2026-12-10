@@ -8,6 +8,8 @@ class ImageStorageService {
   final _supabase = SupabaseConfig.client;
   static const String _productBucketName = 'product-images';
   static const String _profileBucketName = 'profile-images';
+  static const String _paymentQrBucketName = 'payment-qr';
+  static const String _storeAssetsBucketName = 'store-assets';
   static const int _maxFileSizeBytes = 5 * 1024 * 1024; // 5MB
 
   /// Uploads an image to Supabase Storage
@@ -35,6 +37,73 @@ class ImageStorageService {
       );
     } catch (e) {
       throw Exception('Failed to upload profile image: $e');
+    }
+  }
+
+  /// Uploads a shop's bKash/Nagad/Rocket QR image.
+  Future<String> uploadPaymentQrImage(File imageFile) async {
+    try {
+      return await _uploadImage(
+        imageFile: imageFile,
+        bucketName: _paymentQrBucketName,
+        prefix: 'qr',
+      );
+    } catch (e) {
+      throw Exception('Failed to upload QR image: $e');
+    }
+  }
+
+  /// Uploads the online store's logo.
+  Future<String> uploadStoreLogo(File imageFile) async {
+    try {
+      return await _uploadImage(
+        imageFile: imageFile,
+        bucketName: _storeAssetsBucketName,
+        prefix: 'logo',
+      );
+    } catch (e) {
+      throw Exception('Failed to upload store logo: $e');
+    }
+  }
+
+  /// Uploads the online store's cover banner.
+  Future<String> uploadStoreCover(File imageFile) async {
+    try {
+      return await _uploadImage(
+        imageFile: imageFile,
+        bucketName: _storeAssetsBucketName,
+        prefix: 'cover',
+      );
+    } catch (e) {
+      throw Exception('Failed to upload store cover: $e');
+    }
+  }
+
+  /// Deletes an online store logo or cover. Never throws.
+  Future<void> deleteStoreAsset(String imageUrlOrPath) async {
+    try {
+      if (imageUrlOrPath.isEmpty) return;
+      final filePath = _extractFilePath(
+        imageUrlOrPath: imageUrlOrPath,
+        bucketName: _storeAssetsBucketName,
+      );
+      await _supabase.storage.from(_storeAssetsBucketName).remove([filePath]);
+    } catch (e) {
+      print('Failed to delete store image: $e');
+    }
+  }
+
+  /// Deletes a payment QR image. Never throws.
+  Future<void> deletePaymentQrImage(String imageUrlOrPath) async {
+    try {
+      if (imageUrlOrPath.isEmpty) return;
+      final filePath = _extractFilePath(
+        imageUrlOrPath: imageUrlOrPath,
+        bucketName: _paymentQrBucketName,
+      );
+      await _supabase.storage.from(_paymentQrBucketName).remove([filePath]);
+    } catch (e) {
+      print('Failed to delete QR image: $e');
     }
   }
 

@@ -28,6 +28,7 @@ dependencies:
   path: ^1.9.0
   pdf: ^3.11.3
   permission_handler: ^11.3.0
+  flutter_contacts: ^1.1.9+2  # ফোনবুক recipients in মার্কেটিং
   printing: ^5.14.2
   shared_preferences: ^2.2.0
   sqflite: ^2.3.0  # Offline SQLite caching
@@ -35,6 +36,15 @@ dependencies:
   url_launcher: ^6.3.1  # For opening external URLs and deep links
   uuid: ^4.0.0
   onesignal_flutter: ^5.1.2  # Push notifications
+  speech_to_text: ^7.5.0
+  qr_flutter: ^4.1.0
+  excel: ^4.0.6
+  share_plus: ^13.3.1
+  gal: ^2.3.0  # Save business card PNG to gallery
+  path_provider: ^2.1.6
+  print_bluetooth_thermal: ^1.2.5
+  esc_pos_utils_plus: ^2.0.4
+  image: ^4.3.0
 
 
 dev_dependencies:

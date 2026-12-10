@@ -34,10 +34,34 @@ class SyncConfig {
     'purchase_items',
     'sales',
     'sale_items',
+    'warranties',
+    'payment_qr',
     'cashbox_transactions',
     'expense_categories',
     'expenses',
   ];
+
+  /// Synced tables whose server rows carry `business_id` (the shop they
+  /// belong to) and `reset_at` (set by অ্যাপ রিসেট). Child tables
+  /// (sale_items, purchase_items) follow their parent instead.
+  static const List<String> businessScopedTables = [
+    'products',
+    'stock_movements',
+    'product_groups',
+    'locations',
+    'customers',
+    'customer_transactions',
+    'purchases',
+    'sales',
+    'warranties',
+    'payment_qr',
+    'cashbox_transactions',
+    'expense_categories',
+    'expenses',
+  ];
+
+  /// Server-only columns that the local SQLite tables do not have.
+  static const List<String> serverOnlyColumns = ['business_id', 'reset_at'];
 
   // Retry delay calculation (exponential backoff)
   static int getRetryDelay(int retryCount) {

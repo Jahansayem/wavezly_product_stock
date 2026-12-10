@@ -1,10 +1,13 @@
+import 'package:wavezly/services/business_profile_service.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:wavezly/config/supabase_config.dart';
 import 'package:wavezly/screens/main_navigation.dart';
 import 'package:wavezly/features/auth/screens/login_screen.dart';
 import 'package:wavezly/services/billing_access_service.dart';
 import 'package:wavezly/services/notification_service.dart';
+import 'package:wavezly/services/auth_service.dart';
+import 'package:wavezly/services/permission_service.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:wavezly/services/bootstrap_cache.dart';
 import 'package:wavezly/sync/sync_service.dart';
 import 'package:wavezly/sync/realtime_service.dart';
@@ -58,6 +61,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
     NotificationService.loginUser(user.id);
     RealtimeService().subscribe(user.id);
     BillingAccessService.instance.refresh();
+    _refreshAccess();
     debugPrint('🔐 [AuthWrapper] Sync, notifications, and realtime triggered');
 
     // Local-first route resolution
@@ -76,19 +80,28 @@ class _AuthWrapperState extends State<AuthWrapper> {
     _refreshProfileCacheInBackground(user.id);
   }
 
+  /// Loads staff permissions; a staff account the owner turned off is
+  /// signed out.
+  Future<void> _refreshAccess() async {
+    final access = await PermissionService.instance.refresh();
+    if (!access.isOwner && !access.isActive) {
+      Fluttertoast.showToast(
+        msg: 'আপনার অ্যাকাউন্ট নিষ্ক্রিয় করা হয়েছে',
+        toastLength: Toast.LENGTH_LONG,
+      );
+      await AuthService().signOut();
+    }
+  }
+
   /// Optional: Fetch profile data for logging/monitoring only.
   /// Does NOT update route or trigger setState() - purely informational.
   Future<void> _refreshProfileCacheInBackground(String userId) async {
     try {
-      final response = await SupabaseConfig.client
-          .from('user_business_profiles')
-          .select('shop_name')
-          .eq('user_id', userId)
-          .maybeSingle()
+      final shopName = await BusinessProfileService.instance
+          .fetchActiveShopName()
           .timeout(const Duration(seconds: 2), onTimeout: () => null);
 
-      if (response != null && mounted && _currentUserId == userId) {
-        final shopName = response['shop_name'] as String?;
+      if (shopName != null && mounted && _currentUserId == userId) {
         debugPrint(
             '🔄 [AuthWrapper] Background profile fetch result: shopName=$shopName');
       }

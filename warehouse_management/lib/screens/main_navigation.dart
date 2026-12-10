@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:wavezly/screens/extra_income/extra_income_screen.dart';
 import 'package:wavezly/screens/home_dashboard_screen.dart';
-import 'package:wavezly/screens/sales_screen.dart';
+import 'package:wavezly/screens/online_shop/online_shop_dashboard.dart';
+import 'package:wavezly/services/app_lock_service.dart';
 import 'package:wavezly/services/bootstrap_cache.dart';
 import 'package:wavezly/services/dashboard_service.dart';
+import 'package:wavezly/widgets/main_bottom_nav_bar.dart';
 
 /// Main navigation with 3-tab structure:
-/// - Index 0: Purchase screen (কেনা) - currently uses SalesScreen
+/// - Index 0: Online Shop dashboard (অনলাইন শপ)
 /// - Index 1: Home Dashboard (হোম) - default
-/// - Index 2: Sell screen (বেচা) - SalesScreen
+/// - Index 2: Extra income / referral (বাড়তি আয়)
+///
+/// Buy (কেনা) and sell (বেচা) are the two big cards on Home.
 class MainNavigation extends StatefulWidget {
   final String? initialShopName;
 
@@ -21,8 +26,7 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 1; // Start with Home (center)
   DateTime? _lastBackPressTime;
-  int _dashboardRefreshToken = 0; // Token to trigger dashboard refresh
-  int _salesSessionToken = 0; // Token to trigger sales cart reset
+  int _onlineShopRefreshToken = 0; // Reloads the shop figures on tab entry
   DashboardSummary? _initialSummary;
 
   @override
@@ -38,23 +42,16 @@ class _MainNavigationState extends State<MainNavigation> {
       // No initial data - consume bootstrap cache
       _initialSummary = BootstrapCache().consumePreloadedSummary();
     }
+    // এ্যাপ লক on a cold start: ask for the PIN once the shell is on screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      AppLockService.instance.requireUnlockIfEnabled();
+    });
   }
 
   void _onNavTap(int index) {
     setState(() {
-      // If switching TO Sales tab (index 0 or 2) from non-Sales tab, increment session token
-      final isSwitchingToSales = (index == 0 || index == 2) && (_currentIndex != 0 && _currentIndex != 2);
-      if (isSwitchingToSales) {
-        _salesSessionToken++;
-      }
+      if (index == 0 && _currentIndex != 0) _onlineShopRefreshToken++;
       _currentIndex = index;
-    });
-  }
-
-  void _handleSaleCompleted() {
-    setState(() {
-      _dashboardRefreshToken++; // Increment token to trigger refresh
-      // Stay in current Sales context (Product List or Fast Sale)
     });
   }
 
@@ -79,35 +76,41 @@ class _MainNavigationState extends State<MainNavigation> {
           return;
         }
         _lastBackPressTime = now;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Tap back again to leave')),
-        );
+        // Floating: the Scaffold places it above the bottom nav bar, so the
+        // tabs stay tappable while it is visible.
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              behavior: SnackBarBehavior.floating,
+              margin: EdgeInsets.fromLTRB(16, 0, 16, 16),
+              duration: Duration(seconds: 2),
+              content: Text('বের হতে আবার ব্যাক চাপুন'),
+            ),
+          );
       },
       child: Scaffold(
         body: IndexedStack(
           index: _currentIndex,
           children: [
-            // Index 0: Purchase screen (কেনা)
-            // TODO: Implement separate purchase flow in the future
-            SalesScreen(
-              onBackPressed: () => _onNavTap(1),
-              onSaleCompleted: _handleSaleCompleted,
-              salesSessionToken: _salesSessionToken,
+            // Index 0: Online Shop (অনলাইন শপ)
+            OnlineShopDashboard(
+              refreshToken: _onlineShopRefreshToken,
+              initialShopName:
+                  widget.initialShopName ?? _initialSummary?.shopName,
             ),
             // Index 1: Home Dashboard (হোম)
             HomeDashboardScreen(
-              onNavTap: _onNavTap,
-              refreshToken: _dashboardRefreshToken,
               initialSummary: _initialSummary,
               initialShopName: widget.initialShopName,
             ),
-            // Index 2: Sell screen (বেচা)
-            SalesScreen(
-              onBackPressed: () => _onNavTap(1),
-              onSaleCompleted: _handleSaleCompleted,
-              salesSessionToken: _salesSessionToken,
-            ),
+            // Index 2: Extra income / referral (বাড়তি আয়)
+            const ExtraIncomeScreen(),
           ],
+        ),
+        bottomNavigationBar: MainBottomNavBar(
+          currentIndex: _currentIndex,
+          onTap: _onNavTap,
         ),
       ),
     );

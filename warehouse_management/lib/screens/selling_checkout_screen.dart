@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/functions/toast.dart';
 import 'package:wavezly/models/customer.dart';
 import 'package:wavezly/models/selling_cart_item.dart';
+import 'package:wavezly/models/warranty.dart';
+import 'package:wavezly/services/product_service.dart';
 import 'package:wavezly/services/customer_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/date_formatter.dart';
@@ -15,6 +17,12 @@ class SellingCheckoutResult {
   final String paymentMethod;
   final String? notes;
 
+  /// Warranties to create once the sale is saved (empty when none).
+  final List<WarrantyDraft> warranties;
+
+  /// Send the receipt SMS to [customerPhone] once the sale is saved.
+  final bool sendReceiptSms;
+
   const SellingCheckoutResult({
     this.customerId,
     this.customerName,
@@ -22,7 +30,60 @@ class SellingCheckoutResult {
     required this.saleDate,
     required this.paymentMethod,
     this.notes,
+    this.warranties = const [],
+    this.sendReceiptSms = false,
   });
+}
+
+/// Above this many units, serials are typed into one comma-separated field.
+const int _maxSerialFields = 10;
+
+/// Checkout warranty input for one warranty-enabled cart line.
+class _WarrantyLine {
+  _WarrantyLine({
+    required this.item,
+    required int duration,
+    required this.unit,
+    String? defaultSerial,
+  }) : durationController = TextEditingController(text: '$duration') {
+    final fields = item.quantity <= _maxSerialFields ? item.quantity : 1;
+    serialControllers = List.generate(
+      fields,
+      (i) => TextEditingController(text: i == 0 ? (defaultSerial ?? '') : ''),
+    );
+  }
+
+  final SellingCartItem item;
+  final TextEditingController durationController;
+  late final List<TextEditingController> serialControllers;
+  String unit;
+  bool enabled = true;
+
+  bool get commaSeparated => item.quantity > _maxSerialFields;
+
+  WarrantyDraft? toDraft() {
+    if (!enabled) return null;
+    final period =
+        WarrantyPeriod(int.tryParse(durationController.text.trim()) ?? 0, unit);
+    if (!period.isValid) return null;
+    final serials = commaSeparated
+        ? serialControllers.first.text.split(RegExp(r'[,\n]'))
+        : serialControllers.map((c) => c.text);
+    return WarrantyDraft(
+      productId: item.productId,
+      productName: item.productName,
+      quantity: item.quantity,
+      period: period,
+      serials: serials.map((s) => s.trim()).where((s) => s.isNotEmpty).toList(),
+    );
+  }
+
+  void dispose() {
+    durationController.dispose();
+    for (final c in serialControllers) {
+      c.dispose();
+    }
+  }
 }
 
 class SellingCheckoutScreen extends StatefulWidget {
@@ -48,14 +109,51 @@ class _SellingCheckoutScreenState extends State<SellingCheckoutScreen> {
   final TextEditingController _notesController = TextEditingController();
   DateTime _selectedDate = DateTime.now();
   String _paymentMethod = 'cash';
+  bool _receiptSmsEnabled = true;
   String? _customerId;
   String? _customerName;
   bool _isSearching = false;
+  List<_WarrantyLine> _warrantyLines = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadWarrantyLines();
+  }
+
+  /// Finds the cart products that have a warranty set on them.
+  Future<void> _loadWarrantyLines() async {
+    final lines = <_WarrantyLine>[];
+    for (final item in widget.cartItems) {
+      try {
+        final product = await ProductService().getProductById(item.productId);
+        if (product == null || !product.hasWarranty) continue;
+        lines.add(_WarrantyLine(
+          item: item,
+          duration: product.warrantyDuration!,
+          unit: product.warrantyUnit ?? WarrantyPeriodUnit.month,
+          defaultSerial: product.serialNumber,
+        ));
+      } catch (_) {
+        // A product we cannot read simply gets no warranty prompt.
+      }
+    }
+    if (!mounted) {
+      for (final l in lines) {
+        l.dispose();
+      }
+      return;
+    }
+    setState(() => _warrantyLines = lines);
+  }
 
   @override
   void dispose() {
     _phoneController.dispose();
     _notesController.dispose();
+    for (final l in _warrantyLines) {
+      l.dispose();
+    }
     super.dispose();
   }
 
@@ -87,6 +185,12 @@ class _SellingCheckoutScreenState extends State<SellingCheckoutScreen> {
                   _buildDatePicker(),
                   SizedBox(height: 16),
                   _buildPaymentMethod(),
+                  SizedBox(height: 16),
+                  _buildReceiptSmsToggle(),
+                  if (_warrantyLines.isNotEmpty) ...[
+                    SizedBox(height: 16),
+                    _buildWarrantySection(),
+                  ],
                   SizedBox(height: 16),
                   _buildNotesInput(),
                 ],
@@ -440,6 +544,178 @@ class _SellingCheckoutScreenState extends State<SellingCheckoutScreen> {
     );
   }
 
+  Widget _buildWarrantySection() {
+    return Container(
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: ColorPalette.gray300),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.verified, size: 18, color: ColorPalette.fuchsia600),
+              SizedBox(width: 6),
+              Text(
+                'ওয়ারেন্টি',
+                style: GoogleFonts.notoSansBengali(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: ColorPalette.gray900,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 4),
+          Text(
+            'বিক্রির তারিখ থেকে মেয়াদ গণনা হবে',
+            style: GoogleFonts.notoSansBengali(
+              fontSize: 12,
+              color: ColorPalette.gray500,
+            ),
+          ),
+          ..._warrantyLines.map(_buildWarrantyLine),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWarrantyLine(_WarrantyLine line) {
+    final fieldStyle = GoogleFonts.notoSansBengali(
+      fontSize: 14,
+      color: ColorPalette.gray900,
+    );
+    InputDecoration deco(String hint) => InputDecoration(
+          isDense: true,
+          hintText: hint,
+          hintStyle: GoogleFonts.notoSansBengali(
+            fontSize: 13,
+            color: ColorPalette.gray400,
+          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+          contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        );
+
+    return Padding(
+      padding: EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${line.item.productName} × ${line.item.quantity}',
+                  style: GoogleFonts.notoSansBengali(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: ColorPalette.gray700,
+                  ),
+                ),
+              ),
+              Switch(
+                value: line.enabled,
+                activeColor: ColorPalette.tealAccent,
+                onChanged: (v) => setState(() => line.enabled = v),
+              ),
+            ],
+          ),
+          if (line.enabled) ...[
+            Row(
+              children: [
+                SizedBox(
+                  width: 80,
+                  child: TextField(
+                    controller: line.durationController,
+                    keyboardType: TextInputType.number,
+                    style: fieldStyle,
+                    decoration: deco('মেয়াদ'),
+                  ),
+                ),
+                SizedBox(width: 8),
+                DropdownButton<String>(
+                  value: line.unit,
+                  underline: SizedBox.shrink(),
+                  items: WarrantyPeriodUnit.values
+                      .map((u) => DropdownMenuItem(
+                            value: u,
+                            child: Text(WarrantyPeriodUnit.label(u),
+                                style: fieldStyle),
+                          ))
+                      .toList(),
+                  onChanged: (u) =>
+                      setState(() => line.unit = u ?? line.unit),
+                ),
+              ],
+            ),
+            SizedBox(height: 8),
+            for (var i = 0; i < line.serialControllers.length; i++)
+              Padding(
+                padding: EdgeInsets.only(bottom: 6),
+                child: TextField(
+                  controller: line.serialControllers[i],
+                  style: fieldStyle,
+                  maxLines: line.commaSeparated ? 3 : 1,
+                  decoration: deco(line.commaSeparated
+                      ? 'সিরিয়াল নম্বর (কমা দিয়ে আলাদা করুন, ঐচ্ছিক)'
+                      : line.serialControllers.length > 1
+                          ? 'সিরিয়াল ${i + 1} (ঐচ্ছিক)'
+                          : 'সিরিয়াল / IMEI (ঐচ্ছিক)'),
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReceiptSmsToggle() {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: ColorPalette.gray200),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.sms_outlined, color: ColorPalette.tealAccent),
+          SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'রিসিট এসএমএস পাঠান',
+                  style: GoogleFonts.notoSansBengali(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: ColorPalette.gray700,
+                  ),
+                ),
+                Text(
+                  'কাস্টমারের মোবাইল নম্বর থাকলে পাঠানো হবে',
+                  style: GoogleFonts.notoSansBengali(
+                    fontSize: 12,
+                    color: ColorPalette.gray500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Switch(
+            value: _receiptSmsEnabled,
+            activeColor: ColorPalette.tealAccent,
+            onChanged: (v) => setState(() => _receiptSmsEnabled = v),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildNotesInput() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -549,6 +825,11 @@ class _SellingCheckoutScreenState extends State<SellingCheckoutScreen> {
       notes: _notesController.text.trim().isEmpty
           ? null
           : _notesController.text.trim(),
+      warranties: _warrantyLines
+          .map((l) => l.toDraft())
+          .whereType<WarrantyDraft>()
+          .toList(),
+      sendReceiptSms: _receiptSmsEnabled,
     );
     Navigator.pop(context, result);
   }

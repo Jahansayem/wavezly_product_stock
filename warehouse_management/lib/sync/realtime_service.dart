@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/database_config.dart';
 import '../config/supabase_config.dart';
+import '../config/sync_config.dart';
 import '../database/dao/cashbox_transaction_dao.dart';
 import '../database/dao/customer_dao.dart';
 import '../database/dao/customer_transaction_dao.dart';
@@ -17,6 +18,10 @@ import '../database/dao/sale_dao.dart';
 import '../database/dao/sale_item_dao.dart';
 import '../database/dao/stock_movement_dao.dart';
 import '../database/dao/sync_queue_dao.dart';
+import '../database/dao/payment_qr_dao.dart';
+import '../database/dao/warranty_dao.dart';
+import '../functions/toast.dart';
+import '../services/online_order_service.dart';
 import 'sync_service.dart';
 
 class RealtimeService {
@@ -36,6 +41,8 @@ class RealtimeService {
   final CashboxTransactionDao _cashboxTransactionDao =
       CashboxTransactionDao();
   final StockMovementDao _stockMovementDao = StockMovementDao();
+  final WarrantyDao _warrantyDao = WarrantyDao();
+  final PaymentQrDao _paymentQrDao = PaymentQrDao();
   final SyncQueueDao _queueDao = SyncQueueDao();
 
   RealtimeChannel? _channel;
@@ -141,6 +148,22 @@ class RealtimeService {
         .onPostgresChanges(
           event: PostgresChangeEvent.all,
           schema: 'public',
+          table: 'warranties',
+          filter: _userFilter(userId),
+          callback: (payload) =>
+              unawaited(_handleChange('warranties', payload)),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'payment_qr',
+          filter: _userFilter(userId),
+          callback: (payload) =>
+              unawaited(_handleChange('payment_qr', payload)),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
           table: 'product_groups',
           filter: _userFilter(userId),
           callback: (payload) =>
@@ -152,6 +175,15 @@ class RealtimeService {
           table: 'locations',
           filter: _userFilter(userId),
           callback: (payload) => unawaited(_handleChange('locations', payload)),
+        )
+        // Storefront orders are server-only: no local table, only a cue for
+        // the order screens and a heads-up for new orders.
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'online_orders',
+          filter: _userFilter(userId),
+          callback: _handleOnlineOrderChange,
         );
 
     _channel!.subscribe((status, [error]) {
@@ -166,6 +198,16 @@ class RealtimeService {
         }
       }
     });
+  }
+
+  void _handleOnlineOrderChange(PostgresChangePayload payload) {
+    OnlineOrderService().notifyChanged();
+    if (payload.eventType == PostgresChangeEvent.insert) {
+      final order = payload.newRecord;
+      final number = order['order_number'] ?? '';
+      final name = order['customer_name'] ?? '';
+      showTextToast('🛒 নতুন অর্ডার $number · $name');
+    }
   }
 
   PostgresChangeFilter _userFilter(String userId) {
@@ -189,6 +231,9 @@ class RealtimeService {
 
       if (payload.eventType == PostgresChangeEvent.delete) {
         await _handleDelete(tableName, payload.oldRecord);
+      } else if (SyncService.isResetRecord(payload.newRecord)) {
+        // অ্যাপ রিসেট on another device of this shop.
+        await _handleDelete(tableName, payload.newRecord);
       } else {
         await _handleUpsert(
           tableName,
@@ -217,6 +262,13 @@ class RealtimeService {
   ) async {
     final userId = _currentUserId;
     if (userId == null || record.isEmpty) {
+      return false;
+    }
+    // Each shop has its own local database: ignore other shops' rows.
+    if (SyncConfig.businessScopedTables.contains(tableName) &&
+        !(tableName == 'expense_categories' &&
+            _parseBool(record['is_system'])) &&
+        SyncService.belongsToOtherBusiness(record)) {
       return false;
     }
 
@@ -375,6 +427,12 @@ class RealtimeService {
         break;
       case 'stock_movements':
         await _stockMovementDao.notifyChanged();
+        break;
+      case 'warranties':
+        await _warrantyDao.notifyChanged();
+        break;
+      case 'payment_qr':
+        await _paymentQrDao.notifyChanged();
         break;
       case 'product_groups':
         await _productDao.notifyGroupsChanged(userId);

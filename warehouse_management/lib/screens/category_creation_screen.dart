@@ -1,12 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/models/expense_category.dart';
+import 'package:wavezly/repositories/product_repository.dart';
 import 'package:wavezly/services/expense_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 
-/// Category Creation Screen - Create custom expense category
+/// What kind of category the screen creates.
+enum CategoryKind {
+  /// খরচের খাত (expense_categories), with icon and colour.
+  expense,
+
+  /// প্রোডাক্ট ক্যাটাগরি (product_groups): name only, and the screen also
+  /// lists the existing categories so they can be removed.
+  product,
+}
+
+/// Category Creation Screen - Create a custom expense or product category
 class CategoryCreationScreen extends StatefulWidget {
-  const CategoryCreationScreen({Key? key}) : super(key: key);
+  const CategoryCreationScreen({
+    Key? key,
+    this.kind = CategoryKind.expense,
+  }) : super(key: key);
+
+  final CategoryKind kind;
 
   @override
   State<CategoryCreationScreen> createState() => _CategoryCreationScreenState();
@@ -17,6 +33,9 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
   final TextEditingController _nameBengaliController = TextEditingController();
   final TextEditingController _descriptionBengaliController = TextEditingController();
   final ExpenseService _expenseService = ExpenseService();
+  final ProductRepository _productRepository = ProductRepository();
+
+  bool get _isProduct => widget.kind == CategoryKind.product;
 
   String _selectedIcon = 'category';
   String _selectedIconColor = 'blue600';
@@ -53,6 +72,11 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isSaving = true);
+
+    if (_isProduct) {
+      await _saveProductCategory();
+      return;
+    }
 
     try {
       final category = ExpenseCategory(
@@ -97,6 +121,142 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
         setState(() => _isSaving = false);
       }
     }
+  }
+
+  Future<void> _saveProductCategory() async {
+    final name = _nameBengaliController.text.trim();
+    try {
+      await _productRepository.addProductGroup(name);
+      if (!mounted) return;
+      _nameBengaliController.clear();
+      FocusScope.of(context).unfocus();
+      _showSnack('"$name" ক্যাটাগরি তৈরি হয়েছে', ColorPalette.green600);
+    } catch (e) {
+      if (!mounted) return;
+      final message = e.toString().contains('already exists')
+          ? '"$name" নামে ক্যাটাগরি আগেই আছে'
+          : 'সংরক্ষণ করতে সমস্যা হয়েছে: $e';
+      _showSnack(message, ColorPalette.red500);
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  Future<void> _deleteProductCategory(String name) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('ক্যাটাগরি মুছবেন?', style: GoogleFonts.anekBangla()),
+        content: Text(
+          '"$name" ক্যাটাগরি মুছে যাবে। এই ক্যাটাগরির প্রোডাক্টগুলো মুছবে না।',
+          style: GoogleFonts.anekBangla(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text('না', style: GoogleFonts.anekBangla()),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(
+              'মুছুন',
+              style: GoogleFonts.anekBangla(color: ColorPalette.red600),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await _productRepository.deleteProductGroup(name);
+    } catch (e) {
+      if (mounted) _showSnack('মুছতে সমস্যা হয়েছে: $e', ColorPalette.red500);
+    }
+  }
+
+  void _showSnack(String message, Color color) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message, style: GoogleFonts.anekBangla()),
+        backgroundColor: color,
+      ),
+    );
+  }
+
+  Widget _buildProductCategoryList() {
+    return StreamBuilder<List<String>>(
+      stream: _productRepository.getProductGroupsStream(),
+      builder: (context, snapshot) {
+        final groups = snapshot.data ?? const <String>[];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'আপনার ক্যাটাগরি (${groups.length})',
+              style: GoogleFonts.anekBangla(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: ColorPalette.gray700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            if (snapshot.connectionState == ConnectionState.waiting &&
+                !snapshot.hasData)
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (groups.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: ColorPalette.gray200),
+                ),
+                child: Text(
+                  'এখনো কোনো ক্যাটাগরি নেই',
+                  style: GoogleFonts.anekBangla(color: ColorPalette.gray500),
+                ),
+              )
+            else
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: ColorPalette.gray200),
+                ),
+                child: Column(
+                  children: [
+                    for (var i = 0; i < groups.length; i++) ...[
+                      if (i > 0)
+                        const Divider(height: 1, color: ColorPalette.gray200),
+                      ListTile(
+                        leading: const Icon(
+                          Icons.label_outline_rounded,
+                          color: ColorPalette.blue600,
+                        ),
+                        title: Text(
+                          groups[i],
+                          style: GoogleFonts.anekBangla(fontSize: 15),
+                        ),
+                        trailing: IconButton(
+                          tooltip: 'মুছুন',
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            color: ColorPalette.red500,
+                          ),
+                          onPressed: () => _deleteProductCategory(groups[i]),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
   }
 
   Color _getColorFromName(String colorName) {
@@ -173,7 +333,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
           ),
         ),
         title: Text(
-          'নতুন খাত তৈরি করুন',
+          _isProduct ? 'কাস্টম ক্যাটাগরি' : 'নতুন খাত তৈরি করুন',
           style: GoogleFonts.anekBangla(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -189,6 +349,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (!_isProduct) ...[
               // Preview card
               Container(
                 padding: const EdgeInsets.all(16),
@@ -243,10 +404,11 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
                 ),
               ),
               const SizedBox(height: 24),
+              ],
 
               // Name field
               Text(
-                'খাতের নাম *',
+                _isProduct ? 'নতুন ক্যাটাগরির নাম *' : 'খাতের নাম *',
                 style: GoogleFonts.anekBangla(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -261,7 +423,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: Colors.white,
-                  hintText: 'যেমন: অফিস খরচ',
+                  hintText: _isProduct ? 'যেমন: মুদি, কসমেটিকস' : 'যেমন: অফিস খরচ',
                   hintStyle: GoogleFonts.anekBangla(color: ColorPalette.gray400),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -278,13 +440,14 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'খাতের নাম লিখুন';
+                    return _isProduct ? 'ক্যাটাগরির নাম লিখুন' : 'খাতের নাম লিখুন';
                   }
                   return null;
                 },
               ),
               const SizedBox(height: 20),
 
+              if (!_isProduct) ...[
               // Description field
               Text(
                 'বিবরণ (ঐচ্ছিক)',
@@ -441,6 +604,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
                 ),
               ),
               const SizedBox(height: 32),
+              ],
 
               // Save button
               ElevatedButton(
@@ -464,13 +628,17 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
                         ),
                       )
                     : Text(
-                        'সংরক্ষণ করুন',
+                        _isProduct ? 'ক্যাটাগরি যোগ করুন' : 'সংরক্ষণ করুন',
                         style: GoogleFonts.anekBangla(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
               ),
+              if (_isProduct) ...[
+                const SizedBox(height: 28),
+                _buildProductCategoryList(),
+              ],
             ],
           ),
         ),

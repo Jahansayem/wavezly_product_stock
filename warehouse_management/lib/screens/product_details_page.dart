@@ -1,3 +1,4 @@
+import 'package:wavezly/functions/recycle_bin_confirm_dialog.dart';
 import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -43,6 +44,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
           IconButton(
             icon: const Icon(Icons.delete, color: Colors.black87),
             onPressed: () async {
+              if (!await confirmMoveToRecycleBin(context,
+                  what: 'এই পণ্যটি')) {
+                return;
+              }
               try {
                 await _productService.deleteProduct(widget.docID!);
                 showTextToast('Deleted Successfully!');

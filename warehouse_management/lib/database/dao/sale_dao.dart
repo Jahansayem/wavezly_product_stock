@@ -5,6 +5,12 @@ import '../../config/database_config.dart';
 import 'base_dao.dart';
 
 class SaleDao extends BaseDao<Sale> {
+  // Singleton: every repository shares the same stream controllers, so a
+  // change made through one instance refreshes every listening screen.
+  static final SaleDao _instance = SaleDao._internal();
+  factory SaleDao() => _instance;
+  SaleDao._internal();
+
   @override
   String get tableName => 'sales';
 
@@ -118,6 +124,9 @@ class SaleDao extends BaseDao<Sale> {
       );
     } else {
       print('♻️ Reusing existing stream controller');
+      // Other listeners may keep the controller alive, so onListen will not
+      // fire for this caller: push a fresh snapshot after it subscribes.
+      Future.microtask(() => _refreshSales(userId));
     }
 
     return _salesController!.stream;
@@ -164,7 +173,7 @@ class SaleDao extends BaseDao<Sale> {
       final db = DatabaseConfig.database;
       final results = await db.query(
         tableName,
-        where: 'user_id = ?',
+        where: 'user_id = ? AND deleted_at IS NULL',
         whereArgs: [userId],
         orderBy: 'created_at DESC',
       );
@@ -198,7 +207,7 @@ class SaleDao extends BaseDao<Sale> {
   Future<List<Sale>> getSalesByCustomer(String userId, String customerId) async {
     final results = await _db.query(
       tableName,
-      where: 'user_id = ? AND customer_id = ?',
+      where: 'user_id = ? AND customer_id = ? AND deleted_at IS NULL',
       whereArgs: [userId, customerId],
       orderBy: 'created_at DESC',
     );

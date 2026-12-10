@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/functions/oversell_dialog.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/models/buying_cart_item.dart';
 import 'package:wavezly/models/selling_cart_item.dart';
@@ -26,9 +27,14 @@ class PurchaseCartCheckoutResult {
 class PurchaseCartScreen extends StatefulWidget {
   final List<BuyingCartItem>? initialItems;
 
+  /// Stock on hand per product id. When given (sale flow), checkout warns
+  /// before selling more than the stock.
+  final Map<String, int>? stockByProductId;
+
   const PurchaseCartScreen({
     Key? key,
     this.initialItems,
+    this.stockByProductId,
   }) : super(key: key);
 
   @override
@@ -195,10 +201,29 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
         productName: item.productName,
         salePrice: price,
         quantity: qty,
-        stockAvailable: 999, // Not applicable for purchases
+        stockAvailable: widget.stockByProductId?[item.productId] ?? 999,
         imageUrl: item.imageUrl,
       );
     }).toList();
+
+    // Warn (but allow) when a quantity is more than the stock on hand.
+    final stockMap = widget.stockByProductId;
+    if (stockMap != null) {
+      final oversold = <OversellLine>[
+        for (final item in sellingItems)
+          if (stockMap.containsKey(item.productId) &&
+              item.quantity > stockMap[item.productId]!)
+            OversellLine(
+              productName: item.productName,
+              stock: stockMap[item.productId]!,
+              quantity: item.quantity,
+            ),
+      ];
+      if (oversold.isNotEmpty) {
+        final proceed = await confirmOversell(context, oversold);
+        if (!proceed || !mounted) return;
+      }
+    }
 
     // Navigate to checkout screen and await result
     final checkoutResult = await Navigator.push<SellingCheckoutResult>(

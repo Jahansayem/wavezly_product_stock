@@ -5,6 +5,12 @@ import '../../config/database_config.dart';
 import 'base_dao.dart';
 
 class CustomerTransactionDao extends BaseDao<CustomerTransaction> {
+  // Singleton: every repository shares the same stream controllers, so a
+  // change made through one instance refreshes every listening screen.
+  static final CustomerTransactionDao _instance = CustomerTransactionDao._internal();
+  factory CustomerTransactionDao() => _instance;
+  CustomerTransactionDao._internal();
+
   @override
   String get tableName => 'customer_transactions';
 
@@ -146,6 +152,9 @@ class CustomerTransactionDao extends BaseDao<CustomerTransaction> {
       );
     } else {
       print('♻️ Reusing existing stream controller for customer $customerId');
+      // Other listeners may keep the controller alive, so onListen will not
+      // fire for this caller: push a fresh snapshot after it subscribes.
+      Future.microtask(() => _refreshTransactions(customerId));
     }
 
     return _transactionControllers[customerId]!.stream;
@@ -208,7 +217,7 @@ class CustomerTransactionDao extends BaseDao<CustomerTransaction> {
 
       final results = await db.query(
         tableName,
-        where: 'customer_id = ?',
+        where: 'customer_id = ? AND deleted_at IS NULL',
         whereArgs: [customerId],
         orderBy: 'created_at DESC',
       );
@@ -300,7 +309,7 @@ class CustomerTransactionDao extends BaseDao<CustomerTransaction> {
           SUM(CASE WHEN transaction_type = 'GIVEN' THEN amount ELSE 0 END) as total_given,
           SUM(CASE WHEN transaction_type = 'RECEIVED' THEN amount ELSE 0 END) as total_received
         FROM $tableName
-        WHERE customer_id = ?
+        WHERE customer_id = ? AND deleted_at IS NULL
         ''',
         [customerId],
       );
@@ -342,6 +351,7 @@ class CustomerTransactionDao extends BaseDao<CustomerTransaction> {
           ct.note
         FROM $tableName ct
         INNER JOIN customers c ON ct.customer_id = c.id
+        WHERE ct.deleted_at IS NULL AND c.deleted_at IS NULL
         ORDER BY ct.transaction_date DESC
         LIMIT ?
         ''',

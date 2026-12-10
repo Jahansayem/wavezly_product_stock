@@ -62,6 +62,37 @@ class AppStrings {
   String get language => _text('ভাষা', 'Language');
   String get currency => _text('কারেন্সি', 'Currency');
   String get businessCard => _text('বিজনেস কার্ড', 'Business card');
+  String get cardProfileCompletion =>
+      _text('প্রোফাইল সম্পূর্ণতা', 'Profile completion');
+  String get cardCompleteProfile =>
+      _text('প্রোফাইল সম্পূর্ণ করুন', 'Complete profile');
+  String get cardEditProfile => _text('প্রোফাইল এডিট করুন', 'Edit profile');
+  String get cardMissing => _text('বাকি আছে:', 'Missing:');
+  String get cardFieldShopName => _text('দোকানের নাম', 'Shop name');
+  String get cardFieldOwnerName => _text('মালিকের নাম', 'Owner name');
+  String get cardFieldPhone => _text('মোবাইল', 'Mobile');
+  String get cardFieldAddress => _text('ঠিকানা', 'Address');
+  String get cardFieldEmail => _text('ইমেইল', 'Email');
+  String get cardFieldPhoto => _text('ছবি', 'Photo');
+  String get cardChooseTemplate =>
+      _text('টেমপ্লেট বেছে নিন', 'Choose a template');
+  String get cardTemplateClassic => _text('ক্লাসিক', 'Classic');
+  String get cardTemplateModern => _text('মডার্ন', 'Modern');
+  String get cardTemplateDark => _text('ডার্ক', 'Dark');
+  String get cardTemplateMinimal => _text('মিনিমাল', 'Minimal');
+  String get cardScanToCall => _text('স্ক্যান করে কল করুন', 'Scan to call');
+  String get cardAddPhoneForQr => _text(
+        'QR কোডের জন্য মোবাইল নম্বর যোগ করুন',
+        'Add a mobile number to show the QR code',
+      );
+  String get cardDownload => _text('ডাউনলোড', 'Download');
+  String get cardPrint => _text('প্রিন্ট', 'Print');
+  String get cardSavedToGallery =>
+      _text('কার্ড গ্যালারিতে সেভ হয়েছে', 'Card saved to gallery');
+  String get cardGalleryDenied => _text(
+        'গ্যালারিতে সেভ করার অনুমতি পাওয়া যায়নি',
+        'Permission to save to the gallery was denied',
+      );
   String get addShortcut => _text('শর্টকাট এড করুন', 'Add shortcut');
   String get appTrainingComingSoon => _text('অ্যাপ ট্রেনিং', 'App training');
 
@@ -171,6 +202,196 @@ class AppStrings {
         'App reset is not available yet. It will be added later.',
       );
 
+  // হালখাতা app settings screen
+  String get settingsGeneralSection => _text('সাধারণ', 'General');
+  String get settingsSecuritySection =>
+      _text('নিরাপত্তা ও দোকান', 'Security & shop');
+  String get settingsDataSection => _text('ডাটা', 'Data');
+  String get settingsDangerSection => _text('সতর্কতা', 'Danger zone');
+  String get bkashNagadQrSubtitle =>
+      _text('পেমেন্ট নেওয়ার কিউ আর কোড', 'QR codes for receiving payments');
+  String get customCategorySubtitle => _text(
+      'প্রোডাক্ট ক্যাটাগরি তৈরি ও মুছুন', 'Create and remove product categories');
+  String decimalPlacesLabel(int places) => isEnglish
+      ? '$places ${places == 1 ? 'place' : 'places'}'
+      : '${'০১২'[places]} ঘর';
+  String get decimalSheetTitle =>
+      _text('দশমিকের পর কয় ঘর দেখাবে?', 'How many decimal places?');
+  String get decimalSaved =>
+      _text('দশমিক পয়েন্ট সংরক্ষণ হয়েছে।', 'Decimal places saved.');
+  String get currencyReadOnly => _text(
+      'বর্তমানে শুধু বাংলাদেশি টাকা (BDT) সমর্থিত।',
+      'Only Bangladeshi Taka (BDT) is supported for now.');
+  String get appLockSubtitle =>
+      _text('অ্যাপ খুললে পিন চাইবে', 'Asks for your PIN when the app opens');
+  String get appLockNoPin => _text(
+      'আপনার পিন পাওয়া যায়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন।',
+      'Could not get your PIN. Connect to the internet and try again.');
+  String get dataBackupSubtitle =>
+      _text('সব ডাটা সার্ভারে সংরক্ষণ করুন', 'Save all data to the server');
+  String get dataDownloadPreparing =>
+      _text('এক্সেল ফাইল তৈরি হচ্ছে...', 'Preparing the Excel file...');
+  String get dataDownloadFailed =>
+      _text('ডাটা ডাউনলোড করা যায়নি।', 'Could not download the data.');
+  String get recycleBinSubtitle => _text(
+      'মুছে ফেলা তথ্য ৩০ দিন পর্যন্ত ফেরত আনুন',
+      'Restore deleted records for up to 30 days');
+  String get appResetTitle => _text('অ্যাপ রিসেট করবেন?', 'Reset the app?');
+  String get appResetWarning => _text(
+        'এই দোকানের সকল প্রোডাক্ট, বিক্রি, কেনা, বাকি, খরচ ও ক্যাশবক্সের তথ্য এই ফোন ও সার্ভার থেকে মুছে যাবে। এটি আর ফেরত আনা যাবে না।',
+        'All products, sales, purchases, dues, expenses and cashbox records of this shop will be erased from this phone and the server. This cannot be undone.',
+      );
+  String get appResetTypeToConfirm => _text(
+      'নিশ্চিত করতে নিচে RESET বা রিসেট লিখুন',
+      'Type RESET (or রিসেট) below to confirm');
+  String get appResetting =>
+      _text('অ্যাপ রিসেট হচ্ছে...', 'Resetting the app...');
+  String get appResetDone =>
+      _text('অ্যাপ রিসেট সম্পন্ন হয়েছে।', 'The app has been reset.');
+  String get appResetOffline => _text(
+      'অ্যাপ রিসেট করতে ইন্টারনেট সংযোগ লাগবে।',
+      'An internet connection is needed to reset the app.');
+  String get appResetFailed => _text(
+      'অ্যাপ রিসেট করা যায়নি। আবার চেষ্টা করুন।',
+      'Could not reset the app. Please try again.');
+  String get cancel => _text('বাতিল', 'Cancel');
+
+  // Shop switcher (দোকান পরিবর্তন)
+  String get shopListTitle => _text('আমার দোকান', 'My shops');
+  String get activeShop => _text('চালু আছে', 'Active');
+  String get addShop => _text('নতুন দোকান যোগ করুন', 'Add a new shop');
+  String get shopNameLabel => _text('দোকানের নাম', 'Shop name');
+  String get shopNameRequired =>
+      _text('দোকানের নাম লিখুন', 'Enter the shop name');
+  String get create => _text('তৈরি করুন', 'Create');
+  String switchShopConfirm(String name) => isEnglish
+      ? 'Switch to "$name"? The app will show that shop\'s data.'
+      : '"$name" দোকানে যাবেন? অ্যাপে ওই দোকানের তথ্য দেখাবে।';
+  String get switchingShop =>
+      _text('দোকান পরিবর্তন হচ্ছে...', 'Switching shop...');
+  String shopSwitched(String name) =>
+      isEnglish ? 'Switched to $name.' : '$name দোকানে পরিবর্তন হয়েছে।';
+  String get shopSwitchOffline => _text(
+      'দোকান পরিবর্তন করতে ইন্টারনেট সংযোগ লাগবে।',
+      'An internet connection is needed to switch shops.');
+  String get shopSwitchFailed => _text(
+      'দোকান পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।',
+      'Could not switch shops. Please try again.');
+  String get shopListLoadFailed =>
+      _text('দোকানের তালিকা লোড করা যায়নি।', 'Could not load your shops.');
+  String get noShops => _text('কোনো দোকান পাওয়া যায়নি।', 'No shops found.');
+  String get retry => _text('আবার চেষ্টা করুন', 'Try again');
+
+  // bKash / Nagad QR
+  String get bkash => _text('বিকাশ', 'bKash');
+  String get nagad => _text('নগদ', 'Nagad');
+  String paymentNumberLabel(String provider) =>
+      isEnglish ? '$provider number' : '$provider নম্বর';
+  String get paymentNumberInvalid => _text(
+      'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন', 'Enter a valid 11-digit mobile number');
+  String get paymentQrEmpty => _text(
+      'নম্বর দিয়ে সংরক্ষণ করলে এখানে কিউ আর কোড দেখাবে।',
+      'Save a number to see its QR code here.');
+  String paymentQrScanHint(String provider) => isEnglish
+      ? 'Scan to get the $provider number'
+      : 'স্ক্যান করে $provider নম্বর নিন';
+  String get saved => _text('সংরক্ষণ হয়েছে।', 'Saved.');
+  String get share => _text('শেয়ার করুন', 'Share');
+  String get rocket => _text('রকেট', 'Rocket');
+  String get paymentAccountType => _text('অ্যাকাউন্টের ধরন', 'Account type');
+  String get paymentPersonal => _text('পার্সোনাল', 'Personal');
+  String get paymentMerchant => _text('মার্চেন্ট', 'Merchant');
+  String get paymentAccountNumber => _text('অ্যাকাউন্ট নম্বর', 'Account number');
+  String get paymentAccountName => _text('অ্যাকাউন্টের নাম', 'Account name');
+  String get paymentAccountNameHint =>
+      _text('যেমন: রহমান স্টোর', 'e.g. Rahman Store');
+  String get paymentRocketNumberInvalid => _text(
+      'সঠিক ১১ বা ১২ ডিজিটের রকেট নম্বর দিন',
+      'Enter a valid 11 or 12-digit Rocket number');
+  String get paymentUploadQr => _text('QR ছবি আপলোড করুন', 'Upload QR image');
+  String get paymentChangeQrImage => _text('ছবি বদলান', 'Change image');
+  String get paymentUseAutoQr =>
+      _text('অটো QR ব্যবহার করুন', 'Use generated QR');
+  String get paymentUploading => _text('আপলোড হচ্ছে...', 'Uploading...');
+  String get paymentUploadFailed => _text(
+      'ছবি আপলোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।',
+      'Could not upload the image. Check your internet and try again.');
+  String get paymentScanToPay =>
+      _text('স্ক্যান করে পেমেন্ট করুন', 'Scan to pay');
+  String get paymentQrPlaceholder => _text(
+      'অ্যাকাউন্ট নম্বর দিলে এখানে QR দেখাবে',
+      'Enter an account number to see the QR here');
+  String get paymentPrintOnReceipt =>
+      _text('রিসিপ্টে QR প্রিন্ট করুন', 'Print QR on receipt');
+  String get paymentShowOnline =>
+      _text('অনলাইন শপে দেখান', 'Show on online shop');
+  String get paymentSaveFirst => _text(
+      'শেয়ার করার আগে নম্বর দিন', 'Enter a number before sharing');
+  String get paymentQrHelpTitle => _text('কিভাবে কাজ করে', 'How it works');
+  String get paymentQrHelpBody => _text(
+      '• বিকাশ, নগদ বা রকেট বেছে নিয়ে আপনার অ্যাকাউন্ট নম্বর ও নাম দিন।\n'
+          '• নিজের মার্চেন্ট QR থাকলে তার ছবি আপলোড করুন, না থাকলে নম্বর থেকে QR তৈরি হবে।\n'
+          '• "রিসিপ্টে QR প্রিন্ট করুন" চালু থাকলে বিক্রয়ের রিসিপ্টে QR ছাপা হবে।\n'
+          '• শেয়ার করে কাস্টমারকে QR পাঠাতে পারবেন।',
+      '• Pick bKash, Nagad or Rocket and enter your account number and name.\n'
+          '• Upload your merchant QR image if you have one; otherwise a QR is made from the number.\n'
+          '• With "Print QR on receipt" on, the QR is printed on sale receipts.\n'
+          '• Share the QR to send it to customers.');
+
+  // ---- Online store settings (স্টোর সেটিংস) ----
+  String get storeSettings => _text('স্টোর সেটিংস', 'Store settings');
+  String get storeChangeCover =>
+      _text('কভার ছবি পরিবর্তন করুন', 'Change cover photo');
+  String get storeChangeLogo => _text('লোগো পরিবর্তন করুন', 'Change logo');
+  String get storeName => _text('শপের নাম', 'Shop name');
+  String get storeNameRequired =>
+      _text('শপের নাম দিন', 'Enter the shop name');
+  String get storeLink => _text('শপের লিংক', 'Shop link');
+  String get storeLinkAvailable =>
+      _text('লিংকটি ব্যবহারযোগ্য', 'This link is available');
+  String get storeLinkTaken =>
+      _text('এই লিংকটি পাওয়া যাচ্ছে না', 'This link is not available');
+  String get storeLinkInvalid => _text(
+      'ইংরেজি ছোট অক্ষর, সংখ্যা ও - দিয়ে ৩–৩০ অক্ষর',
+      '3–30 lowercase letters, digits and -');
+  String get storeLinkCheckFailed => _text(
+      'লিংক যাচাই করা যায়নি। ইন্টারনেট দেখুন।',
+      'Could not check the link. Check your internet.');
+  String get storeDescription => _text('শপের বিবরণ', 'Shop description');
+  String get storeDescriptionHint => _text(
+      'আপনার দোকান সম্পর্কে সংক্ষেপে লিখুন...',
+      'Write briefly about your shop...');
+  String get storeMobile => _text('মোবাইল নম্বর', 'Mobile number');
+  String get storeAddress => _text('ঠিকানা', 'Address');
+  String get storeFacebook =>
+      _text('ফেসবুক পেজ লিংক', 'Facebook page link');
+  String get storeDeliveryCharge => _text('ডেলিভারি চার্জ', 'Delivery charge');
+  String get storeInsideDhaka => _text('ঢাকার ভিতরে', 'Inside Dhaka');
+  String get storeOutsideDhaka => _text('ঢাকার বাইরে', 'Outside Dhaka');
+  String get storePaymentMethods => _text('পেমেন্ট মাধ্যম', 'Payment methods');
+  String get storeCod => _text('ক্যাশ অন ডেলিভারি', 'Cash on delivery');
+  String get storePaymentRequired => _text(
+      'অন্তত একটি পেমেন্ট মাধ্যম চালু রাখুন',
+      'Turn on at least one payment method');
+  String get storeKeepLive => _text('শপ চালু রাখুন', 'Keep shop live');
+  String get storeSave => _text('সেভ করুন', 'Save');
+  String get storeSaved =>
+      _text('স্টোর সেটিংস সেভ হয়েছে', 'Store settings saved');
+  String get storeSaveFailed => _text(
+      'সেভ করা যায়নি। আবার চেষ্টা করুন।', 'Could not save. Try again.');
+  String get storeLoadFailed => _text(
+      'স্টোর সেটিংস লোড করা যায়নি। ইন্টারনেট দেখুন।',
+      'Could not load store settings. Check your internet.');
+  String get storeHelpBody => _text(
+      '• শপের লিংক দিয়ে কাস্টমার আপনার অনলাইন শপে ঢুকবে।\n'
+          '• কভার ও লোগো ছবি শপের উপরে দেখাবে।\n'
+          '• ডেলিভারি চার্জ অর্ডারের সাথে যোগ হবে।\n'
+          '• "শপ চালু রাখুন" বন্ধ করলে শপটি কাস্টমার দেখতে পাবে না।',
+      '• Customers open your online shop with the shop link.\n'
+          '• The cover and logo show at the top of the shop.\n'
+          '• The delivery charge is added to orders.\n'
+          '• With "Keep shop live" off, customers cannot see the shop.');
+
   String get logoutConfirmation =>
       _text('আপনি কি লগআউট করতে চান?', 'Do you want to log out?');
   String get logoutTimeout => _text(
@@ -179,6 +400,87 @@ class AppStrings {
       );
   String get logoutFailed => _text('লগআউট করা যায়নি। আবার চেষ্টা করুন।',
       'Could not log out. Please try again.');
+
+  // Warranty (ওয়ারেন্টি)
+  String get warrantyTitle => _text('ওয়ারেন্টি', 'Warranty');
+  String get warrantyTabActive => _text('সক্রিয়', 'Active');
+  String get warrantyTabExpiringSoon => _text('শীঘ্রই শেষ', 'Expiring soon');
+  String get warrantyTabExpired => _text('মেয়াদ শেষ', 'Expired');
+  String get warrantyClaimed => _text('ক্লেইম করা', 'Claimed');
+  String get warrantyClaim => _text('ক্লেইম', 'Claim');
+  String get warrantyAdd => _text('+ ওয়ারেন্টি যুক্ত করুন', '+ Add warranty');
+  String get warrantySearchHint =>
+      _text('পণ্য, সিরিয়াল বা কাস্টমার খুঁজুন',
+          'Search product, serial or customer');
+  String get warrantySoldOn => _text('বিক্রির তারিখ', 'Sold on');
+  String get warrantyPeriod => _text('ওয়ারেন্টি', 'Warranty');
+  String get warrantyExpiresOn => _text('মেয়াদ শেষ', 'Expires');
+  String get warrantyDaysLeft => _text('দিন বাকি', 'days left');
+  String get warrantyExpiredLabel => _text('মেয়াদ শেষ হয়েছে', 'Expired');
+  String get warrantyEmpty =>
+      _text('কোনো ওয়ারেন্টি নেই', 'No warranties here');
+  String get warrantyClaimTitle => _text('ওয়ারেন্টি ক্লেইম', 'Warranty claim');
+  String get warrantyClaimNoteHint =>
+      _text('সমস্যা ও সমাধানের বিবরণ লিখুন', 'Describe the issue and fix');
+  String get warrantyPreviousClaims => _text('আগের ক্লেইম', 'Earlier claims');
+  String get warrantyClaimSaved =>
+      _text('ক্লেইম সংরক্ষণ হয়েছে', 'Claim saved');
+  String get warrantySaved =>
+      _text('ওয়ারেন্টি যুক্ত হয়েছে', 'Warranty added');
+  String get warrantySerial => _text('সিরিয়াল / IMEI', 'Serial / IMEI');
+  String get warrantyCustomerName => _text('কাস্টমারের নাম', 'Customer name');
+  String get warrantyCustomerPhone => _text('মোবাইল নম্বর', 'Mobile number');
+  String get warrantyDuration => _text('মেয়াদ', 'Duration');
+  String get save => _text('সংরক্ষণ করুন', 'Save');
+  String get optional => _text('ঐচ্ছিক', 'optional');
+
+  // Marketing (মার্কেটিং)
+  String get marketingTitle => _text('মার্কেটিং', 'Marketing');
+  String get marketingTabSms => _text('এস এম এস', 'SMS');
+  String get marketingTabHistory => _text('ম্যাসেজ হিস্টোরি', 'Message history');
+  String get smsRemaining => _text('এসএমএস অবশিষ্ট', 'SMS left');
+  String get buySms => _text('এসএমএস কিনুন', 'Buy SMS');
+  String get minutesRemaining => _text('মিনিট অবশিষ্ট', 'Minutes left');
+  String get buyMinutes => _text('মিনিট কিনুন', 'Buy minutes');
+  String get mobileNumber => _text('মোবাইল নম্বর', 'Mobile number');
+  String get pickNumbers => _text('নম্বর নির্বাচন করুন', 'Pick numbers');
+  String get recipientCustomers => _text('কাস্টমার', 'Customers');
+  String get recipientEmployees => _text('কর্মচারী', 'Employees');
+  String get recipientSuppliers => _text('সাপ্লায়ার', 'Suppliers');
+  String get recipientPhonebook => _text('ফোনবুক', 'Phonebook');
+  String get templateDueReminder => _text('বাকি রিমাইন্ডার', 'Due reminder');
+  String get templateNewOffer => _text('নতুন অফার', 'New offer');
+  String get templateEid => _text('ঈদ শুভেচ্ছা', 'Eid greetings');
+  String get messageHint => _text('আপনার ম্যাসেজ লিখুন', 'Write your message');
+  String get characters => _text('ক্যারেক্টার', 'characters');
+  String get smsUnit => _text('ম্যাসেজ', 'SMS');
+  String get sendVoiceMessage => _text('ভয়েস ম্যাসেজ পাঠান', 'Send voice message');
+  String get sendMessage => _text('ম্যাসেজ পাঠান', 'Send message');
+  String get soonAvailable => _text('শীঘ্রই আসছে', 'Coming soon');
+  String get invalidMobileNumber =>
+      _text('সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)', 'Enter a valid mobile number (01XXXXXXXXX)');
+  String get noRecipients => _text('কমপক্ষে একজন প্রাপক বাছাই করুন', 'Pick at least one recipient');
+  String get emptyMessage => _text('ম্যাসেজ লিখুন', 'Write a message');
+  String get selectAll => _text('সবাই', 'All');
+  String get done => _text('ঠিক আছে', 'Done');
+  String get searchNameOrNumber => _text('নাম বা নম্বর দিয়ে খুঁজুন', 'Search name or number');
+  String get noContactsWithPhone =>
+      _text('মোবাইল নম্বরসহ কোনো কন্টাক্ট নেই', 'No contacts with a mobile number');
+  String get contactsPermissionDenied =>
+      _text('ফোনবুক দেখার অনুমতি দেওয়া হয়নি', 'Contacts permission was not granted');
+  String get selectedRecipients => _text('বাছাই করা প্রাপক', 'Selected recipients');
+  String get confirmSendTitle => _text('ম্যাসেজ পাঠাবেন?', 'Send message?');
+  String get notEnoughSms => _text('পর্যাপ্ত এসএমএস নেই', 'Not enough SMS');
+  String get sending => _text('পাঠানো হচ্ছে...', 'Sending...');
+  String get noSmsHistory => _text('এখনো কোনো ম্যাসেজ পাঠানো হয়নি', 'No messages sent yet');
+  String get smsHistoryLoadFailed =>
+      _text('ম্যাসেজ হিস্টোরি লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।', 'Could not load message history. Check your internet connection.');
+  String get smsSent => _text('পাঠানো হয়েছে', 'Sent');
+  String get smsFailed => _text('ব্যর্থ', 'Failed');
+  String get buySmsTitle => _text('এসএমএস কিনুন', 'Buy SMS');
+  String get pendingRequest => _text('পেন্ডিং অনুরোধ', 'Pending request');
+  String get smsPackFootnote => _text(
+      'আপনার পেমেন্ট যাচাই হওয়ার পর এসএমএস যোগ হবে।', 'SMS are added once your payment is verified.');
 
   // Stock history (স্টকের ইতিহাস)
   String get stockHistoryTitle => _text('স্টকের ইতিহাস', 'Stock history');

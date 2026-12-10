@@ -1,10 +1,11 @@
+import 'package:wavezly/services/business_profile_service.dart';
 import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 import 'package:wavezly/config/database_config.dart';
 import 'package:wavezly/config/supabase_config.dart';
 import 'package:wavezly/services/customer_service.dart';
 import 'package:wavezly/services/expense_service.dart';
-import 'package:wavezly/services/product_service.dart';
+import 'package:wavezly/sync/sync_service.dart';
 
 class DashboardSummary {
   final double balance;
@@ -36,38 +37,14 @@ class DashboardService {
   static const String _lastBackupTimeKey = 'last_successful_backup_at';
 
   final _supabase = SupabaseConfig.client;
-  final _productService = ProductService();
   final _customerService = CustomerService();
 
-  /// Offline-first: returns local summary immediately, then refreshes from remote
+  /// Local summary (instant, no network). Saves it to the persistent cache.
+  /// Call [refreshFromServer] afterwards to pull the latest server data.
   Future<DashboardSummary> getSummaryOfflineFirst() async {
-    try {
-      // Try local first
-      final localSummary = await getSummaryLocal();
-
-      // Save to persistent cache for future instant loads
-      await _saveCachedSummary(localSummary);
-
-      // Attempt remote refresh in background (don't wait)
-      _refreshRemoteInBackground();
-
-      return localSummary;
-    } catch (e) {
-      print('Local summary failed, falling back to remote: $e');
-      // Fallback to remote if local fails
-      return await getSummaryRemote();
-    }
-  }
-
-  Future<void> _refreshRemoteInBackground() async {
-    try {
-      final remoteSummary = await getSummaryRemote();
-      // Update persistent cache with latest remote data
-      await _saveCachedSummary(remoteSummary);
-    } catch (e) {
-      print('Background remote refresh failed: $e');
-      // Silent fail - local data still valid
-    }
+    final localSummary = await getSummaryLocal();
+    await _saveCachedSummary(localSummary);
+    return localSummary;
   }
 
   /// Get summary from local SQLite database (instant)
@@ -90,6 +67,7 @@ class DashboardService {
         SELECT COALESCE(SUM(total_amount), 0) as total
         FROM sales
         WHERE user_id = ?
+        AND deleted_at IS NULL
         AND created_at >= ?
       ''', [userId, startOfDay.toIso8601String()]);
       final todaySales = (todaySalesResult.first['total'] as num).toDouble();
@@ -99,31 +77,25 @@ class DashboardService {
         SELECT COALESCE(SUM(total_amount), 0) as total
         FROM sales
         WHERE user_id = ?
+        AND deleted_at IS NULL
         AND created_at >= ?
       ''', [userId, startOfMonth.toIso8601String()]);
       final monthSales = (monthSalesResult.first['total'] as num).toDouble();
 
-      // Query 3: Customer balance summary (to_receive - to_give)
-      final customerBalanceResult = await db.rawQuery('''
-        SELECT
-          COALESCE(SUM(CASE WHEN transaction_type = 'to_receive' THEN amount ELSE 0 END), 0) as to_receive,
-          COALESCE(SUM(CASE WHEN transaction_type = 'to_give' THEN amount ELSE 0 END), 0) as to_give
-        FROM customer_transactions
-        WHERE user_id = ?
-      ''', [userId]);
-
-      final toReceive =
-          (customerBalanceResult.first['to_receive'] as num).toDouble();
-      final toGive = (customerBalanceResult.first['to_give'] as num).toDouble();
+      // Dues: same source as the Due ledger screen (customers.total_due).
+      // toReceive = পাবো (credit given to customers), toGive = দিবো.
+      final customerSummary = await _customerService.getSummary();
+      final toReceive = customerSummary['toReceive'] ?? 0.0;
+      final toGive = customerSummary['toGive'] ?? 0.0;
       final balance = toReceive - toGive;
 
-      // Query 4: Stock count
+      // Stock: total quantity, same as "মোট মজুদ" on the Stock screen.
       final stockCountResult = await db.rawQuery('''
-        SELECT COUNT(*) as count
+        SELECT COALESCE(SUM(COALESCE(quantity, 0)), 0) as total
         FROM products
-        WHERE user_id = ?
+        WHERE user_id = ? AND deleted_at IS NULL
       ''', [userId]);
-      final stockCount = (stockCountResult.first['count'] as num).toInt();
+      final stockCount = (stockCountResult.first['total'] as num).round();
 
       // Query 5: Shop name from app_settings
       final shopNameResult = await db.query(
@@ -137,11 +109,9 @@ class DashboardService {
           ? shopNameResult.first['value'] as String?
           : null;
 
-      // Note: Expenses are stored in separate 'expenses' table (Supabase only)
-      // For local offline mode, expenses will be 0 until expenses table is synced locally
-      // This is acceptable as sales/balance data is more critical for offline operation
-      final todayExpenses = 0.0;
-      final monthExpenses = 0.0;
+      // Expenses: same local source as the expense screen.
+      final todayExpenses = await _getTodayExpenses();
+      final monthExpenses = await _getMonthExpenses();
 
       return DashboardSummary(
         balance: balance,
@@ -149,7 +119,7 @@ class DashboardService {
         monthSales: monthSales,
         todayExpenses: todayExpenses,
         monthExpenses: monthExpenses,
-        duesGiven: toGive,
+        duesGiven: toReceive,
         stockCount: stockCount,
         shopName: shopName,
         lastBackupTime: lastBackupTime,
@@ -160,115 +130,35 @@ class DashboardService {
     }
   }
 
-  /// Get summary from Supabase (remote, requires network)
-  Future<DashboardSummary> getSummaryRemote() async {
+  /// Pull the latest data from the server into local SQLite, then recompute
+  /// the summary with the same queries as [getSummaryLocal]. Requires network;
+  /// when the pull cannot run the local figures are returned unchanged.
+  Future<DashboardSummary> refreshFromServer() async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) {
       return _emptySummary();
     }
 
-    // Get shop name from user_business_profiles
-    String? shopName;
     try {
-      final businessProfile = await _supabase
-          .from('user_business_profiles')
-          .select('shop_name')
-          .eq('user_id', userId)
-          .maybeSingle();
-
-      shopName = businessProfile?['shop_name'];
-
-      // Cache shop name locally for offline access
+      final shopName = await BusinessProfileService.instance
+          .fetchActiveShopName()
+          .timeout(const Duration(seconds: 10));
       if (shopName != null) {
         await _cacheShopName(shopName);
       }
     } catch (e) {
       print('Failed to fetch shop name: $e');
-      // Continue with null shopName if fetch fails
     }
 
-    // Get customer summary (balance calculation)
-    final customerSummary = await _customerService.getSummary();
-    final balance = customerSummary['netTotal'] ?? 0.0;
-    final duesGiven = customerSummary['toGive'] ?? 0.0;
-    final lastBackupTime = await getLastBackupTime();
+    try {
+      await SyncService().syncAll().timeout(const Duration(seconds: 30));
+    } catch (e) {
+      print('Dashboard sync failed: $e');
+    }
 
-    // Get stock count
-    final products = await _productService.getProducts();
-    final stockCount = products.length;
-
-    // Get today's sales
-    final todaySales = await _getTodaySales();
-
-    // Get monthly sales
-    final monthSales = await _getMonthSales();
-
-    // Today's expenses (placeholder - can be expanded)
-    final todayExpenses = await _getTodayExpenses();
-
-    // Monthly expenses (placeholder - can be expanded)
-    final monthExpenses = await _getMonthExpenses();
-
-    final summary = DashboardSummary(
-      balance: balance,
-      todaySales: todaySales,
-      monthSales: monthSales,
-      todayExpenses: todayExpenses,
-      monthExpenses: monthExpenses,
-      duesGiven: duesGiven,
-      stockCount: stockCount,
-      lastBackupTime: lastBackupTime,
-      shopName: shopName,
-    );
-
-    // Save to persistent cache for instant future loads
+    final summary = await getSummaryLocal();
     await _saveCachedSummary(summary);
-
     return summary;
-  }
-
-  Future<double> _getTodaySales() async {
-    try {
-      final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day);
-      final endOfDay = startOfDay.add(const Duration(days: 1));
-
-      final response = await _supabase
-          .from('sales')
-          .select('total_amount')
-          .gte('created_at', startOfDay.toIso8601String())
-          .lt('created_at', endOfDay.toIso8601String());
-
-      double total = 0.0;
-      for (var sale in response as List) {
-        total += (sale['total_amount'] as num?)?.toDouble() ?? 0.0;
-      }
-      return total;
-    } catch (e) {
-      return 0.0;
-    }
-  }
-
-  Future<double> _getMonthSales() async {
-    try {
-      final now = DateTime.now();
-      final startOfMonth = DateTime(now.year, now.month, 1);
-      final endOfMonth = DateTime(now.year, now.month + 1, 1);
-
-      final response = await _supabase
-          .from('sales')
-          .select('total_amount')
-          .gte('created_at', startOfMonth.toIso8601String())
-          .lt('created_at', endOfMonth.toIso8601String());
-
-      double total = 0.0;
-      for (var sale in response as List) {
-        total += (sale['total_amount'] as num?)?.toDouble() ?? 0.0;
-      }
-      return total;
-    } catch (e) {
-      return 0.0;
-    }
   }
 
   Future<double> _getTodayExpenses() async {

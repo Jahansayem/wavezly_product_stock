@@ -1,9 +1,13 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../config/database_config.dart';
 import '../config/supabase_config.dart';
+import 'app_lock_service.dart';
+import 'business_profile_service.dart';
 import '../sync/sync_service.dart';
 import '../sync/realtime_service.dart';
 import '../database/dao/product_dao.dart';
 import 'billing_access_service.dart';
+import 'permission_service.dart';
 import 'notification_service.dart';
 
 class AuthService {
@@ -48,6 +52,7 @@ class AuthService {
       SyncService().dispose();  // Stop periodic timer
       ProductDao().dispose();   // Close stream controllers
       BillingAccessService.instance.clear();
+      PermissionService.instance.clear();
 
       // OneSignal logout (non-blocking, ignore failures)
       NotificationService.logoutUser().catchError((e) {
@@ -55,6 +60,16 @@ class AuthService {
       });
     } catch (e) {
       print('Cleanup error (non-critical): $e');
+    }
+
+    // Forget the shop choice and app-lock session; the next account opens
+    // the default database file.
+    try {
+      AppLockService.instance.resetSession();
+      await BusinessProfileService.instance.clear();
+      await DatabaseConfig.switchBusiness();
+    } catch (e) {
+      print('Shop reset on logout failed (non-critical): $e');
     }
 
     // Supabase signout with 5-second timeout

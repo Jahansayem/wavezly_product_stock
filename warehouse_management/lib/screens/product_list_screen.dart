@@ -1,3 +1,4 @@
+import 'package:wavezly/functions/recycle_bin_confirm_dialog.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -158,24 +159,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
               title: Text('মুছে ফেলুন', style: GoogleFonts.anekBangla()),
               onTap: () async {
                 Navigator.pop(context);
-                final confirm = await showDialog<bool>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title:
-                        Text('নিশ্চিত করুন', style: GoogleFonts.anekBangla()),
-                    content: Text('এই পণ্যটি মুছে ফেলতে চান?',
-                        style: GoogleFonts.anekBangla()),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context, false),
-                        child: Text('না', style: GoogleFonts.anekBangla()),
-                      ),
-                      TextButton(
-                        onPressed: () => Navigator.pop(context, true),
-                        child: Text('হ্যাঁ', style: GoogleFonts.anekBangla()),
-                      ),
-                    ],
-                  ),
+                final confirm = await confirmMoveToRecycleBin(
+                  context,
+                  what: 'এই পণ্যটি',
                 );
                 if (confirm == true && product.id != null) {
                   await _productService.deleteProduct(product.id!);
@@ -539,6 +525,12 @@ class _ProductListScreenState extends State<ProductListScreen> {
         barcode: result.barcode,
         stockAlertEnabled: result.stockAlertEnabled,
         minStockLevel: result.minStockLevel,
+        warrantyEnabled: result.warrantyEnabled &&
+            (result.warrantyDuration ?? 0) > 0,
+        warrantyDuration: result.warrantyDuration,
+        warrantyUnit: result.warrantyUnit?.name,
+        serialNumber: result.serialNumber,
+        sellOnline: result.sellOnline,
       );
 
       // Persist to database with image file

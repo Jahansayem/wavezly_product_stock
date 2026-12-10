@@ -1,3 +1,5 @@
+import 'package:wavezly/services/currency_settings.dart';
+
 class NumberFormatter {
   // Bengali to English digit mapping
   static const Map<String, String> _bengaliToEnglishMap = {
@@ -73,27 +75,28 @@ class NumberFormatter {
     return englishToBengali(number.toString());
   }
 
-  /// Format currency with ৳ symbol and Bengali digits (with decimals)
-  /// Example: 1234.56 → "৳১,২৩৪.৫৬"
-  static String formatCurrency(double amount) {
-    // Format with thousand separators and 2 decimal places
-    final parts = amount.toStringAsFixed(2).split('.');
-    final integerPart = parts[0];
-    final decimalPart = parts.length > 1 ? parts[1] : '00';
+  /// Format currency with ৳ symbol and Bengali digits.
+  ///
+  /// Decimal places come from the user's দশমিক পয়েন্ট setting
+  /// ([CurrencySettings.decimals], 0/1/2, default 2) unless [decimals] is
+  /// given. Example (2 decimals): 1234.56 → "৳১,২৩৪.৫৬"
+  static String formatCurrency(double amount, {int? decimals}) {
+    final places = (decimals ?? CurrencySettings.decimals.value).clamp(0, 2);
+    final isNegative = amount < 0;
+    final parts = amount.abs().toStringAsFixed(places).split('.');
+    final grouped = _groupThousands(parts[0]);
+    final withDecimals =
+        places > 0 && parts.length > 1 ? '$grouped.${parts[1]}' : grouped;
+    return '৳${isNegative ? '-' : ''}${englishToBengali(withDecimals)}';
+  }
 
-    // Add thousand separators
-    String formatted = '';
-    int count = 0;
-    for (int i = integerPart.length - 1; i >= 0; i--) {
-      if (count > 0 && count % 3 == 0) {
-        formatted = ',$formatted';
-      }
-      formatted = '${integerPart[i]}$formatted';
-      count++;
+  static String _groupThousands(String digits) {
+    final buffer = StringBuffer();
+    for (int i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(',');
+      buffer.write(digits[i]);
     }
-
-    final withDecimals = '$formatted.$decimalPart';
-    return '৳${englishToBengali(withDecimals)}';
+    return buffer.toString();
   }
 
   /// Format currency with ৳ symbol and Bengali digits (integer only)

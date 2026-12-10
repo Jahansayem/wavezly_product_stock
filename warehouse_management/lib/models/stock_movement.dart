@@ -5,6 +5,10 @@ class StockMovementType {
   static const String saleReturn = 'return';
   static const String adjustment = 'adjustment';
   static const String opening = 'opening';
+
+  /// Stock reversed or re-applied when a sale or purchase moves into or out
+  /// of the recycle bin.
+  static const String recycleBin = 'recycle_bin';
 }
 
 /// Quantity of one product before and after a stock write.

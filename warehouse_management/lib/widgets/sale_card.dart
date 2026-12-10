@@ -14,10 +14,14 @@ class SaleCard extends StatelessWidget {
   final Sale sale;
   final VoidCallback? onTap;
 
+  /// Shows a print button that prints the sale's receipt.
+  final VoidCallback? onPrint;
+
   const SaleCard({
     Key? key,
     required this.sale,
     this.onTap,
+    this.onPrint,
   }) : super(key: key);
 
   @override
@@ -191,14 +195,40 @@ class SaleCard extends StatelessWidget {
                       ],
                     ),
 
-                    // Right: Formatted display date
-                    Text(
-                      DateFormat('dd-MMM-yyyy HH:mm').format(sale.saleDate ?? sale.createdAt ?? DateTime.now()),
-                      style: GoogleFonts.anekBangla(
-                        fontSize: 12,
-                        color: ColorPalette.gray500,
+                    // Right: Print receipt
+                    if (onPrint != null)
+                      InkWell(
+                        onTap: onPrint,
+                        borderRadius: BorderRadius.circular(6),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.print_outlined,
+                                  size: 16, color: ColorPalette.blue600),
+                              const SizedBox(width: 4),
+                              Text(
+                                'প্রিন্ট',
+                                style: GoogleFonts.anekBangla(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: ColorPalette.blue600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    else
+                      Text(
+                        DateFormat('dd-MMM-yyyy HH:mm').format(sale.saleDate ?? sale.createdAt ?? DateTime.now()),
+                        style: GoogleFonts.anekBangla(
+                          fontSize: 12,
+                          color: ColorPalette.gray500,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ],

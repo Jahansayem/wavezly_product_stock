@@ -2,6 +2,8 @@ import 'package:uuid/uuid.dart';
 import '../models/sale.dart';
 import '../models/sale_item.dart';
 import '../models/cart_item.dart';
+import '../models/warranty.dart';
+import '../services/warranty_service.dart';
 import '../database/dao/sale_dao.dart';
 import '../database/dao/sale_item_dao.dart';
 import '../services/billing_access_service.dart';
@@ -9,6 +11,7 @@ import '../sync/sync_service.dart';
 import '../sync/connectivity_service.dart';
 import '../config/supabase_config.dart';
 import '../config/sync_config.dart';
+import '../services/soft_delete_service.dart';
 
 class SalesRepository {
   final SaleDao _saleDao = SaleDao();
@@ -65,7 +68,14 @@ class SalesRepository {
   }
 
   // WRITE: Process sale - save locally + queue sync
-  Future<String> processSale(Sale sale, List<CartItem> cartItems) async {
+  /// [warranties] are created after the sale is saved; [warrantyCustomerId]
+  /// links them to the customer chosen at checkout.
+  Future<String> processSale(
+    Sale sale,
+    List<CartItem> cartItems, {
+    List<WarrantyDraft> warranties = const [],
+    String? warrantyCustomerId,
+  }) async {
     try {
       await BillingAccessService.instance.ensureCanWrite();
       final userId = _userId;
@@ -140,6 +150,18 @@ class SalesRepository {
         );
       }
 
+      // Warranties for the sold units (best-effort, never fails the sale)
+      if (warranties.isNotEmpty) {
+        await WarrantyService().createForSale(
+          saleId: sale.id!,
+          soldAt: sale.createdAt!,
+          drafts: warranties,
+          customerId: warrantyCustomerId,
+          customerName: sale.customerName,
+          customerPhone: sale.customerPhone,
+        );
+      }
+
       // Trigger immediate sync if online
       if (await _connectivity.checkOnline()) {
         print('🌐 [SalesRepository] Online - triggering immediate sync');
@@ -182,7 +204,9 @@ class SalesRepository {
         customerPhone: customerMobile,
         profitMargin: profitMargin,
         productDetails: productDetails,
-        receiptSmsSent: receiptSmsEnabled,
+        // True only once the receipt SMS was actually sent
+        // (markReceiptSmsSent); the toggle alone does not send anything.
+        receiptSmsSent: false,
         saleDate: saleDate ?? DateTime.now(),
         photoUrl: photoUrl,
         paymentMethod: 'cash',
@@ -254,29 +278,17 @@ class SalesRepository {
     }
   }
 
-  // Delete sale
-  Future<void> deleteSale(String id) async {
-    try {
-      await BillingAccessService.instance.ensureCanWrite();
-      // Delete from local database (cascade will handle items)
-      await _saleDao.deleteSale(id);
-
-      // Queue for sync
-      await _syncService.queueOperation(
-        operation: SyncConfig.operationDelete,
-        tableName: 'sales',
-        recordId: id,
-      );
-
-      // Trigger immediate sync if online
-      if (await _connectivity.checkOnline()) {
-        _syncService.syncNow();
-      }
-    } catch (e) {
-      print('Error deleting sale: $e');
-      rethrow;
-    }
+  /// Records that the receipt SMS of [id] was sent.
+  Future<void> markReceiptSmsSent(String id) async {
+    final sale = await _saleDao.getSaleById(id);
+    if (sale == null || sale.receiptSmsSent) return;
+    sale.receiptSmsSent = true;
+    await updateSale(id, sale);
   }
+
+  // Delete sale
+  /// Moves the sale to the recycle bin and puts its goods back into stock.
+  Future<void> deleteSale(String id) => SoftDeleteService().softDeleteSale(id);
 
   // ============================================================================
   // SALE ITEM OPERATIONS: Offline-first

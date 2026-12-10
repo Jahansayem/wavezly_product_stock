@@ -1,8 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-const ONESIGNAL_APP_ID = "38885689-4f43-4d42-8c17-cbcd852fba07";
-const ONESIGNAL_API_KEY = "os_v2_app_hcefnckpingufdaxzpgykl52a73j2oqrgheuornroyyjekrzhadtyfzslssya7xxpohlvuctv6sn6iufh5h3u4mkaftvakce6iv2maq";
+const ONESIGNAL_APP_ID = Deno.env.get("ONESIGNAL_APP_ID") ??
+  "38885689-4f43-4d42-8c17-cbcd852fba07";
+// Set with: supabase secrets set ONESIGNAL_REST_API_KEY=...
+const ONESIGNAL_API_KEY = Deno.env.get("ONESIGNAL_REST_API_KEY") ?? "";
 
 serve(async (req) => {
   try {

@@ -185,7 +185,7 @@ class CustomerDao extends BaseDao<Customer> {
 
       final results = await db.query(
         tableName,
-        where: 'user_id = ?',
+        where: 'user_id = ? AND deleted_at IS NULL',
         whereArgs: [userId],
         orderBy: 'name ASC',
       );
@@ -219,7 +219,7 @@ class CustomerDao extends BaseDao<Customer> {
   Future<List<Customer>> searchCustomers(String userId, String query) async {
     final results = await _db.query(
       tableName,
-      where: 'user_id = ? AND (name LIKE ? OR phone LIKE ?)',
+      where: 'user_id = ? AND deleted_at IS NULL AND (name LIKE ? OR phone LIKE ?)',
       whereArgs: [userId, '%$query%', '%$query%'],
       orderBy: 'name ASC',
     );
@@ -229,7 +229,7 @@ class CustomerDao extends BaseDao<Customer> {
 
   // Get customers by filter
   Future<List<Customer>> getCustomersByFilter(String userId, String? filter) async {
-    String whereClause = 'user_id = ?';
+    String whereClause = 'user_id = ? AND deleted_at IS NULL';
     List<dynamic> whereArgs = [userId];
 
     if (filter == 'receive') {

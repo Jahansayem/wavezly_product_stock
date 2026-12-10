@@ -5,7 +5,12 @@ import 'package:wavezly/services/customer_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 
 class NewCustomerPage extends StatefulWidget {
-  const NewCustomerPage({Key? key}) : super(key: key);
+  /// Contact type selected when the page opens: 'customer', 'supplier' or
+  /// 'employee'.
+  final String initialType;
+
+  const NewCustomerPage({Key? key, this.initialType = 'customer'})
+      : super(key: key);
 
   @override
   _NewCustomerPageState createState() => _NewCustomerPageState();
@@ -14,6 +19,14 @@ class NewCustomerPage extends StatefulWidget {
 class _NewCustomerPageState extends State<NewCustomerPage> {
   final Customer newCustomer = Customer();
   final CustomerService _customerService = CustomerService();
+
+  @override
+  void initState() {
+    super.initState();
+    const types = ['customer', 'supplier', 'employee'];
+    newCustomer.customerType =
+        types.contains(widget.initialType) ? widget.initialType : 'customer';
+  }
 
   @override
   Widget build(BuildContext context) {

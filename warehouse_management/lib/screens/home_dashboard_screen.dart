@@ -1,27 +1,39 @@
+import 'dart:async';
+
+import 'package:wavezly/screens/recycle_bin_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:wavezly/screens/bakirkhata.dart';
 import 'package:wavezly/screens/cashbox_screen_v2.dart';
 import 'package:wavezly/screens/expiry_handling_screen.dart';
 import 'package:wavezly/screens/expense_management_screen_v3.dart';
-import 'package:wavezly/screens/help_support_screen.dart';
+import 'package:wavezly/screens/contacts/contacts_screen.dart';
 import 'package:wavezly/screens/notifications_screen.dart';
+import 'package:wavezly/screens/printer/printer_screen.dart';
 import 'package:wavezly/screens/product_list_screen.dart';
 import 'package:wavezly/screens/purchase_book_screen.dart';
 import 'package:wavezly/screens/reports_page.dart';
 import 'package:wavezly/screens/sales_book_screen.dart';
+import 'package:wavezly/screens/sales_screen.dart';
 import 'package:wavezly/screens/select_product_buying_screen.dart';
 import 'package:wavezly/screens/settings_page.dart';
 import 'package:wavezly/screens/stock_book_screen_v2.dart';
+import 'package:wavezly/screens/subscription_screen.dart';
 import 'package:wavezly/screens/user_list_screen_v1.dart';
+import 'package:wavezly/models/app_permission.dart';
 import 'package:wavezly/services/dashboard_service.dart';
+import 'package:wavezly/services/permission_service.dart';
 import 'package:wavezly/services/local_notification_cache_service.dart';
+import 'package:wavezly/sync/connectivity_service.dart';
 import 'package:wavezly/sync/sync_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
+import 'package:wavezly/utils/support_launcher.dart';
 import 'package:wavezly/widgets/gradient_app_bar.dart';
+import 'package:wavezly/widgets/permission_gate.dart';
+import 'package:wavezly/screens/warranty/warranty_list_screen.dart';
+import 'package:wavezly/screens/marketing/marketing_screen.dart';
 
 // ============================================================================
 // Stitch Design Colors - #26A69A primary, Yellow offer banner
@@ -54,10 +66,39 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
   bool _isDayView = true;
   String? _shopName;
   int _badgeRefreshToken = 0; // Token to trigger badge refresh
+  StreamSubscription<void>? _dashboardRefreshSub;
+  bool _isRefreshingFromServer = false;
+
+  void _onAccessChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _showNoPermission() {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          margin: _snackBarMargin,
+          backgroundColor: ColorPalette.gray800,
+          duration: const Duration(seconds: 2),
+          content: Text(
+            'এই ফিচারে আপনার অনুমতি নেই',
+            style: GoogleFonts.anekBangla(color: Colors.white),
+          ),
+        ),
+      );
+  }
 
   @override
   void initState() {
     super.initState();
+    PermissionService.instance.accessNotifier.addListener(_onAccessChanged);
+
+    // Sync pulls and realtime changes update local data: recompute the
+    // figures from local SQLite (no new sync, so this cannot loop).
+    _dashboardRefreshSub =
+        _syncService.onDashboardRefresh.listen((_) => _reloadLocalSummary());
 
     // Initialize shop name from initial value or preloaded summary
     _shopName = widget.initialShopName ?? widget.initialSummary?.shopName;
@@ -105,30 +146,115 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     }
   }
 
+  @override
+  void dispose() {
+    PermissionService.instance.accessNotifier
+        .removeListener(_onAccessChanged);
+    _dashboardRefreshSub?.cancel();
+    super.dispose();
+  }
+
+  void _applySummary(DashboardSummary summary) {
+    if (!mounted) return;
+    setState(() {
+      _summary = summary;
+      _isLoading = false;
+      if (summary.shopName != null) {
+        _shopName = summary.shopName;
+      }
+    });
+  }
+
+  /// Recompute from local SQLite only.
+  Future<void> _reloadLocalSummary() async {
+    try {
+      _applySummary(await _dashboardService.getSummary());
+    } catch (e) {
+      print('Dashboard local reload error: $e');
+    }
+  }
+
+  /// Pull from the server, then show the refreshed figures.
+  Future<void> _refreshFromServer() async {
+    if (_isRefreshingFromServer) return;
+    _isRefreshingFromServer = true;
+    try {
+      _applySummary(await _dashboardService.refreshFromServer());
+    } catch (e) {
+      print('Dashboard server refresh error: $e');
+    } finally {
+      _isRefreshingFromServer = false;
+    }
+  }
+
   Future<void> _loadDashboardData({bool silent = false}) async {
     if (!silent) {
       setState(() => _isLoading = true);
     }
 
     try {
-      // getSummary now uses offline-first approach (returns local immediately)
-      final summary = await _dashboardService.getSummary();
-      if (mounted) {
-        setState(() {
-          _summary = summary;
-          _isLoading = false;
-          // Update shop name if available in summary
-          if (summary.shopName != null) {
-            _shopName = summary.shopName;
-          }
-        });
-      }
+      // Local figures first (instant), then the server refresh updates the UI.
+      _applySummary(await _dashboardService.getSummary());
     } catch (e) {
       print('Dashboard load error: $e');
       if (mounted) {
         setState(() => _isLoading = false);
       }
     }
+
+    unawaited(_refreshFromServer());
+  }
+
+  // Keeps home snackbars above the bottom nav bar.
+  static const EdgeInsets _snackBarMargin = EdgeInsets.fromLTRB(16, 0, 16, 16);
+
+  void _showComingSoon(String label) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          margin: _snackBarMargin,
+          backgroundColor: ColorPalette.nileBlue,
+          duration: const Duration(seconds: 2),
+          content: Text(
+            '$label শীঘ্রই আসছে',
+            style: GoogleFonts.anekBangla(color: Colors.white),
+          ),
+        ),
+      );
+  }
+
+  void _showBackupMessage(
+    String message, {
+    bool isError = false,
+    bool withRetry = false,
+  }) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          margin: _snackBarMargin,
+          backgroundColor:
+              isError ? ColorPalette.red500 : ColorPalette.nileBlue,
+          duration: Duration(seconds: withRetry ? 6 : 3),
+          // Auto-dismiss even with the retry action (it would otherwise stay).
+          persist: false,
+          content: Text(
+            message,
+            style: GoogleFonts.anekBangla(color: Colors.white),
+          ),
+          action: withRetry
+              ? SnackBarAction(
+                  label: 'আবার চেষ্টা করুন',
+                  textColor: Colors.white,
+                  onPressed: _handleDataBackup,
+                )
+              : null,
+        ),
+      );
   }
 
   String _formatBengaliNumber(double number) {
@@ -141,44 +267,39 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     return number < 0 ? '-$formatted' : formatted;
   }
 
-  Future<void> _launchWhatsApp() async {
-    final phoneNumber = '8801707346634'; // Bangladesh number
-    final whatsappUrl = Uri.parse('https://wa.me/$phoneNumber');
+  Future<void> _openPurchase() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+          builder: (_) => const PermissionGate(
+              permission: AppPermission.purchase,
+              child: SelectProductBuyingScreen())),
+    );
+    if (mounted) _reloadLocalSummary();
+  }
 
-    try {
-      if (await canLaunchUrl(whatsappUrl)) {
-        await launchUrl(
-          whatsappUrl,
-          mode: LaunchMode.externalApplication,
-        );
-      } else {
-        // Show error if WhatsApp cannot be opened
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'WhatsApp খুলতে পারছে না। অনুগ্রহ করে নিশ্চিত করুন WhatsApp ইন্সটল করা আছে।',
-                style: GoogleFonts.anekBangla(),
-              ),
-              backgroundColor: ColorPalette.red500,
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      // Show error message
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'একটি সমস্যা হয়েছে: $e',
-              style: GoogleFonts.anekBangla(),
-            ),
-            backgroundColor: ColorPalette.red500,
+  int _salesSessionToken = 0;
+
+  Future<void> _openSell() async {
+    _salesSessionToken++;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (routeContext) => PermissionGate(
+          permission: AppPermission.sell,
+          child: SalesScreen(
+            onBackPressed: () => Navigator.of(routeContext).maybePop(),
+            onSaleCompleted: _reloadLocalSummary,
+            salesSessionToken: _salesSessionToken,
           ),
-        );
-      }
-    }
+        ),
+      ),
+    );
+    if (mounted) _reloadLocalSummary();
+  }
+
+  Future<void> _launchWhatsApp() async {
+    await SupportLauncher.openSupportChat(context);
   }
 
   String? _formatBackupTimestamp(String? rawTimestamp) {
@@ -192,61 +313,87 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     }
 
     final formatted = DateFormat('dd MMM, hh:mm a').format(parsed);
-    return 'Last backup: ${NumberFormatter.englishToBengali(formatted)}';
+    return 'শেষ ব্যাকআপ: ${NumberFormatter.englishToBengali(formatted)}';
   }
 
   Future<void> _handleDataBackup() async {
     if (_isBackingUp) return;
-
-    final status = await _syncService.getSyncStatus();
-    final legacyQueueCount = status['legacy_pending'] as int? ?? 0;
-    if ((status['is_syncing'] as bool? ?? false) && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Sync is already running. Please wait.'),
-        ),
-      );
-      return;
-    }
-
     setState(() => _isBackingUp = true);
 
-    final result = await _syncService.backupAllData();
-    if (!mounted) return;
+    try {
+      // Real reachability check: an interface being up is not enough.
+      if (!await ConnectivityService().hasInternet()) {
+        _showBackupMessage(
+          'ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করুন।',
+          isError: true,
+          withRetry: true,
+        );
+        return;
+      }
 
-    setState(() => _isBackingUp = false);
+      final status = await _syncService.getSyncStatus();
+      if (status['is_syncing'] as bool? ?? false) {
+        _showBackupMessage(
+          'ডাটা সিঙ্ক চলছে। একটু পরে আবার চেষ্টা করুন।',
+          withRetry: true,
+        );
+        return;
+      }
 
-    if (!result.success) {
-      final message = result.error == 'Device is offline'
-          ? 'No internet connection. Connect to the internet and try again.'
-          : result.error ?? 'Backup failed. Please try again.';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
+      final result = await _syncService
+          .backupAllData()
+          .timeout(const Duration(seconds: 30));
+
+      if (!result.success) {
+        final String message;
+        if (result.error == 'Device is offline') {
+          message = 'ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করুন।';
+        } else if (result.error == 'Sync already in progress') {
+          message = 'ডাটা সিঙ্ক চলছে। একটু পরে আবার চেষ্টা করুন।';
+        } else if (result.failedCount > 0) {
+          message = 'ব্যাকআপ অসম্পূর্ণ: '
+              '${NumberFormatter.englishToBengali(result.failedCount.toString())}'
+              'টি রেকর্ড আপলোড হয়নি।';
+        } else {
+          message = 'ডাটা ব্যাকআপ সম্পন্ন করা যায়নি।';
+        }
+        print('Backup failed: ${result.error}');
+        _showBackupMessage(message, isError: true, withRetry: true);
+        return;
+      }
+
+      await _dashboardService.saveLastBackupTime(DateTime.now());
+      await _reloadLocalSummary();
+
+      final count =
+          NumberFormatter.englishToBengali(result.syncedCount.toString());
+      _showBackupMessage(
+        result.syncedCount > 0
+            ? 'ডাটা ব্যাকআপ সম্পন্ন হয়েছে। $countটি রেকর্ড সিঙ্ক হয়েছে।'
+            : 'ডাটা ব্যাকআপ সম্পন্ন হয়েছে। নতুন কোনো পরিবর্তন ছিল না।',
       );
-      return;
+    } on TimeoutException {
+      _showBackupMessage(
+        'ব্যাকআপে বেশি সময় লাগছে। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।',
+        isError: true,
+        withRetry: true,
+      );
+    } catch (e) {
+      print('Backup error: $e');
+      _showBackupMessage(
+        'ডাটা ব্যাকআপ সম্পন্ন করা যায়নি।',
+        isError: true,
+        withRetry: true,
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isBackingUp = false);
+      }
     }
-
-    await _dashboardService.saveLastBackupTime(DateTime.now());
-    await _loadDashboardData(silent: true);
-    if (!mounted) return;
-
-    final latestStatus = await _syncService.getSyncStatus();
-    final remainingLegacyQueue =
-        latestStatus['legacy_pending'] as int? ?? legacyQueueCount;
-
-    final baseMessage = result.syncedCount > 0
-        ? 'Backup complete. ${result.syncedCount} change(s) synced with Supabase.'
-        : 'Backup complete. Everything is already up to date.';
-    final successMessage = remainingLegacyQueue > 0
-        ? '$baseMessage $remainingLegacyQueue legacy queue item(s) were skipped because they do not belong to the current account.'
-        : baseMessage;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(successMessage)),
-    );
   }
 
   Widget _buildBackupButton() {
-    final label = _isBackingUp ? 'Backing up...' : 'Data Backup';
+    final label = _isBackingUp ? 'ব্যাকআপ হচ্ছে...' : 'ডাটা ব্যাকআপ';
 
     return Material(
       color: Colors.black.withOpacity(0.06),
@@ -398,14 +545,18 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
           );
         },
       ),
-      // Settings icon
-      IconButton(
-        icon: const Icon(Icons.settings, color: Colors.black87),
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => SettingsPage()),
+      // Settings icon (hidden for staff without the settings permission)
+      if (PermissionService.instance.can(AppPermission.settings))
+        IconButton(
+          icon: const Icon(Icons.settings, color: Colors.black87),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (_) => PermissionGate(
+                    permission: AppPermission.settings,
+                    child: SettingsPage())),
+          ),
         ),
-      ),
       const SizedBox(width: 8), // Right padding
     ];
   }
@@ -418,214 +569,275 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
         title: _buildAppBarTitle(),
         actions: _buildAppBarActions(),
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              // Summary card (no overlap)
-              _SummaryCard(
-                summary: _summary,
-                isLoading: _isLoading,
-                isDayView: _isDayView,
-                onToggleView: (isDay) {
-                  setState(() => _isDayView = isDay);
-                },
-                formatNumber: _formatBengaliNumber,
-              ),
-              const SizedBox(height: 16),
-              // Yellow Offer banner (Stitch design)
-              _OfferBanner(onTap: () {}),
-              const SizedBox(height: 16),
-              // Section: খাতা সমূহ
-              _SectionCard(
-                title: 'খাতা সমূহ',
-                items: [
-                  _GridItemData(
-                    icon: Icons.menu_book,
-                    label: 'কেনা খাতা',
-                    bgColor: ColorPalette.orange100,
-                    iconColor: ColorPalette.orange600,
-                    onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const PurchaseBookScreen())),
+      body: RefreshIndicator(
+        color: ColorPalette.tealAccent,
+        onRefresh: _refreshFromServer,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                // Summary card (no overlap)
+                _SummaryCard(
+                  summary: _summary,
+                  isLoading: _isLoading,
+                  isDayView: _isDayView,
+                  onToggleView: (isDay) {
+                    setState(() => _isDayView = isDay);
+                  },
+                  formatNumber: _formatBengaliNumber,
+                ),
+                const SizedBox(height: 16),
+                // Big buy / sell entry points
+                Row(
+                  children: [
+                    Expanded(
+                      child: _BigActionCard(
+                        icon: Icons.add_shopping_cart,
+                        label: 'কেনা',
+                        subtitle: 'মাল কিনুন',
+                        color: ColorPalette.navOrange,
+                        bgColor: ColorPalette.orange100,
+                        locked: !PermissionService.instance
+                            .can(AppPermission.purchase),
+                        onTap: _openPurchase,
+                        onLockedTap: _showNoPermission,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _BigActionCard(
+                        icon: Icons.sell,
+                        label: 'বেচা',
+                        subtitle: 'বিক্রি করুন',
+                        color: ColorPalette.navBlue,
+                        bgColor: ColorPalette.blue100,
+                        locked:
+                            !PermissionService.instance.can(AppPermission.sell),
+                        onTap: _openSell,
+                        onLockedTap: _showNoPermission,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                // Yellow Offer banner (Stitch design)
+                _OfferBanner(
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const SubscriptionScreen()),
                   ),
-                  _GridItemData(
-                    icon: Icons.receipt_long,
-                    label: 'বেচা খাতা',
-                    bgColor: ColorPalette.blue100,
-                    iconColor: ColorPalette.blue600,
-                    onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const SalesBookScreen())),
-                  ),
-                  _GridItemData(
-                    icon: Icons.pending_actions,
-                    label: 'বাকির খাতা',
-                    bgColor: ColorPalette.red100,
-                    iconColor: ColorPalette.red600,
-                    onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const CustomersPage())),
-                  ),
-                  _GridItemData(
-                    icon: Icons.payments,
-                    label: 'খরচের খাতা',
-                    bgColor: ColorPalette.teal100,
-                    iconColor: ColorPalette.teal600,
-                    onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const ExpenseManagementScreenV3())),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              // Section: আপনার ব্যবসার জন্য
-              _SectionCard(
-                title: 'আপনার ব্যবসার জন্য',
-                items: [
-                  _GridItemData(
-                    icon: Icons.groups,
-                    label: 'যোগাযোগ',
-                    bgColor: ColorPalette.indigo100,
-                    iconColor: ColorPalette.indigo600,
-                    onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const HelpSupportScreen())),
-                  ),
-                  _GridItemData(
-                    icon: Icons.inventory_2,
-                    label: 'প্রোডাক্ট লিস্ট',
-                    bgColor: ColorPalette.amber100,
-                    iconColor: ColorPalette.amber600,
-                    onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const ProductListScreen())),
-                  ),
-                  _GridItemData(
-                    icon: Icons.warehouse,
-                    label: 'স্টকের হিসাব',
-                    bgColor: ColorPalette.lime100,
-                    iconColor: ColorPalette.lime600,
-                    onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const StockBookScreenV2())),
-                  ),
-                  _GridItemData(
-                    icon: Icons.analytics,
-                    label: 'ব্যবসার রিপোর্ট',
-                    bgColor: ColorPalette.sky100,
-                    iconColor: ColorPalette.sky600,
-                    onTap: () => Navigator.push(context,
-                        MaterialPageRoute(builder: (_) => const ReportsPage())),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              // Section: অন্যান্য (8 items)
-              _SectionCard(
-                title: 'অন্যান্য',
-                crossAxisCount: 4,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 24,
-                items: [
-                  _GridItemData(
-                    icon: Icons.point_of_sale,
-                    label: 'ক্যাশবক্স',
-                    bgColor: ColorPalette.emerald50,
-                    iconColor: ColorPalette.emerald600,
-                    onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const CashboxScreenV2())),
-                  ),
-                  _GridItemData(
-                    icon: Icons.admin_panel_settings,
-                    label: 'অ্যাপ অ্যাক্সেস',
-                    bgColor: ColorPalette.purple100,
-                    iconColor: ColorPalette.purple600,
-                    onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const UserListScreenV1())),
-                  ),
-                  _GridItemData(
-                    icon: Icons.campaign,
-                    label: 'মার্কেটিং',
-                    bgColor: ColorPalette.rose100,
-                    iconColor: ColorPalette.rose600,
-                    onTap: () {},
-                  ),
-                  _GridItemData(
-                    icon: Icons.smartphone,
-                    label: 'টপ আপ',
-                    bgColor: ColorPalette.violet100,
-                    iconColor: ColorPalette.violet600,
-                    onTap: () {},
-                  ),
-                  _GridItemData(
-                    icon: Icons.verified,
-                    label: 'ওয়ারেন্টি',
-                    bgColor: ColorPalette.fuchsia100,
-                    iconColor: ColorPalette.fuchsia600,
-                    onTap: () {},
-                  ),
-                  _GridItemData(
-                    icon: Icons.event_busy,
-                    label: 'মেয়াদোত্তীর্ণ',
-                    bgColor: ColorPalette.red100,
-                    iconColor: ColorPalette.red600,
-                    onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const ExpiryHandlingScreen())),
-                  ),
-                  _GridItemData(
-                    icon: Icons.print,
-                    label: 'প্রিন্টার',
-                    bgColor: ColorPalette.cyan100,
-                    iconColor: ColorPalette.cyan600,
-                    onTap: () {},
-                  ),
-                  _GridItemData(
-                    icon: Icons.account_balance_wallet,
-                    label: 'পুঁজি',
-                    bgColor: ColorPalette.yellow100,
-                    iconColor: ColorPalette.yellow600,
-                    onTap: () {},
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              // Support card
-              _SupportCard(onLiveChatTap: _launchWhatsApp),
-              const SizedBox(height: 8),
-            ],
+                ),
+                const SizedBox(height: 16),
+                // Section: খাতা সমূহ
+                _SectionCard(
+                  title: 'খাতা সমূহ',
+                  items: [
+                    _GridItemData(
+                      icon: Icons.menu_book,
+                      label: 'কেনা খাতা',
+                      permission: AppPermission.purchase,
+                      bgColor: ColorPalette.orange100,
+                      iconColor: ColorPalette.orange600,
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const PurchaseBookScreen())),
+                    ),
+                    _GridItemData(
+                      icon: Icons.receipt_long,
+                      label: 'বেচা খাতা',
+                      permission: AppPermission.sell,
+                      bgColor: ColorPalette.blue100,
+                      iconColor: ColorPalette.blue600,
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const SalesBookScreen())),
+                    ),
+                    _GridItemData(
+                      icon: Icons.pending_actions,
+                      label: 'বাকির খাতা',
+                      permission: AppPermission.dueBook,
+                      bgColor: ColorPalette.red100,
+                      iconColor: ColorPalette.red600,
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const CustomersPage())),
+                    ),
+                    _GridItemData(
+                      icon: Icons.payments,
+                      label: 'খরচের খাতা',
+                      permission: AppPermission.expense,
+                      bgColor: ColorPalette.teal100,
+                      iconColor: ColorPalette.teal600,
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) =>
+                                  const ExpenseManagementScreenV3())),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                // Section: আপনার ব্যবসার জন্য
+                _SectionCard(
+                  title: 'আপনার ব্যবসার জন্য',
+                  items: [
+                    _GridItemData(
+                      icon: Icons.groups,
+                      label: 'যোগাযোগ',
+                      bgColor: ColorPalette.indigo100,
+                      iconColor: ColorPalette.indigo600,
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const ContactsScreen())),
+                    ),
+                    _GridItemData(
+                      icon: Icons.inventory_2,
+                      label: 'প্রোডাক্ট লিস্ট',
+                      permission: AppPermission.stock,
+                      bgColor: ColorPalette.amber100,
+                      iconColor: ColorPalette.amber600,
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const ProductListScreen())),
+                    ),
+                    _GridItemData(
+                      icon: Icons.warehouse,
+                      label: 'স্টকের হিসাব',
+                      permission: AppPermission.stock,
+                      bgColor: ColorPalette.lime100,
+                      iconColor: ColorPalette.lime600,
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const StockBookScreenV2())),
+                    ),
+                    _GridItemData(
+                      icon: Icons.analytics,
+                      label: 'ব্যবসার রিপোর্ট',
+                      permission: AppPermission.reports,
+                      bgColor: ColorPalette.sky100,
+                      iconColor: ColorPalette.sky600,
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const ReportsPage())),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                // Section: অন্যান্য (8 items)
+                _SectionCard(
+                  title: 'অন্যান্য',
+                  crossAxisCount: 4,
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 24,
+                  items: [
+                    _GridItemData(
+                      icon: Icons.point_of_sale,
+                      label: 'ক্যাশবক্স',
+                      permission: AppPermission.cashbox,
+                      bgColor: ColorPalette.emerald50,
+                      iconColor: ColorPalette.emerald600,
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const CashboxScreenV2())),
+                    ),
+                    _GridItemData(
+                      icon: Icons.admin_panel_settings,
+                      label: 'অ্যাপ অ্যাক্সেস',
+                      ownerOnly: true,
+                      bgColor: ColorPalette.purple100,
+                      iconColor: ColorPalette.purple600,
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const UserListScreenV1())),
+                    ),
+                    _GridItemData(
+                      icon: Icons.campaign,
+                      label: 'মার্কেটিং',
+                      bgColor: ColorPalette.rose100,
+                      iconColor: ColorPalette.rose600,
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const MarketingScreen())),
+                    ),
+                    _GridItemData(
+                      icon: Icons.smartphone,
+                      label: 'টপ আপ',
+                      bgColor: ColorPalette.violet100,
+                      iconColor: ColorPalette.violet600,
+                      onTap: () => _showComingSoon('টপ আপ'),
+                    ),
+                    _GridItemData(
+                      icon: Icons.verified,
+                      label: 'ওয়ারেন্টি',
+                      bgColor: ColorPalette.fuchsia100,
+                      iconColor: ColorPalette.fuchsia600,
+                      permission: AppPermission.sell,
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const WarrantyListScreen())),
+                    ),
+                    _GridItemData(
+                      icon: Icons.event_busy,
+                      label: 'মেয়াদোত্তীর্ণ',
+                      permission: AppPermission.stock,
+                      bgColor: ColorPalette.red100,
+                      iconColor: ColorPalette.red600,
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const ExpiryHandlingScreen())),
+                    ),
+                    _GridItemData(
+                      icon: Icons.print,
+                      label: 'প্রিন্টার',
+                      bgColor: ColorPalette.cyan100,
+                      iconColor: ColorPalette.cyan600,
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const PrinterScreen())),
+                    ),
+                    _GridItemData(
+                      icon: Icons.account_balance_wallet,
+                      label: 'পুঁজি',
+                      bgColor: ColorPalette.yellow100,
+                      iconColor: ColorPalette.yellow600,
+                      onTap: () => _showComingSoon('পুঁজি'),
+                    ),
+                    _GridItemData(
+                      icon: Icons.delete_outline_rounded,
+                      label: 'রিসাইকেল বিন',
+                      bgColor: ColorPalette.gray100,
+                      iconColor: ColorPalette.gray600,
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const RecycleBinScreen())),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                // Support card
+                _SupportCard(onLiveChatTap: _launchWhatsApp),
+                const SizedBox(height: 8),
+              ],
+            ),
           ),
         ),
-      ),
-      bottomNavigationBar: _BottomNavBar(
-        onPurchaseTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (_) => const SelectProductBuyingScreen()),
-          );
-        },
-        onHomeTap: () {
-          if (widget.onNavTap != null) widget.onNavTap!(1);
-        },
-        onSellTap: () {
-          if (widget.onNavTap != null) widget.onNavTap!(2);
-        },
-        currentIndex: 1,
       ),
     );
   }
@@ -1070,6 +1282,12 @@ class _GridItemData {
   /// shows a small clock badge and ignores taps.
   final bool comingSoon;
 
+  /// Staff need this permission to see the tile (owners always do).
+  final AppPermission? permission;
+
+  /// Only the owner sees the tile.
+  final bool ownerOnly;
+
   _GridItemData({
     required this.icon,
     required this.label,
@@ -1077,7 +1295,12 @@ class _GridItemData {
     required this.iconColor,
     this.onTap,
     this.comingSoon = false,
+    this.permission,
+    this.ownerOnly = false,
   });
+
+  bool get isAllowed =>
+      PermissionGate.allows(permission: permission, ownerOnly: ownerOnly);
 }
 
 class _SectionCard extends StatelessWidget {
@@ -1097,6 +1320,8 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final items = this.items.where((item) => item.isAllowed).toList();
+    if (items.isEmpty) return const SizedBox.shrink();
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -1345,164 +1570,83 @@ class _SupportCard extends StatelessWidget {
 }
 
 // ============================================================================
-// BOTTOM NAVIGATION BAR WIDGET
+// BIG BUY / SELL CARD
 // ============================================================================
 
-class _BottomNavBar extends StatelessWidget {
-  final VoidCallback? onPurchaseTap;
-  final VoidCallback? onHomeTap;
-  final VoidCallback? onSellTap;
-  final int currentIndex;
-
-  const _BottomNavBar({
-    this.onPurchaseTap,
-    this.onHomeTap,
-    this.onSellTap,
-    required this.currentIndex,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(
-          top: BorderSide(color: ColorPalette.gray200),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              height: 56,
-              child: Row(
-                children: [
-                  // Left: Purchase (কেনা)
-                  Expanded(
-                    child: _NavItem(
-                      icon: Icons.add_shopping_cart,
-                      label: 'কেনা',
-                      color: ColorPalette.navOrange, // #F97316
-                      isActive: currentIndex == 0,
-                      onTap: onPurchaseTap,
-                    ),
-                  ),
-                  // Center: Home with floating button
-                  Expanded(
-                    child: Stack(
-                      alignment: Alignment.center,
-                      clipBehavior: Clip.none,
-                      children: [
-                        // Floating circle button
-                        Positioned(
-                          top: -40,
-                          child: GestureDetector(
-                            onTap: onHomeTap,
-                            child: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.1),
-                                    offset: const Offset(0, 2),
-                                    blurRadius: 8,
-                                  ),
-                                ],
-                                border: Border.all(
-                                  color: ColorPalette.gray100,
-                                  width: 1,
-                                ),
-                              ),
-                              child: Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color:
-                                      ColorPalette.tealAccent.withOpacity(0.1),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  Icons.home,
-                                  size: 28,
-                                  color: ColorPalette
-                                      .tealAccent, // Stitch: #26A69A
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        // Label below
-                        Positioned(
-                          bottom: 8,
-                          child: Text(
-                            'হোম',
-                            style: GoogleFonts.anekBangla(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: ColorPalette.tealAccent,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Right: Sell (বেচা)
-                  Expanded(
-                    child: _NavItem(
-                      icon: Icons.sell,
-                      label: 'বেচা',
-                      color: ColorPalette.navBlue, // #3B82F6
-                      isActive: currentIndex == 2,
-                      onTap: onSellTap,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _NavItem extends StatelessWidget {
+class _BigActionCard extends StatelessWidget {
   final IconData icon;
   final String label;
+  final String subtitle;
   final Color color;
-  final bool isActive;
-  final VoidCallback? onTap;
+  final Color bgColor;
+  final bool locked;
+  final VoidCallback onTap;
+  final VoidCallback onLockedTap;
 
-  const _NavItem({
+  const _BigActionCard({
     required this.icon,
     required this.label,
+    required this.subtitle,
     required this.color,
-    required this.isActive,
-    this.onTap,
+    required this.bgColor,
+    required this.locked,
+    required this.onTap,
+    required this.onLockedTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: color, size: 24),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: GoogleFonts.anekBangla(
-              fontSize: 10,
-              fontWeight: FontWeight.w500,
-              color: color,
-            ),
+    final fg = locked ? ColorPalette.gray400 : color;
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: locked ? onLockedTap : onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: ColorPalette.gray200),
           ),
-        ],
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: locked ? ColorPalette.gray100 : bgColor,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(locked ? Icons.lock_outline : icon,
+                    color: fg, size: 26),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: GoogleFonts.anekBangla(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: locked ? ColorPalette.gray400 : ColorPalette.gray900,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      style: GoogleFonts.anekBangla(
+                        fontSize: 12,
+                        color: ColorPalette.gray500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

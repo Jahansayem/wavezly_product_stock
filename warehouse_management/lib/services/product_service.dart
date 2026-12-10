@@ -34,6 +34,11 @@ class ProductService {
 
   Future<Product?> getProductById(String id) => _repository.getProductById(id);
 
+  /// Products marked "অনলাইনে বিক্রি".
+  Future<List<Product>> getOnlineProducts() => _repository.getOnlineProducts();
+
+  Future<int> countOnlineProducts() => _repository.countOnlineProducts();
+
   Future<Product?> getProductByBarcode(String barcode) =>
       _repository.getProductByBarcode(barcode);
 
