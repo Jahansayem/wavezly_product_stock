@@ -259,142 +259,42 @@ class ReportPeriodBar extends StatelessWidget {
   final ReportPeriodController controller;
   final VoidCallback onChanged;
 
-  static const _chips = [
-    (ReportPeriod.day, 'দিন'),
-    (ReportPeriod.month, 'মাস'),
-    (ReportPeriod.year, 'বছর'),
-    (ReportPeriod.allTime, 'সব সময়'),
-    (ReportPeriod.custom, 'কাস্টম'),
-  ];
+  // ReportPeriod and HkPeriod list the same periods in the same order.
+  static HkPeriod _toHk(ReportPeriod p) => HkPeriod.values[p.index];
+  static ReportPeriod _fromHk(HkPeriod p) => ReportPeriod.values[p.index];
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-              HkSpace.screenMargin, 12, HkSpace.screenMargin, 10),
-          child: ReportCard(
-            child: SizedBox(
-              height: 56,
-              child: Row(
-                children: [
-                  IconButton(
-                    tooltip: 'আগের',
-                    icon: const Icon(Icons.chevron_left),
-                    color: ReportColors.text,
-                    onPressed: controller.canShift
-                        ? () {
-                            controller.shift(-1);
-                            onChanged();
-                          }
-                        : null,
-                  ),
-                  Expanded(
-                    child: Text(
-                      controller.rangeLabel,
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: ReportColors.text,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'পরের',
-                    icon: const Icon(Icons.chevron_right),
-                    color: ReportColors.text,
-                    onPressed: controller.canShift
-                        ? () {
-                            controller.shift(1);
-                            onChanged();
-                          }
-                        : null,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: HkSpace.screenMargin),
-          child: Row(
-            children: [
-              for (final chip in _chips)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: _PeriodChip(
-                    label: chip.$2,
-                    showIcon: chip.$1 == ReportPeriod.custom,
-                    selected: controller.period == chip.$1,
-                    onTap: () async {
-                      final changed = await controller.select(context, chip.$1);
-                      if (changed) onChanged();
-                    },
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
+    VoidCallback? step(int dir) => controller.canShift
+        ? () {
+            controller.shift(dir);
+            onChanged();
+          }
+        : null;
 
-class _PeriodChip extends StatelessWidget {
-  const _PeriodChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.showIcon = false,
-  });
-
-  final String label;
-  final bool selected;
-  final bool showIcon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? ReportColors.highlight : Colors.white,
-      shape: StadiumBorder(
-        side: BorderSide(
-          color: selected ? ReportColors.blue : ReportColors.border,
-          width: selected ? 1.5 : 1,
-        ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        HkSpace.screenMargin,
+        HkSpace.screenMargin,
+        HkSpace.screenMargin,
+        0,
       ),
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (showIcon) ...[
-                Icon(
-                  Icons.calendar_month_outlined,
-                  size: 16,
-                  color: selected ? ReportColors.blue : ReportColors.text,
-                ),
-                const SizedBox(width: 4),
-              ],
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: selected ? ReportColors.blue : ReportColors.text,
-                ),
-              ),
-            ],
+      child: Column(
+        children: [
+          HkDateRangeBar(
+            dateRangeText: controller.rangeLabel,
+            onPrevious: step(-1),
+            onNext: step(1),
           ),
-        ),
+          const SizedBox(height: 4),
+          HkPeriodChips(
+            selected: _toHk(controller.period),
+            onChanged: (p) async {
+              final changed = await controller.select(context, _fromHk(p));
+              if (changed) onChanged();
+            },
+          ),
+        ],
       ),
     );
   }

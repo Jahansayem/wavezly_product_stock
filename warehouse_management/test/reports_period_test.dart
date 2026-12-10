@@ -117,9 +117,51 @@ void main() {
       expect(rows.last.due, 0);
     });
 
+    test('profit splits into cash and due parts that add up', () {
+      const split = BusinessReportSummary(
+        cashSales: 0,
+        dueSales: 0,
+        customerDueReceived: 0,
+        otherIncome: 0,
+        cashPurchases: 0,
+        duePurchases: 0,
+        supplierDuePaid: 0,
+        otherExpense: 0,
+        productProfit: 900,
+        productDueProfit: 250,
+      );
+      expect(split.productCashProfit, 650);
+      expect(split.productCashProfit + split.productDueProfit, 900);
+      expect(summary.productDueProfit, 0);
+      expect(summary.productCashProfit, 12500);
+    });
+
+    test('row labels split into title and caption', () {
+      final rows = summary.rows;
+      expect(rows[0].labelParts.title, 'নগদ বেচা');
+      expect(rows[0].labelParts.caption, '(কাস্টমার বাকি বাদে)');
+      expect(rows[1].labelParts.caption, isNull);
+      expect(rows[3].labelParts.title, 'নগদ কেনা');
+    });
+
     test('empty summary reports empty', () {
       expect(BusinessReportSummary.empty.isEmpty, isTrue);
       expect(summary.isEmpty, isFalse);
+    });
+  });
+
+  group('saleDueShare', () {
+    test('paid sales owe nothing', () {
+      expect(saleDueShare('paid', 1000, 0), 0);
+      expect(saleDueShare(null, 1000, 0), 0);
+      expect(saleDueShare('PAID', 1000, 0), 0);
+    });
+    test('partial and unpaid sales owe the unpaid part', () {
+      expect(saleDueShare('partial', 1000, 250), 0.75);
+      expect(saleDueShare('due', 1000, 0), 1);
+      expect(saleDueShare('due', 1000, 1200), 0);
+      expect(saleDueShare('due', 0, 0), 0);
+      expect(saleDueShare('due', 1000, -50), 1);
     });
   });
 

@@ -574,6 +574,49 @@ class AppStrings {
       'খরচের খাত তৈরি করা যায়নি: $error',
       'Could not create the expense type: $error',);
 
+  // ---- F12: business report ---------------------------------------------
+  String get reportTitle => _text('ব্যবসার রিপোর্ট', 'Business report');
+  String get reportPdf => _text('PDF ডাউনলোড', 'Download PDF');
+  String get reportHelp => _text('সাহায্য', 'Help');
+  String get reportHelpText =>
+      _text('তারিখ ও সময়কাল বদলে হিসাব দেখুন', 'Change the date or period to see the figures');
+  String get reportLoadError =>
+      _text('রিপোর্ট লোড করা যায়নি', 'Could not load the report');
+  String get reportPdfError =>
+      _text('PDF তৈরি করা যায়নি', 'Could not create the PDF');
+  String get reportSalesSection =>
+      _text('সাধারণ বিক্রি রিপোর্ট', 'General sales report');
+  String get reportBalance => _text('সর্বমোট ব্যালেন্স', 'Total balance');
+  String get reportBalanceIn => _text(
+      '(মোট বিক্রি + কাস্টমারের বাকির টাকা + অন্যান্য আয়)',
+      '(Total sales + customer dues received + other income)',);
+  String get reportBalanceOut => _text(
+      '- (মোট কেনা + সাপ্লায়ারকে বাকির টাকা + অন্যান্য খরচ)',
+      '- (Total purchases + supplier dues paid + other expenses)',);
+  String reportOnDue(String amount) =>
+      _text('বাকিতে $amount', 'On due $amount');
+  String get reportProfit =>
+      _text('পন্য বিক্রি থেকে লাভ', 'Profit from product sales');
+  String get reportProfitCaption => _text(
+      '(বিক্রিত পণ্যের বিক্রয় - ক্রয় মূল্য)',
+      '(sale price - buy price of products sold)',);
+  String get reportCash => _text('নগদ টাকা', 'Cash');
+  String get reportDue => _text('বাকি', 'Due');
+  String get reportTotal => _text('মোট', 'Total');
+  String get reportOtherIncome => _text('অন্যান্য আয়', 'Other income');
+  String get reportOtherExpense => _text('অন্যান্য খরচ', 'Other expenses');
+  String get reportAddIncome => _text('আয় যোগ করুন', 'Add income');
+  String get reportAddExpense => _text('ব্যয় যোগ করুন', 'Add expense');
+  String get reportOthers => _text('অন্যান্য রিপোর্ট', 'Other reports');
+  String get reportSales => _text('বিক্রি রিপোর্ট', 'Sales report');
+  String get reportPurchases => _text('কেনা রিপোর্ট', 'Purchase report');
+  String get reportStock => _text('স্টক রিপোর্ট', 'Stock report');
+  String get reportExpenses => _text('খরচ রিপোর্ট', 'Expense report');
+  String get reportTopCustomers => _text('সেরা কাস্টমার', 'Top customers');
+  String get reportProfitLoss => _text('লাভ-ক্ষতি', 'Profit & loss');
+  String get reportSuppliers => _text('সাপ্লায়ার রিপোর্ট', 'Supplier report');
+  String get reportSaleReturns => _text('বিক্রি ফেরত', 'Sale returns');
+
   // ---- F11: stock book ----------------------------------------------------
   String get stockTitle => _text('স্টকের হিসাব', 'Stock book');
   String get stockTotalQty => _text('মোট মজুদ', 'Total stock');

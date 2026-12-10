@@ -14,8 +14,8 @@ class HkDateRangeBar extends StatelessWidget {
   const HkDateRangeBar({
     super.key,
     required this.dateRangeText,
-    required this.label,
-    required this.amount,
+    this.label,
+    this.amount,
     this.onPrevious,
     this.onNext,
     this.badge,
@@ -23,10 +23,13 @@ class HkDateRangeBar extends StatelessWidget {
   });
 
   final String dateRangeText;
-  final String label;
+
+  /// Without [label] and [amount] the bar shows only the date range (the
+  /// compact bar of the business report).
+  final String? label;
 
   /// Already formatted, normally with `formatTaka`.
-  final String amount;
+  final String? amount;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
   final Widget? badge;
@@ -69,30 +72,36 @@ class HkDateRangeBar extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: HkText.body.copyWith(color: white),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: HkText.stat.copyWith(color: labelColor),
-                    ),
-                    const SizedBox(height: 2),
-                    SizedBox(
-                      height: 24,
-                      child: isLoading
-                          ? const Center(
-                              child: SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2, color: white,),
+                    if (label != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        label!,
+                        textAlign: TextAlign.center,
+                        style: HkText.stat.copyWith(color: labelColor),
+                      ),
+                    ],
+                    if (amount != null) ...[
+                      const SizedBox(height: 2),
+                      SizedBox(
+                        height: 24,
+                        child: isLoading
+                            ? const Center(
+                                child: SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: white,
+                                  ),
+                                ),
+                              )
+                            : Text(
+                                amount!,
+                                textAlign: TextAlign.center,
+                                style: HkText.stat.copyWith(color: white),
                               ),
-                            )
-                          : Text(
-                              amount,
-                              textAlign: TextAlign.center,
-                              style: HkText.stat.copyWith(color: white),
-                            ),
-                    ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -123,7 +132,10 @@ class HkBadgePill extends StatelessWidget {
       child: Text(
         text,
         style: HkText.body.copyWith(
-            fontSize: 11, color: ColorPalette.surface, height: 1.4,),
+          fontSize: 11,
+          color: ColorPalette.surface,
+          height: 1.4,
+        ),
       ),
     );
   }

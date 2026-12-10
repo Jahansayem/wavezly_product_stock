@@ -38,6 +38,24 @@ class CashFlowRow {
   final bool isIncome;
 
   double get total => cash + due;
+
+  /// "নগদ বেচা (কাস্টমার বাকি বাদে)" → title "নগদ বেচা",
+  /// caption "(কাস্টমার বাকি বাদে)". Labels without brackets have no caption.
+  ({String title, String? caption}) get labelParts {
+    final i = label.indexOf(' (');
+    if (i < 0) return (title: label, caption: null);
+    return (title: label.substring(0, i), caption: label.substring(i + 1));
+  }
+}
+
+/// Part of a sale that is still owed (0..1): 0 when paid, otherwise
+/// (total − cash received) / total.
+double saleDueShare(String? paymentStatus, double total, double received) {
+  if ((paymentStatus ?? 'paid').toLowerCase() == 'paid') return 0;
+  if (total <= 0) return 0;
+  final due = total - received;
+  if (due <= 0) return 0;
+  return due >= total ? 1 : due / total;
 }
 
 class BusinessReportSummary {
@@ -51,6 +69,7 @@ class BusinessReportSummary {
     required this.supplierDuePaid,
     required this.otherExpense,
     required this.productProfit,
+    this.productDueProfit = 0,
   });
 
   final double cashSales;
@@ -62,6 +81,14 @@ class BusinessReportSummary {
   final double supplierDuePaid;
   final double otherExpense;
   final double productProfit;
+
+  /// Share of [productProfit] from the unpaid part of sales (each sale's
+  /// profit × its due share).
+  final double productDueProfit;
+
+  /// Share of [productProfit] already received in cash; with
+  /// [productDueProfit] it adds up to [productProfit].
+  double get productCashProfit => productProfit - productDueProfit;
 
   /// (cash sale + due collected + other income)
   /// - (cash purchase + supplier due paid + other expense)
@@ -360,6 +387,7 @@ class ReportsService {
       supplierDuePaid: supplierPaid,
       otherExpense: expenses + cashOut,
       productProfit: sales.revenue - sales.cost - returns.profit,
+      productDueProfit: sales.dueProfit,
     );
   }
 
@@ -430,6 +458,47 @@ class ReportsService {
         AND NOT EXISTS (SELECT 1 FROM sale_items si WHERE si.sale_id = sales.id)
     ''', [userId, ...quickFilter.args]);
 
+    // Profit of each sale (items, or stored profit_margin for quick sales)
+    // with the share still owed; Σ profit × share is the due part of profit.
+    final dueFilter = _DateFilter(
+      dateExpression: 'COALESCE(s.sale_date, s.created_at)',
+      range: range,
+    );
+    final dueProfitRows = await db.rawQuery('''
+      SELECT s.payment_status AS status,
+        COALESCE(s.total_amount, 0) AS total,
+        COALESCE(s.cash_received, 0) AS received,
+        CASE
+          WHEN EXISTS (SELECT 1 FROM sale_items si WHERE si.sale_id = s.id)
+          THEN (
+            SELECT COALESCE(SUM(
+              COALESCE(si.subtotal, si.quantity * si.unit_price, 0)
+              - COALESCE(si.quantity, 0) * COALESCE(
+                (SELECT p.cost FROM products p WHERE p.id = si.product_id),
+                (SELECT p.cost FROM products p
+                  WHERE p.user_id = s.user_id AND p.name = si.product_name
+                  LIMIT 1),
+                0
+              )
+            ), 0)
+            FROM sale_items si WHERE si.sale_id = s.id
+          )
+          ELSE COALESCE(s.profit_margin, 0)
+        END AS profit
+      FROM sales s
+      WHERE s.user_id = ? AND s.deleted_at IS NULL ${dueFilter.sql}
+        AND LOWER(COALESCE(s.payment_status, 'paid')) <> 'paid'
+    ''', [userId, ...dueFilter.args]);
+    var dueProfit = 0.0;
+    for (final row in dueProfitRows) {
+      dueProfit += _asDouble(row['profit']) *
+          saleDueShare(
+            row['status'] as String?,
+            _asDouble(row['total']),
+            _asDouble(row['received']),
+          );
+    }
+
     final split = splitRows.first;
     final profit = profitRows.first;
     // Quick sales have no items: their cost is total minus stored profit.
@@ -440,6 +509,7 @@ class ReportsService {
       due: _asDouble(split['due_part']),
       revenue: _asDouble(profit['revenue']) + quickRevenue,
       cost: _asDouble(profit['cost']) + (quickRevenue - quickProfit),
+      dueProfit: dueProfit,
     );
   }
 
@@ -755,6 +825,7 @@ class ReportsService {
       supplierDuePaid: party.supplierPaid,
       otherExpense: expenses + cashbox.cashOut,
       productProfit: salesTotals.revenue - salesTotals.cost,
+      productDueProfit: salesTotals.dueProfit,
     );
   }
 
@@ -802,6 +873,7 @@ class ReportsService {
     var cost = 0.0;
     final saleIds = sales.map((s) => s['id']).whereType<String>().toList();
     final withItems = <String>{};
+    final profitBySale = <String, double>{};
     if (saleIds.isNotEmpty) {
       final items = await SupabaseConfig.client
           .from('sale_items')
@@ -822,8 +894,11 @@ class ReportsService {
         final subtotal = item['subtotal'] != null
             ? _asDouble(item['subtotal'])
             : qty * _asDouble(item['unit_price']);
+        final itemCost = qty * (costById[item['product_id']] ?? 0);
         revenue += subtotal;
-        cost += qty * (costById[item['product_id']] ?? 0);
+        cost += itemCost;
+        final saleId = item['sale_id'] as String;
+        profitBySale[saleId] = (profitBySale[saleId] ?? 0) + subtotal - itemCost;
       }
     }
     for (final sale in sales) {
@@ -834,7 +909,26 @@ class ReportsService {
         cost += total - _asDouble(sale['profit_margin']);
       }
     }
-    return _SalesTotals(cash: cash, due: due, revenue: revenue, cost: cost);
+    var dueProfit = 0.0;
+    for (final sale in sales) {
+      final id = sale['id'] as String?;
+      final saleProfit = id != null && withItems.contains(id)
+          ? (profitBySale[id] ?? 0)
+          : _asDouble(sale['profit_margin']);
+      dueProfit += saleProfit *
+          saleDueShare(
+            sale['payment_status'] as String?,
+            _asDouble(sale['total_amount']),
+            _asDouble(sale['cash_received']),
+          );
+    }
+    return _SalesTotals(
+      cash: cash,
+      due: due,
+      revenue: revenue,
+      cost: cost,
+      dueProfit: dueProfit,
+    );
   }
 
   Future<({double customerReceived, double supplierPaid})> _remotePartyTotals(
@@ -1099,12 +1193,16 @@ class _SalesTotals {
     required this.due,
     required this.revenue,
     required this.cost,
+    this.dueProfit = 0,
   });
 
   final double cash;
   final double due;
   final double revenue;
   final double cost;
+
+  /// Σ per-sale profit × due share (see [saleDueShare]).
+  final double dueProfit;
 }
 
 class _CashDue {
