@@ -1,6 +1,8 @@
 import 'package:wavezly/functions/recycle_bin_confirm_dialog.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/localization/app_strings.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -178,11 +180,11 @@ class _ProductListScreenState extends State<ProductListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.canvas,
+      appBar: _buildHeader(),
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
-            _buildHeader(),
             _buildSearchRow(),
             _buildProductCount(),
             Expanded(
@@ -196,48 +198,33 @@ class _ProductListScreenState extends State<ProductListScreen> {
     );
   }
 
-  Widget _buildHeader() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: const BoxDecoration(
-        gradient: ColorPalette.appBarGradient,
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back, color: Color(0xFF111827)),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              AppStrings.of(context).productListTitle,
-              style: GoogleFonts.anekBangla(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFF111827),
-              ),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.picture_as_pdf, color: Color(0xFF111827)),
-            onPressed: _exportToPDF,
-          ),
-          IconButton(
-            icon: const Icon(Icons.help_outline, color: Color(0xFF111827)),
-            onPressed: () {
-              print('TODO: Show help');
-            },
-          ),
-        ],
-      ),
+  PreferredSizeWidget _buildHeader() {
+    final strings = AppStrings.of(context);
+    return HkAppBar(
+      title: strings.productListTitle,
+      actions: [
+        HkIconButton(
+          icon: Icons.picture_as_pdf_outlined,
+          filled: true,
+          tooltip: strings.hkPdf,
+          onPressed: _exportToPDF,
+        ),
+        HkIconButton(
+          icon: Icons.help_outline,
+          filled: true,
+          tooltip: strings.hkHelp,
+          onPressed: () {
+            print('TODO: Show help');
+          },
+        ),
+      ],
     );
   }
 
   Widget _buildSearchRow() {
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.symmetric(
+          horizontal: HkSpace.screenMargin, vertical: 16),
       child: Row(
         children: [
           Expanded(
@@ -335,7 +322,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
   Widget _buildProductCount() {
     final count = _products.length;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      padding: const EdgeInsets.symmetric(
+          horizontal: HkSpace.screenMargin, vertical: 8.0),
       child: Align(
         alignment: Alignment.centerLeft,
         child: Text(
@@ -417,7 +405,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      padding: const EdgeInsets.symmetric(
+          horizontal: HkSpace.screenMargin, vertical: 8.0),
       itemCount: _filteredProducts.length,
       itemBuilder: (context, index) => _ProductTile(
         product: _filteredProducts[index],

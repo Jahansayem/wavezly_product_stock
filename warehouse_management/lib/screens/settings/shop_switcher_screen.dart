@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/screens/main_navigation.dart';
@@ -164,26 +166,12 @@ class _ShopSwitcherScreenState extends State<ShopSwitcherScreen> {
       child: Stack(
         children: [
           Scaffold(
-            backgroundColor: ColorPalette.canvas,
-            appBar: AppBar(
-              backgroundColor: ColorPalette.appBarStart,
-              surfaceTintColor: Colors.transparent,
-              elevation: 0,
-              titleSpacing: 0,
-              iconTheme: const IconThemeData(color: Colors.black),
-              title: Text(
-                strings.switchShop,
-                style: GoogleFonts.hindSiliguri(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.black,
-                ),
-              ),
-            ),
+            appBar: HkAppBar(title: strings.switchShop),
             body: SafeArea(top: false, child: _buildBody(strings)),
             bottomNavigationBar: SafeArea(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: const EdgeInsets.fromLTRB(
+                    HkSpace.screenMargin, 8, HkSpace.screenMargin, 16),
                 child: ElevatedButton.icon(
                   onPressed: _busy || _loading ? null : _addShop,
                   icon: const Icon(Icons.add_business_rounded),
@@ -258,7 +246,8 @@ class _ShopSwitcherScreenState extends State<ShopSwitcherScreen> {
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(
+            horizontal: HkSpace.screenMargin, vertical: 16),
         children: [
           Text(
             strings.shopListTitle,

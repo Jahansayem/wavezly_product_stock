@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:flutter/rendering.dart';
 import 'package:gal/gal.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -254,25 +256,14 @@ class _BusinessCardScreenState extends State<BusinessCardScreen> {
   Widget build(BuildContext context) {
     final strings = _strings;
     return Scaffold(
-      backgroundColor: ColorPalette.canvas,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: ColorPalette.slate800,
-        elevation: 0.5,
-        title: Text(
-          strings.businessCard,
-          style: GoogleFonts.hindSiliguri(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-          ),
-        ),
-      ),
+      appBar: HkAppBar(title: strings.businessCard),
       body: _isLoading && _profile == null
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                padding: const EdgeInsets.fromLTRB(
+                    HkSpace.screenMargin, 16, HkSpace.screenMargin, 32),
                 children: [
                   _buildCompletionCard(),
                   const SizedBox(height: 20),

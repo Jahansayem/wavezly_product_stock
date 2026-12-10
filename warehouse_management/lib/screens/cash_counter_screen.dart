@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:flutter/services.dart';
 import '../utils/color_palette.dart';
 import '../utils/number_formatter.dart';
@@ -82,19 +84,36 @@ class _CashCounterScreenState extends State<CashCounterScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? ColorPalette.timberGreen : ColorPalette.aquaHaze;
 
     return Scaffold(
-      backgroundColor: bgColor,
+      appBar: HkAppBar(
+        title: 'Cash Counter',
+        onBack: widget.onBack,
+        actions: [
+          HkIconButton(
+            icon: Icons.refresh,
+            filled: true,
+            tooltip: 'Refresh',
+            onPressed: widget.onRefresh,
+          ),
+          HkIconButton(
+            icon: Icons.history,
+            filled: true,
+            tooltip: 'History',
+            onPressed: widget.onHistory,
+          ),
+        ],
+      ),
       body: SafeArea(
+        top: false,
         child: SingleChildScrollView(
           controller: _scrollController,
           child: Column(
           children: [
-            _buildAppHeader(isDark),
             _buildTotalSection(isDark),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              padding: const EdgeInsets.fromLTRB(
+                  HkSpace.screenMargin, 8, HkSpace.screenMargin, 16),
               child: Column(
                 children: [
                   _buildTableHeader(isDark),
@@ -122,43 +141,6 @@ class _CashCounterScreenState extends State<CashCounterScreen> {
   }
 
   /// App header with back, title, refresh, history
-  Widget _buildAppHeader(bool isDark) {
-    return Container(
-      height: 56,
-      color: ColorPalette.tealAccent,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Row(
-        children: [
-          // Back button
-          IconButton(
-            onPressed: widget.onBack,
-            icon: const Icon(Icons.arrow_back_ios, color: Colors.white, size: 22),
-          ),
-          // Title
-          const Text(
-            'Cash Counter',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const Spacer(),
-          // Refresh button
-          IconButton(
-            onPressed: widget.onRefresh,
-            icon: const Icon(Icons.refresh, color: Colors.white, size: 24),
-          ),
-          // History button
-          IconButton(
-            onPressed: widget.onHistory,
-            icon: const Icon(Icons.history, color: Colors.white, size: 24),
-          ),
-        ],
-      ),
-    );
-  }
-
   /// Total section showing grand total
   Widget _buildTotalSection(bool isDark) {
     final cardBg = isDark ? ColorPalette.slate800 : ColorPalette.white;

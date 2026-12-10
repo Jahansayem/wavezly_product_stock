@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/widgets/product_form_body.dart';
 
 // Export shared types for backward compatibility
@@ -35,11 +36,11 @@ class AddProductScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.gray100,
+      appBar: _buildHeader(context),
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
-            _buildHeader(context),
             Expanded(
               child: ProductFormBody(
                 mode: ProductFormMode.create,
@@ -54,35 +55,18 @@ class AddProductScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
-    return Container(
-      height: 64,
-      decoration: const BoxDecoration(
-        gradient: ColorPalette.appBarGradient,
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: onBack ?? () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.arrow_back, color: ColorPalette.gray900),
-          ),
-          const Expanded(
-            child: Text(
-              'প্রোডাক্ট যুক্ত করুন',
-              style: TextStyle(
-                color: ColorPalette.gray900,
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                fontFamily: 'Nunito',
-              ),
-            ),
-          ),
-          IconButton(
-            onPressed: onHelp ?? () {},
-            icon: const Icon(Icons.help_outline, color: ColorPalette.gray900),
-          ),
-        ],
-      ),
+  PreferredSizeWidget _buildHeader(BuildContext context) {
+    return HkAppBar(
+      title: 'প্রোডাক্ট যুক্ত করুন',
+      onBack: onBack ?? () => Navigator.of(context).pop(),
+      actions: [
+        HkIconButton(
+          icon: Icons.help_outline,
+          filled: true,
+          tooltip: AppStrings.maybeOf(context).hkHelp,
+          onPressed: onHelp ?? () {},
+        ),
+      ],
     );
   }
 }

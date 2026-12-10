@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 
 import '../models/app_permission.dart';
 import '../models/user_profile.dart';
@@ -219,23 +221,13 @@ class _UserListScreenV1State extends State<UserListScreenV1> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: UserUiColors.surface,
-      appBar: AppBar(
-        backgroundColor: UserUiColors.appBar,
-        surfaceTintColor: Colors.transparent,
-        elevation: 1,
-        shadowColor: Colors.black26,
-        titleSpacing: 0,
-        leading: IconButton(
-          tooltip: 'ফিরে যান',
-          icon: const Icon(Icons.arrow_back, color: UserUiColors.onSurface),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text('ইউজার লিস্ট', style: userTitle(18, weight: FontWeight.w700)),
+      appBar: HkAppBar(
+        title: 'ইউজার লিস্ট',
         actions: [
-          IconButton(
+          HkIconButton(
+            icon: Icons.help_outline,
+            filled: true,
             tooltip: 'সাহায্য',
-            icon: const Icon(Icons.help_outline, color: UserUiColors.onSurface),
             onPressed: _showHelp,
           ),
         ],
@@ -245,7 +237,8 @@ class _UserListScreenV1State extends State<UserListScreenV1> {
         color: UserUiColors.primary,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          padding: const EdgeInsets.fromLTRB(
+              HkSpace.screenMargin, 16, HkSpace.screenMargin, 24),
           children: [
             _buildSearchRow(),
             if (_filter != _UserFilter.all) ...[

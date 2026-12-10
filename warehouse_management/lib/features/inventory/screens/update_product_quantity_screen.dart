@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/app/app_theme.dart';
 import 'package:wavezly/models/product.dart';
@@ -152,10 +153,9 @@ class _UpdateProductQuantityScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.gray100,
+      appBar: const HkAppBar(title: 'পণ্য সংখ্যা আপডেট করুন'),
       body: Column(
         children: [
-          _buildHeader(),
           SearchFilterBar(
             searchController: _searchController,
             onFilterTap: _showFilterDialog,
@@ -252,7 +252,8 @@ class _UpdateProductQuantityScreenState
                 }
 
                 return ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: HkSpace.screenMargin, vertical: 8),
                   itemCount: _filteredProducts.length,
                   itemBuilder: (context, index) {
                     final product = _filteredProducts[index];
@@ -274,48 +275,10 @@ class _UpdateProductQuantityScreenState
     );
   }
 
-  Widget _buildHeader() {
-    final topInset = MediaQuery.paddingOf(context).top;
-    return Container(
-      height: topInset + 72,
-      decoration: BoxDecoration(
-        gradient: ColorPalette.appBarGradient,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      padding: EdgeInsets.only(top: topInset, left: 16, right: 16),
-      child: Row(
-        children: [
-          IconButton(
-            icon: const Icon(
-              Icons.arrow_back,
-              color: Colors.black87,
-            ),
-            onPressed: () => Navigator.pop(context),
-          ),
-          Expanded(
-            child: Text(
-              'পণ্য সংখ্যা আপডেট করুন',
-              style: GoogleFonts.anekBangla(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: Colors.black87,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildBottomButton() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(
+          horizontal: HkSpace.screenMargin, vertical: 12),
       decoration: const BoxDecoration(
         color: ColorPalette.white,
         border: Border(

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
@@ -14,7 +16,7 @@ import 'package:wavezly/utils/number_formatter.dart';
 enum _Period { day, month, year, all, custom }
 
 const Color _green = Color(0xFF16A34A);
-const Color _amber = Color(0xFFF59E0B);
+const Color _amber = ColorPalette.warningAmber;
 const Color _red = Color(0xFFDC2626);
 
 /// Warranty tracker (ওয়ারেন্টি): every warrantied unit, split into
@@ -289,10 +291,9 @@ class _WarrantyListScreenState extends State<WarrantyListScreen> {
         textTheme: GoogleFonts.anekBanglaTextTheme(Theme.of(context).textTheme),
       ),
       child: Scaffold(
-        backgroundColor: ColorPalette.gray100,
+        appBar: HkAppBar(title: s.warrantyTitle),
         body: Column(
           children: [
-            _buildAppBar(s),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: _load,
@@ -308,45 +309,6 @@ class _WarrantyListScreenState extends State<WarrantyListScreen> {
             _buildAddButton(s),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildAppBar(AppStrings s) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: ColorPalette.appBarGradient,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      padding: EdgeInsets.only(
-        top: MediaQuery.paddingOf(context).top + 8,
-        left: 8,
-        right: 16,
-        bottom: 12,
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: const Icon(Icons.arrow_back, color: Colors.black87),
-          ),
-          Expanded(
-            child: Text(
-              s.warrantyTitle,
-              style: GoogleFonts.anekBangla(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -378,7 +340,8 @@ class _WarrantyListScreenState extends State<WarrantyListScreen> {
     ];
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      padding: const EdgeInsets.fromLTRB(
+          HkSpace.screenMargin, 16, HkSpace.screenMargin, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -592,7 +555,8 @@ class _WarrantyListScreenState extends State<WarrantyListScreen> {
     }
     return [
       SliverPadding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        padding: const EdgeInsets.fromLTRB(
+            HkSpace.screenMargin, 12, HkSpace.screenMargin, 0),
         sliver: SliverList.separated(
           itemCount: visible.length,
           separatorBuilder: (_, __) => const SizedBox(height: 12),
@@ -785,8 +749,8 @@ class _WarrantyListScreenState extends State<WarrantyListScreen> {
   Widget _buildAddButton(AppStrings s) {
     return Container(
       color: ColorPalette.white,
-      padding: EdgeInsets.fromLTRB(
-          16, 12, 16, 12 + MediaQuery.paddingOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(HkSpace.screenMargin, 12,
+          HkSpace.screenMargin, 12 + MediaQuery.paddingOf(context).bottom),
       child: SizedBox(
         width: double.infinity,
         height: 50,

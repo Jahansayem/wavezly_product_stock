@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/features/auth/screens/pin_verification_screen.dart';
 import 'package:wavezly/localization/app_strings.dart';
@@ -316,25 +318,12 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     final shopName = BusinessProfileService.instance.activeShopName;
 
     return Scaffold(
-      backgroundColor: ColorPalette.canvas,
-      appBar: AppBar(
-        backgroundColor: ColorPalette.appBarStart,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        titleSpacing: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          strings.halkhataAppSettings,
-          style: _headingStyle(fontSize: 20, color: Colors.black),
-        ),
-      ),
+      appBar: HkAppBar(title: strings.halkhataAppSettings),
       body: SafeArea(
         top: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          padding: const EdgeInsets.fromLTRB(
+              HkSpace.screenMargin, 16, HkSpace.screenMargin, 24),
           children: [
             _Section(title: strings.settingsGeneralSection, children: [
               _SettingsRow(

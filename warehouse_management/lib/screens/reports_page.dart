@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/models/cashbox_transaction.dart';
 import 'package:wavezly/repositories/cashbox_repository.dart';
 import 'package:wavezly/screens/cashbox_entry_screen.dart';
@@ -120,42 +122,43 @@ class _ReportsPageState extends State<ReportsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.canvas,
+      appBar: ReportHeader(
+        title: 'ব্যবসার রিপোর্ট',
+        actions: [
+          _isExporting
+              ? const SizedBox(
+                  width: HkSize.minTap,
+                  height: HkSize.minTap,
+                  child: Center(
+                    child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: ReportColors.text,
+                      ),
+                    ),
+                  ),
+                )
+              : HkIconButton(
+                  icon: Icons.picture_as_pdf_outlined,
+                  filled: true,
+                  tooltip: 'PDF ডাউনলোড',
+                  onPressed: _downloadPdf,
+                ),
+          HkIconButton(
+            icon: Icons.help_outline,
+            filled: true,
+            tooltip: 'সাহায্য',
+            onPressed: () => _showSnack('তারিখ ও সময়কাল বদলে হিসাব দেখুন'),
+          ),
+        ],
+      ),
       body: SafeArea(
+        top: false,
         bottom: false,
         child: Column(
           children: [
-            ReportHeader(
-              title: 'ব্যবসার রিপোর্ট',
-              actions: [
-                IconButton(
-                  tooltip: 'PDF ডাউনলোড',
-                  onPressed: _isExporting ? null : _downloadPdf,
-                  icon: _isExporting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: ReportColors.text,
-                          ),
-                        )
-                      : const Icon(
-                          Icons.picture_as_pdf_outlined,
-                          color: ReportColors.text,
-                        ),
-                ),
-                IconButton(
-                  tooltip: 'সাহায্য',
-                  icon: const Icon(
-                    Icons.help_outline,
-                    color: ReportColors.text,
-                  ),
-                  onPressed: () =>
-                      _showSnack('তারিখ ও সময়কাল বদলে হিসাব দেখুন'),
-                ),
-              ],
-            ),
             Expanded(
               child: RefreshIndicator(
                 color: ReportColors.blue,
@@ -205,7 +208,7 @@ class _ReportsPageState extends State<ReportsPage> {
     final balance = _summary.grandBalance;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: HkSpace.screenMargin),
       child: ReportCard(
         child: Column(
           children: [
@@ -330,7 +333,7 @@ class _ReportsPageState extends State<ReportsPage> {
   Widget _buildProfitCard() {
     final profit = _summary.productProfit;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: HkSpace.screenMargin),
       child: ReportCard(
         child: ReportValueLine(
           label: 'পন্য বিক্রি থেকে লাভ',
@@ -404,7 +407,7 @@ class _ReportsPageState extends State<ReportsPage> {
     ];
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: HkSpace.screenMargin),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:wavezly/utils/color_palette.dart';
 
 import '../../models/app_permission.dart';
 
 /// Colors from the Stitch "ইউজার লিস্ট" design.
 class UserUiColors {
-  static const appBar = ColorPalette.appBarStart;
   static const primary = Color(0xFF2563EB);
   static const primaryDark = Color(0xFF004AC6);
   static const surface = Color(0xFFF3F4F6);

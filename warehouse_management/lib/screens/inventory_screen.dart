@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/services/product_service.dart';
@@ -96,7 +99,6 @@ class _InventoryScreenState extends State<InventoryScreen> {
   static const Color _primary = ColorPalette.tealAccent;
   static const Color _secondary = ColorPalette.warningAmber;
   static const Color _danger = ColorPalette.danger;
-  static const Color _background = ColorPalette.canvas;
   static const Color _slate50 = ColorPalette.canvas;
   static const Color _slate100 = ColorPalette.slate100;
   static const Color _slate200 = ColorPalette.slate200;
@@ -107,13 +109,31 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.maybeOf(context);
     return Scaffold(
-      backgroundColor: _background,
+      appBar: HkAppBar(
+        title: 'Inventory',
+        onBack: widget.onBack,
+        actions: [
+          HkIconButton(
+            icon: Icons.search,
+            filled: true,
+            tooltip: strings.hkSearch,
+            onPressed: widget.onSearch,
+          ),
+          HkIconButton(
+            icon: Icons.more_vert,
+            filled: true,
+            tooltip: strings.hkMore,
+            onPressed: widget.onMore,
+          ),
+        ],
+      ),
       body: SafeArea(
         top: false,
         child: Column(
           children: [
-            _buildHeader(),
+            _buildAddProductRow(),
             _buildFilterChips(),
             _buildTableHeader(),
             Expanded(child: _buildProductList()),
@@ -146,80 +166,33 @@ class _InventoryScreenState extends State<InventoryScreen> {
     );
   }
 
-  Widget _buildHeader() {
-    return Container(
-      color: _primary,
-      padding: const EdgeInsets.fromLTRB(16, 40, 16, 16),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back_ios, size: 24, color: Colors.white),
-                    onPressed: widget.onBack,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                  const SizedBox(width: 12),
-                  const Text(
-                    'Inventory',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  IconButton(
-                    icon: Icon(Icons.search, size: 22, color: Colors.white.withOpacity(0.9)),
-                    onPressed: widget.onSearch,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                  const SizedBox(width: 12),
-                  IconButton(
-                    icon: Icon(Icons.more_vert, size: 22, color: Colors.white.withOpacity(0.9)),
-                    onPressed: widget.onMore,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            height: 40,
-            child: OutlinedButton.icon(
-              onPressed: widget.onAddNewProduct,
-              icon: const Icon(Icons.add_circle, size: 18),
-              label: const Text(
-                'ADD NEW PRODUCT',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1.0,
-                ),
-              ),
-              style: OutlinedButton.styleFrom(
-                backgroundColor: Colors.white.withOpacity(0.2),
-                foregroundColor: Colors.white,
-                side: BorderSide(color: Colors.white.withOpacity(0.3)),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
+  Widget _buildAddProductRow() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          HkSpace.screenMargin, 12, HkSpace.screenMargin, 8),
+      child: SizedBox(
+        width: double.infinity,
+        height: 40,
+        child: OutlinedButton.icon(
+          onPressed: widget.onAddNewProduct,
+          icon: const Icon(Icons.add_circle, size: 18),
+          label: const Text(
+            'ADD NEW PRODUCT',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.0,
             ),
           ),
-        ],
+          style: OutlinedButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: _primary,
+            side: const BorderSide(color: _primary),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -232,7 +205,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(
+            horizontal: HkSpace.screenMargin, vertical: 8),
         physics: const BouncingScrollPhysics(),
         child: Row(
           children: [
@@ -265,7 +239,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
         color: _slate100.withOpacity(0.5),
         border: const Border(bottom: BorderSide(color: _slate200)),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+          horizontal: HkSpace.screenMargin, vertical: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

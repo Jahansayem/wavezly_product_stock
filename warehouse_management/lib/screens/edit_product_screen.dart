@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/models/product.dart';
 import 'package:wavezly/services/product_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
@@ -102,11 +104,11 @@ class _EditProductScreenState extends State<EditProductScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.gray100,
+      appBar: _buildHeader(),
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
-            _buildHeader(),
             Expanded(
               child: _isSaving
                   ? const Center(
@@ -126,30 +128,14 @@ class _EditProductScreenState extends State<EditProductScreen> {
     );
   }
 
-  Widget _buildHeader() {
-    return Container(
-      height: 64,
-      decoration: const BoxDecoration(
-        gradient: ColorPalette.appBarGradient,
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.arrow_back, color: ColorPalette.gray900),
-          ),
-          const Expanded(
-            child: Text(
-              'পণ্য সম্পাদনা করুন',
-              style: TextStyle(
-                color: ColorPalette.gray900,
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                fontFamily: 'Nunito',
-              ),
-            ),
-          ),
-          IconButton(
+  PreferredSizeWidget _buildHeader() {
+    return HkAppBar(
+      title: 'পণ্য সম্পাদনা করুন',
+      actions: [
+          HkIconButton(
+            icon: Icons.help_outline,
+            filled: true,
+            tooltip: AppStrings.maybeOf(context).hkHelp,
             onPressed: () {
               // Show help dialog
               showDialog(
@@ -169,10 +155,8 @@ class _EditProductScreenState extends State<EditProductScreen> {
                 ),
               );
             },
-            icon: const Icon(Icons.help_outline, color: ColorPalette.gray900),
           ),
-        ],
-      ),
+      ],
     );
   }
 }

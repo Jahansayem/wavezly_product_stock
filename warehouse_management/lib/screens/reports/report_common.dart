@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/services/reports_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
@@ -6,7 +8,6 @@ import 'package:wavezly/utils/number_formatter.dart';
 /// Shared palette for the report screens.
 class ReportColors {
   static const yellow = ColorPalette.appBarStart;
-  static const headerGradient = ColorPalette.appBarGradient;
   static const blue = Color(0xFF1E56D0);
   static const green = Color(0xFF16A34A);
   static const red = Color(0xFFDC2626);
@@ -271,7 +272,8 @@ class ReportPeriodBar extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+          padding: const EdgeInsets.fromLTRB(
+              HkSpace.screenMargin, 12, HkSpace.screenMargin, 10),
           child: ReportCard(
             child: SizedBox(
               height: 56,
@@ -319,7 +321,7 @@ class ReportPeriodBar extends StatelessWidget {
         ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: HkSpace.screenMargin),
           child: Row(
             children: [
               for (final chip in _chips)
@@ -426,43 +428,19 @@ class ReportCard extends StatelessWidget {
   }
 }
 
-/// Yellow header bar shared by the report screens.
-class ReportHeader extends StatelessWidget {
+/// App bar shared by the report screens: the standard [HkAppBar].
+class ReportHeader extends StatelessWidget implements PreferredSizeWidget {
   const ReportHeader({super.key, required this.title, this.actions = const []});
 
   final String title;
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 58,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      decoration: const BoxDecoration(gradient: ReportColors.headerGradient),
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: 'ফিরে যান',
-            icon: const Icon(Icons.arrow_back, color: ReportColors.text),
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: ReportColors.text,
-              ),
-            ),
-          ),
-          ...actions,
-        ],
-      ),
-    );
-  }
+  Size get preferredSize => const Size.fromHeight(HkSize.appBar);
+
+  @override
+  Widget build(BuildContext context) =>
+      HkAppBar(title: title, actions: actions);
 }
 
 /// Scaffold for the simple list reports: header, period bar, and a body
@@ -530,11 +508,11 @@ class _PeriodReportScaffoldState<T> extends State<PeriodReportScaffold<T>> {
   Widget build(BuildContext context) {
     final data = _data;
     return Scaffold(
-      backgroundColor: ReportColors.background,
+      appBar: ReportHeader(title: widget.title),
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
-            ReportHeader(title: widget.title),
             Expanded(
               child: RefreshIndicator(
                 color: ReportColors.blue,

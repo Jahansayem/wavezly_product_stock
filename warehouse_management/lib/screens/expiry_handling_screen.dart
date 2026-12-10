@@ -1,5 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/models/product.dart';
 import 'package:wavezly/screens/barcode_scanner_screen.dart';
@@ -172,13 +175,12 @@ class _ExpiryHandlingScreenState extends State<ExpiryHandlingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.canvas,
+      appBar: _buildHeader(),
       body: SafeArea(
         top: false,
         bottom: false,
         child: Column(
           children: [
-            _buildHeader(),
             _buildSearchBar(),
             _buildTabs(),
             Expanded(
@@ -204,7 +206,8 @@ class _ExpiryHandlingScreenState extends State<ExpiryHandlingScreen> {
                   }
 
                   return ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                    padding: const EdgeInsets.fromLTRB(
+                        HkSpace.screenMargin, 16, HkSpace.screenMargin, 24),
                     itemCount: products.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
@@ -228,64 +231,34 @@ class _ExpiryHandlingScreenState extends State<ExpiryHandlingScreen> {
     );
   }
 
-  Widget _buildHeader() {
-    final topPadding = MediaQuery.of(context).padding.top;
-
-    return Container(
-      padding: EdgeInsets.fromLTRB(16, topPadding + 12, 16, 16),
-      decoration: const BoxDecoration(
-        color: ColorPalette.appBarStart,
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x1A111827),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.arrow_back),
-            color: ColorPalette.gray900,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              'মেয়াদ উত্তীর্ণ পেইজ',
-              style: GoogleFonts.anekBangla(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: ColorPalette.gray900,
-              ),
-            ),
-          ),
-          IconButton(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'এখানে শিগগিরই আরও সহায়তা যোগ করা হবে',
-                    style: GoogleFonts.anekBangla(),
-                  ),
+  PreferredSizeWidget _buildHeader() {
+    return HkAppBar(
+      title: 'মেয়াদ উত্তীর্ণ পেইজ',
+      actions: [
+        HkIconButton(
+          icon: Icons.help_outline,
+          filled: true,
+          tooltip: AppStrings.maybeOf(context).hkHelp,
+          onPressed: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'এখানে শিগগিরই আরও সহায়তা যোগ করা হবে',
+                  style: GoogleFonts.anekBangla(),
                 ),
-              );
-            },
-            icon: const Icon(Icons.help_outline),
-            color: ColorPalette.gray900,
-          ),
-        ],
-      ),
+              ),
+            );
+          },
+        ),
+      ],
     );
   }
 
   Widget _buildSearchBar() {
     return Container(
       color: Colors.white,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      padding: const EdgeInsets.fromLTRB(
+          HkSpace.screenMargin, 16, HkSpace.screenMargin, 12),
       child: TextField(
         controller: _searchController,
         onChanged: (value) {
