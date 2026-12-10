@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:wavezly/models/local_notification.dart';
 import 'package:wavezly/services/local_notification_cache_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
-import 'package:wavezly/widgets/gradient_app_bar.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({Key? key}) : super(key: key);
@@ -63,17 +64,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.canvas,
-      appBar: GradientAppBar(
-        title: Text(
-          'বিজ্ঞপ্তি',
-          style: GoogleFonts.anekBangla(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
-      ),
+      appBar: const HkAppBar(title: 'বিজ্ঞপ্তি'),
       body: _isLoading
         ? const Center(child: CircularProgressIndicator())
         : _notifications.isEmpty
@@ -96,7 +87,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           : RefreshIndicator(
               onRefresh: _loadNotifications,
               child: ListView.builder(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: HkSpace.screenMargin, vertical: 16),
                 itemCount: _notifications.length,
                 itemBuilder: (context, index) {
                   final notification = _notifications[index];

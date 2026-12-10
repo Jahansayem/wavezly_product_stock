@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wavezly/models/partner_service.dart';
@@ -6,7 +8,6 @@ import 'package:wavezly/services/app_lock_service.dart';
 import 'package:wavezly/services/partner_services_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/support_launcher.dart';
-import 'package:wavezly/widgets/gradient_app_bar.dart';
 
 /// বাড়তি আয় tab (Stitch screen "বাড়তি আয় (Extra Income)").
 ///
@@ -157,23 +158,13 @@ class _ExtraIncomeScreenState extends State<ExtraIncomeScreen> {
   Widget build(BuildContext context) {
     final services = _services;
     return Scaffold(
-      backgroundColor: ColorPalette.canvas,
-      appBar: GradientAppBar(
-        showBackButton: false,
-        title: Text(
-          'বাড়তি আয়',
-          style: GoogleFonts.anekBangla(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
-      ),
+      appBar: const HkAppBar(title: 'বাড়তি আয়', showBack: false),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          padding: const EdgeInsets.fromLTRB(
+              HkSpace.screenMargin, 16, HkSpace.screenMargin, 24),
           children: [
             const _HeroCard(),
             const SizedBox(height: 16),

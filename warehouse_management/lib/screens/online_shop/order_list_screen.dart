@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/functions/toast.dart';
 import 'package:wavezly/models/online_order.dart';
@@ -9,7 +11,6 @@ import 'package:wavezly/screens/online_shop/order_widgets.dart';
 import 'package:wavezly/services/online_order_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
-import 'package:wavezly/widgets/gradient_app_bar.dart';
 
 /// অর্ডার লিস্ট: storefront orders by status, with a period filter, and
 /// quick বাতিল / কনফার্ম / call actions on each card. Updates live through
@@ -211,9 +212,9 @@ class _OrderListScreenState extends State<OrderListScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.gray100,
-      appBar: GradientAppBar(
-        title: _searching
+      appBar: HkAppBar(
+        title: 'অর্ডার লিস্ট',
+        titleWidget: _searching
             ? TextField(
                 controller: _search,
                 autofocus: true,
@@ -225,18 +226,14 @@ class _OrderListScreenState extends State<OrderListScreen>
                   border: InputBorder.none,
                 ),
               )
-            : Text(
-                'অর্ডার লিস্ট',
-                style: GoogleFonts.anekBangla(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
-                ),
-              ),
+            : null,
         actions: [
-          IconButton(
-            icon: Icon(_searching ? Icons.close : Icons.search,
-                color: Colors.black87),
+          HkIconButton(
+            icon: _searching ? Icons.close : Icons.search,
+            filled: true,
+            tooltip: _searching
+                ? MaterialLocalizations.of(context).closeButtonTooltip
+                : AppStrings.maybeOf(context).hkSearch,
             onPressed: () => setState(() {
               _searching = !_searching;
               if (!_searching) _search.clear();

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/functions/oversell_dialog.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/models/buying_cart_item.dart';
@@ -8,7 +10,6 @@ import 'package:wavezly/screens/selling_checkout_screen.dart';
 import 'package:wavezly/screens/barcode_scanner_screen.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
-import 'package:wavezly/widgets/gradient_app_bar.dart';
 import 'package:wavezly/widgets/purchase_cart_item_card.dart';
 
 /// Result returned from PurchaseCartScreen containing checkout data
@@ -264,18 +265,8 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
         ),
       ),
       child: Scaffold(
-        backgroundColor: ColorPalette.canvas,
         resizeToAvoidBottomInset: true,
-        appBar: GradientAppBar(
-          title: Text(
-            'কার্ট',
-            style: GoogleFonts.anekBangla(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-            ),
-          ),
-        ),
+        appBar: const HkAppBar(title: 'কার্ট'),
         body: Column(
           children: [
             // Top form section
@@ -355,7 +346,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
 
   Widget _buildTopFormSection() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: HkSpace.screenMargin, vertical: 10),
       color: Colors.white,
       child: Row(
         children: [
@@ -441,7 +432,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
 
   Widget _buildTableHeader() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: HkSpace.screenMargin, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.grey[100],
         border: Border(

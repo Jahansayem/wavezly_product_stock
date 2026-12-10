@@ -2,13 +2,12 @@ import 'package:wavezly/functions/recycle_bin_confirm_dialog.dart';
 import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:intl/intl.dart';
 import 'package:wavezly/functions/toast.dart';
 import 'package:wavezly/models/product.dart';
 import 'package:wavezly/services/product_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
-import 'package:wavezly/widgets/gradient_app_bar.dart';
 import 'package:wavezly/widgets/location_drop_down.dart';
 import 'package:wavezly/widgets/product_image_picker.dart';
 
@@ -30,19 +29,13 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: GradientAppBar(
-        title: Text(
-          'Edit Product',
-          style: GoogleFonts.nunito(
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-            color: Colors.black87,
-          ),
-        ),
+      appBar: HkAppBar(
+        title: 'Edit Product',
         actions: [
-          IconButton(
-            icon: const Icon(Icons.delete, color: Colors.black87),
+          HkIconButton(
+            icon: Icons.delete_outline,
+            filled: true,
+            tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
             onPressed: () async {
               if (!await confirmMoveToRecycleBin(context,
                   what: 'এই পণ্যটি')) {

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -10,7 +12,6 @@ import 'package:wavezly/screens/online_shop/order_widgets.dart';
 import 'package:wavezly/services/online_order_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
-import 'package:wavezly/widgets/gradient_app_bar.dart';
 
 /// One storefront order: customer, items, payment, fraud check, a status
 /// timeline and the next action (কনফার্ম / শিপ / ডেলিভারড / বাতিল).
@@ -91,17 +92,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   Widget build(BuildContext context) {
     final o = _order;
     return Scaffold(
-      backgroundColor: ColorPalette.canvas,
-      appBar: GradientAppBar(
-        title: Text(
-          o == null ? 'অর্ডার' : '#${o.orderNumber}',
-          style: GoogleFonts.anekBangla(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
-      ),
+      appBar: HkAppBar(title: o == null ? 'অর্ডার' : '#${o.orderNumber}'),
       body: o == null
           ? Center(
               child: _loading
@@ -114,7 +105,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               color: ColorPalette.blue600,
               onRefresh: _load,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                padding: const EdgeInsets.fromLTRB(
+                    HkSpace.screenMargin, 16, HkSpace.screenMargin, 24),
                 children: [
                   _customerCard(o),
                   const SizedBox(height: 12),

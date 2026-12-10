@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:wavezly/models/purchase.dart';
@@ -7,7 +9,6 @@ import 'package:wavezly/services/purchase_service.dart';
 import 'package:wavezly/services/receipt_printer.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
-import 'package:wavezly/widgets/gradient_app_bar.dart';
 
 class PurchaseDetailsScreen extends StatefulWidget {
   final Purchase purchase;
@@ -86,7 +87,7 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
       case 'paid':
         return const Color(0xFF10B981); // Green
       case 'partial':
-        return const Color(0xFFF59E0B); // Amber
+        return ColorPalette.warningAmber;
       case 'due':
         return const Color(0xFFEF4444); // Red
       default:
@@ -99,23 +100,14 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
     final purchase = widget.purchase;
 
     return Scaffold(
-      backgroundColor: ColorPalette.canvas,
-      appBar: GradientAppBar(
-        title: Text(
-          'ক্রয়ের বিবরণ',
-          style: GoogleFonts.anekBangla(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
-      ),
+      appBar: const HkAppBar(title: 'ক্রয়ের বিবরণ'),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: HkSpace.screenMargin, vertical: 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

@@ -1,9 +1,11 @@
 import 'package:wavezly/functions/recycle_bin_confirm_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../models/product.dart';
 import '../services/product_service.dart';
-import '../widgets/gradient_app_bar.dart';
 import 'edit_product_screen.dart';
 import 'stock_history_screen.dart';
 import 'warranty/warranty_list_screen.dart';
@@ -29,8 +31,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   final ProductService _productService = ProductService();
 
   static const Color _primaryTeal = Color(0xFF4169E1);
-  static const Color _bgLight = ColorPalette.canvas;
-  static const Color _bgDark = Color(0xFF0F172A);
   static const Color _cardBgDark = Color(0xFF1E293B);
   static const Color _slate100 = Color(0xFFF1F5F9);
   static const Color _slate200 = Color(0xFFE2E8F0);
@@ -213,19 +213,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     final descriptionText = widget.product.description ?? 'No description provided for this item.';
 
     return Scaffold(
-      backgroundColor: isDark ? _bgDark : _bgLight,
-      appBar: GradientAppBar(
-        title: Text(
-          'পণ্যের বিস্তারিত',
-          style: GoogleFonts.anekBangla(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black87,
-          ),
-        ),
+      appBar: HkAppBar(
+        title: 'পণ্যের বিস্তারিত',
         actions: [
-          IconButton(
-            icon: const Icon(Icons.help_outline, color: Colors.black87),
+          HkIconButton(
+            icon: Icons.help_outline,
+            filled: true,
+            tooltip: AppStrings.maybeOf(context).hkHelp,
             onPressed: () {
               print('TODO: Show help');
             },
@@ -233,7 +227,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         ],
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(
+            horizontal: HkSpace.screenMargin, vertical: 16),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),

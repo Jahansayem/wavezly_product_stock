@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
@@ -13,7 +15,6 @@ import 'package:wavezly/services/app_lock_service.dart';
 import 'package:wavezly/services/online_store_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 
-const Color _pageBg = ColorPalette.canvas;
 const Color _border = ColorPalette.gray200;
 const Color _accent = ColorPalette.blue600;
 const Color _accentTint = Color(0xFFDBE1FF);
@@ -374,21 +375,13 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
   Widget build(BuildContext context) {
     final strings = _strings;
     return Scaffold(
-      backgroundColor: _pageBg,
-      appBar: AppBar(
-        backgroundColor: ColorPalette.appBarStart,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        titleSpacing: 0,
-        iconTheme: const IconThemeData(color: Colors.black),
-        title: Text(
-          strings.storeSettings,
-          style: _heading(20, color: Colors.black),
-        ),
+      appBar: HkAppBar(
+        title: strings.storeSettings,
         actions: [
-          IconButton(
+          HkIconButton(
+            icon: Icons.help_outline,
+            filled: true,
             tooltip: strings.paymentQrHelpTitle,
-            icon: const Icon(Icons.help_outline_rounded),
             onPressed: _showHelp,
           ),
         ],
@@ -398,7 +391,8 @@ class _StoreSettingsScreenState extends State<StoreSettingsScreen> {
           : _loadFailed
               ? _loadError(strings)
               : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                  padding: const EdgeInsets.fromLTRB(
+                      HkSpace.screenMargin, 16, HkSpace.screenMargin, 24),
                   children: [
                     _branding(strings),
                     const SizedBox(height: 16),

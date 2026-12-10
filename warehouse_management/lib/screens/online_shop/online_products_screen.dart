@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/models/product.dart';
 import 'package:wavezly/screens/product_details_screen.dart';
 import 'package:wavezly/services/product_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
-import 'package:wavezly/widgets/gradient_app_bar.dart';
 
 /// Products marked "অনলাইনে বিক্রি" (the sell-online flag on the product form).
 class OnlineProductsScreen extends StatefulWidget {
@@ -51,17 +52,7 @@ class _OnlineProductsScreenState extends State<OnlineProductsScreen> {
   Widget build(BuildContext context) {
     final products = _products;
     return Scaffold(
-      backgroundColor: ColorPalette.gray100,
-      appBar: GradientAppBar(
-        title: Text(
-          'অনলাইন প্রোডাক্ট',
-          style: GoogleFonts.anekBangla(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
-      ),
+      appBar: const HkAppBar(title: 'অনলাইন প্রোডাক্ট'),
       body: products == null
           ? const Center(
               child: CircularProgressIndicator(color: ColorPalette.blue600),
@@ -72,7 +63,8 @@ class _OnlineProductsScreenState extends State<OnlineProductsScreen> {
               child: products.isEmpty
                   ? _buildEmpty()
                   : ListView.separated(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: HkSpace.screenMargin, vertical: 16),
                       itemCount: products.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 8),
                       itemBuilder: (_, i) => _ProductRow(

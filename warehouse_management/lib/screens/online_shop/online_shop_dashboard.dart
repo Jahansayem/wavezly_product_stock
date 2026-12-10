@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -19,7 +22,6 @@ import 'package:wavezly/services/online_store_service.dart';
 import 'package:wavezly/services/product_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
-import 'package:wavezly/widgets/gradient_app_bar.dart';
 
 /// অনলাইন শপ tab: the store hero, the shop's figures and the store tools.
 ///
@@ -268,42 +270,34 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorPalette.gray100,
-      appBar: GradientAppBar(
-        showBackButton: false,
-        title: Column(
+      appBar: HkAppBar(
+        showBack: false,
+        titleWidget: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               _shopName ?? 'হালখাতা ম্যানেজার',
-              style: GoogleFonts.anekBangla(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: HkText.title.copyWith(height: 1.2),
             ),
             Text(
               'অনলাইন শপ',
-              style: GoogleFonts.anekBangla(
-                fontSize: 12,
-                color: Colors.black54,
-              ),
+              style: HkText.body.copyWith(fontSize: 12, height: 1.2),
             ),
           ],
         ),
         actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.notifications_outlined,
-              color: Colors.black87,
-            ),
+          HkIconButton(
+            icon: Icons.notifications_outlined,
+            filled: true,
+            tooltip: AppStrings.maybeOf(context).hkNotifications,
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const NotificationsScreen()),
             ),
           ),
-          const SizedBox(width: 8),
         ],
       ),
       body: RefreshIndicator(
@@ -311,7 +305,8 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
         onRefresh: _load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(
+              horizontal: HkSpace.screenMargin, vertical: 16),
           children: [
             _buildHero(),
             const SizedBox(height: 16),
