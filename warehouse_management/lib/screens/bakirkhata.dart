@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
 import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:flutter/services.dart';
@@ -13,7 +14,6 @@ import 'package:wavezly/widgets/bakir_khata/bakir_summary_card.dart';
 import 'package:wavezly/widgets/bakir_khata/bakir_search_filter_bar.dart';
 import 'package:wavezly/widgets/bakir_khata/bakir_counts_row.dart';
 import 'package:wavezly/widgets/bakir_khata/bakir_customer_list_item.dart';
-import 'package:wavezly/widgets/bakir_khata/bakir_bottom_cta.dart';
 import 'package:wavezly/screens/new_customer_page.dart';
 import 'package:wavezly/screens/dynamic_due_details_screen.dart';
 import 'package:wavezly/utils/due_totals.dart';
@@ -108,7 +108,7 @@ class _CustomersPageState extends State<CustomersPage> {
     final strings = AppStrings.maybeOf(context);
     return Scaffold(
       appBar: HkAppBar(
-        title: 'বাকির খাতা',
+        title: strings.dueLedgerTitle,
         actions: [
           HkIconButton(
             icon: Icons.picture_as_pdf_outlined,
@@ -124,31 +124,28 @@ class _CustomersPageState extends State<CustomersPage> {
           ),
         ],
       ),
-      body: Stack(
+      body: CustomScrollView(
+        slivers: [
+          _buildSummarySection(),
+          _buildStickySearchBar(isDark),
+          _buildCountsSection(),
+          _buildCustomerList(),
+          const SliverToBoxAdapter(child: SizedBox(height: HkSpace.gap)),
+        ],
+      ),
+      bottomNavigationBar: HkBottomActionBar(
         children: [
-          CustomScrollView(
-            slivers: [
-              _buildSummarySection(),
-              _buildStickySearchBar(isDark),
-              _buildCountsSection(),
-              _buildCustomerList(),
-            ],
-          ),
-          // Bottom CTA
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: BakirBottomCTA(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const NewCustomerPage(),
-                  ),
-                );
-              },
-            ),
+          HkPrimaryButton(
+            label: strings.dueNew,
+            icon: Icons.add_circle_outline,
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const NewCustomerPage(),
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -230,12 +227,13 @@ class _CustomersPageState extends State<CustomersPage> {
     return SliverPersistentHeader(
       pinned: true,
       delegate: SearchBarDelegate(
-        height: 64,
+        height: HkSize.searchField + 2 * HkSpace.gap,
         child: BakirSearchFilterBar(
           searchController: _searchController,
           onFilterTap: _showFilterSortSheet,
           onSortTap: _showFilterSortSheet,
           onSearchChanged: (_) => setState(() {}),
+          filterActive: _selectedFilter != 'all',
         ),
       ),
     );
@@ -290,21 +288,15 @@ class _CustomersPageState extends State<CustomersPage> {
         }
 
         if (!snapshot.hasData || snapshot.data!.isEmpty) {
-          return SliverFillRemaining(child: _buildEmptyState());
+          return SliverToBoxAdapter(child: _buildEmptyState());
         }
 
         final filteredCustomers = _applyFilters(snapshot.data!);
 
         if (filteredCustomers.isEmpty) {
-          return SliverFillRemaining(
-            child: Center(
-              child: Text(
-                'কোনো ফলাফল পাওয়া যায়নি',
-                style: GoogleFonts.hindSiliguri(
-                  fontSize: 16,
-                  color: ColorPalette.gray500,
-                ),
-              ),
+          return SliverToBoxAdapter(
+            child: HkEmptyState(
+              message: AppStrings.maybeOf(context).dueNoResults,
             ),
           );
         }
@@ -333,36 +325,14 @@ class _CustomersPageState extends State<CustomersPage> {
     );
   }
 
-  // Empty state
+  // Empty state (no customers at all)
   Widget _buildEmptyState() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.people_outline,
-            size: 80,
-            color: isDark ? ColorPalette.gray600 : ColorPalette.gray400,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'এখনও কোনো বাকি নেই',
-            style: GoogleFonts.hindSiliguri(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: isDark ? ColorPalette.gray400 : ColorPalette.gray700,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'নতুন বাকি যোগ করতে নিচে ক্লিক করুন',
-            style: GoogleFonts.hindSiliguri(
-              fontSize: 14,
-              color: isDark ? ColorPalette.gray500 : ColorPalette.gray500,
-            ),
-          ),
-        ],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          HkSpace.screenMargin, 64, HkSpace.screenMargin, 0),
+      child: HkEmptyState(
+        message: AppStrings.maybeOf(context).noTransactionsYet,
+        screenKey: 'due_ledger',
       ),
     );
   }

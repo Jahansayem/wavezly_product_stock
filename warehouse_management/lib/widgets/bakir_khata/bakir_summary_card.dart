@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:wavezly/app/app_theme.dart';
 import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
 
+/// বাকির খাতা summary: পাবো / দিবো boxes, the net sentence and the
+/// "বাকির ইতিহাস" button. [netTotal] is `toReceive - toGive`
+/// (see `DueTotals.net`), so the sentence always agrees with the boxes.
 class BakirSummaryCard extends StatelessWidget {
   final double toReceive;
   final double toGive;
@@ -18,173 +21,126 @@ class BakirSummaryCard extends StatelessWidget {
     required this.onHistoryTap,
   });
 
-  String _getNetResultText(AppStrings strings) {
-    if (netTotal > 0) {
-      return strings.dueNetReceive(formatTaka(netTotal));
-    } else if (netTotal < 0) {
-      return strings.dueNetGive(formatTaka(netTotal.abs()));
-    } else {
-      return strings.dueNetZero(formatTaka(0));
-    }
-  }
-
-  Color _getNetResultColor() {
-    if (netTotal > 0) {
-      return ColorPalette.bakirReceiveRedText;
-    } else if (netTotal < 0) {
-      return ColorPalette.bakirGiveGreenText;
-    } else {
-      return ColorPalette.gray600;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final strings = AppStrings.of(context);
+    final strings = AppStrings.maybeOf(context);
+
+    final String prefix;
+    final Color netColor;
+    if (netTotal > 0) {
+      prefix = strings.dueNetReceive('');
+      netColor = ColorPalette.danger;
+    } else if (netTotal < 0) {
+      prefix = strings.dueNetGive('');
+      netColor = ColorPalette.success;
+    } else {
+      prefix = strings.dueNetZero('');
+      netColor = AppTheme.textPrimary;
+    }
 
     return Container(
-      margin: const EdgeInsets.all(8),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.all(HkSpace.screenMargin),
+      padding: const EdgeInsets.all(HkSpace.cardPadding),
       decoration: BoxDecoration(
-        color: isDark ? ColorPalette.gray800 : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? ColorPalette.gray700 : ColorPalette.gray200,
-          width: 1,
-        ),
-        boxShadow: [
-          if (!isDark)
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 3,
-              offset: const Offset(0, 1),
-            ),
-        ],
+        color: ColorPalette.surface,
+        borderRadius: BorderRadius.circular(HkRadius.card),
+        boxShadow: ColorPalette.cardShadow,
       ),
       child: Column(
         children: [
-          // Two-box grid
           Row(
             children: [
-              // পাবো (Receive) box
               Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? ColorPalette.bakirReceiveRedDark.withOpacity(0.3)
-                        : ColorPalette.bakirReceiveRed,
-                    border: Border.all(
-                      color: isDark
-                          ? ColorPalette.red600.withOpacity(0.5)
-                          : ColorPalette.bakirReceiveRedBorder,
-                      width: 1,
-                    ),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        strings.dueReceive,
-                        style: GoogleFonts.hindSiliguri(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: ColorPalette.bakirReceiveRedText,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        formatTaka(toReceive),
-                        style: GoogleFonts.hindSiliguri(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: ColorPalette.bakirReceiveRedText,
-                        ),
-                      ),
-                    ],
-                  ),
+                child: _AmountBox(
+                  label: strings.dueReceive,
+                  amount: toReceive,
+                  color: ColorPalette.danger,
+                  background: ColorPalette.bakirReceiveRed,
+                  border: ColorPalette.bakirReceiveRedBorder,
                 ),
               ),
-              const SizedBox(width: 12),
-              // দিবো (Give) box
+              const SizedBox(width: HkSpace.gap),
               Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? ColorPalette.bakirGiveGreenDark.withOpacity(0.3)
-                        : ColorPalette.bakirGiveGreen,
-                    border: Border.all(
-                      color: isDark
-                          ? ColorPalette.green600.withOpacity(0.5)
-                          : ColorPalette.bakirGiveGreenBorder,
-                      width: 1,
-                    ),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        strings.dueGive,
-                        style: GoogleFonts.hindSiliguri(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: ColorPalette.bakirGiveGreenText,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        formatTaka(toGive),
-                        style: GoogleFonts.hindSiliguri(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: ColorPalette.bakirGiveGreenText,
-                        ),
-                      ),
-                    ],
-                  ),
+                child: _AmountBox(
+                  label: strings.dueGive,
+                  amount: toGive,
+                  color: ColorPalette.success,
+                  background: ColorPalette.bakirGiveGreen,
+                  border: ColorPalette.bakirGiveGreenBorder,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          // Net result text
-          Text(
-            _getNetResultText(strings),
-            textAlign: TextAlign.center,
-            style: GoogleFonts.hindSiliguri(
-              fontSize: 12,
-              color: isDark ? ColorPalette.gray400 : ColorPalette.gray600,
+          const SizedBox(height: 12),
+          Text.rich(
+            TextSpan(
+              text: prefix,
+              children: [
+                TextSpan(
+                  text: formatTaka(netTotal.abs()),
+                  style: TextStyle(color: netColor),
+                ),
+              ],
             ),
+            textAlign: TextAlign.center,
+            style: HkText.body,
           ),
-          const SizedBox(height: 16),
-          // History button
+          const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: onHistoryTap,
-            icon: const Icon(Icons.history, size: 16),
+            icon: const Icon(Icons.history, size: 20),
             label: Text(
               strings.dueHistory,
-              style: GoogleFonts.hindSiliguri(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
+              style: HkText.body.copyWith(color: ColorPalette.primary),
             ),
             style: OutlinedButton.styleFrom(
-              foregroundColor: isDark
-                  ? ColorPalette.blue100
-                  : ColorPalette.blue600,
-              side: BorderSide(
-                color: isDark
-                    ? ColorPalette.blue600.withOpacity(0.5)
-                    : ColorPalette.blue600,
-                width: 1,
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              foregroundColor: ColorPalette.primary,
+              minimumSize: const Size(0, 42),
+              tapTargetSize: MaterialTapTargetSize.padded,
+              side: const BorderSide(color: ColorPalette.primary, width: 1),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(HkRadius.button),
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AmountBox extends StatelessWidget {
+  const _AmountBox({
+    required this.label,
+    required this.amount,
+    required this.color,
+    required this.background,
+    required this.border,
+  });
+
+  final String label;
+  final double amount;
+  final Color color;
+  final Color background;
+  final Color border;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+      decoration: BoxDecoration(
+        color: background,
+        border: Border.all(color: border, width: 1),
+        borderRadius: BorderRadius.circular(HkRadius.card),
+      ),
+      child: Column(
+        children: [
+          Text(label, style: HkText.body.copyWith(color: color)),
+          const SizedBox(height: 2),
+          Text(
+            formatTaka(amount),
+            style: HkText.body.copyWith(fontSize: 16, color: color),
           ),
         ],
       ),

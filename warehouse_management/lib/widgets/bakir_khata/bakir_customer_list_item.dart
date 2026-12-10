@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/models/customer.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
@@ -57,176 +58,126 @@ class BakirCustomerListItem extends StatelessWidget {
     return colors[hash % colors.length];
   }
 
-  /// Get role text in Bengali
-  String _getRoleBanglaText() {
-    switch (customer.customerType?.toLowerCase()) {
-      case 'customer':
-        return 'কাস্টমার';
+  String _roleText(AppStrings strings) {
+    switch (customer.customerType.toLowerCase()) {
       case 'supplier':
-        return 'সাপ্লায়ার';
+        return strings.dueRoleSupplier;
       case 'employee':
-        return 'কর্মচারী';
-      default:
-        return customer.customerType ?? 'কাস্টমার';
-    }
-  }
-
-  /// Get role badge color based on customer type
-  Color _getRoleBadgeColor(bool isDark) {
-    switch (customer.customerType?.toLowerCase()) {
+        return strings.dueRoleEmployee;
       case 'customer':
-        return ColorPalette.blue600;
-      case 'supplier':
-        return ColorPalette.orange600;
-      case 'employee':
-        return ColorPalette.purple600;
+      case '':
+        return strings.dueRoleCustomer;
       default:
-        return isDark ? ColorPalette.gray500 : ColorPalette.gray600;
+        return customer.customerType;
     }
   }
 
-  /// Get amount color based on receivable/payable
-  Color _getAmountColor() {
-    if (customer.totalDue > 0) {
-      return ColorPalette.bakirReceiveRedText; // পাবো (Receivable)
-    } else if (customer.totalDue < 0) {
-      return ColorPalette.bakirGiveGreenText; // দিবো (Payable)
-    } else {
-      return ColorPalette.gray500;
-    }
+  /// পাবো (owes the shop) red, দিবো (shop owes) green.
+  Color _amountColor() {
+    if (customer.totalDue > 0) return ColorPalette.danger;
+    if (customer.totalDue < 0) return ColorPalette.success;
+    return AppTheme.textSecondary;
   }
 
-  /// Format date line: "26 Jan 2026 পর্যন্ত"
-  String _getDateLine() {
-    if (customer.lastTransactionDate != null) {
-      final dateStr = NumberFormatter.formatBanglaDate(customer.lastTransactionDate!);
-      final year = NumberFormatter.formatIntToBengali(customer.lastTransactionDate!.year);
-      return '$dateStr $year পর্যন্ত';
-    }
-    return 'কোনো লেনদেন নেই';
+  /// "২৬ জানু ২০২৬ পর্যন্ত"
+  String _dateLine(AppStrings strings) {
+    final date = customer.lastTransactionDate;
+    if (date == null) return strings.dueNoTransactions;
+    final dateStr = NumberFormatter.formatBanglaDate(date);
+    final year = NumberFormatter.formatIntToBengali(date.year);
+    return strings.dueUntil('$dateStr $year');
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final avatarColor = _getAvatarColor();
-    final initial = _getBanglaInitial(customer.name ?? '');
+    final strings = AppStrings.maybeOf(context);
+    final secondary = HkText.body.copyWith(
+      fontSize: 12,
+      color: AppTheme.textSecondary,
+    );
 
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: isDark ? ColorPalette.gray800 : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isDark ? ColorPalette.gray700 : ColorPalette.gray200,
-            width: 1,
-          ),
-          boxShadow: [
-            if (!isDark)
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 3,
-                offset: const Offset(0, 1),
-              ),
-          ],
-        ),
-        child: Row(
-          children: [
-            // Avatar with Bangla initial
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: avatarColor,
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                initial,
-                style: GoogleFonts.hindSiliguri(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            // Name, phone, date
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    customer.name ?? 'Unknown',
-                    style: GoogleFonts.hindSiliguri(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white : ColorPalette.gray900,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+    return Container(
+      margin: const EdgeInsets.symmetric(
+          horizontal: HkSpace.screenMargin, vertical: 4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(HkRadius.card),
+        boxShadow: ColorPalette.cardShadow,
+      ),
+      child: Material(
+        color: ColorPalette.surface,
+        borderRadius: BorderRadius.circular(HkRadius.card),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(HkSpace.cardPadding),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: _getAvatarColor(),
+                    shape: BoxShape.circle,
                   ),
-                  const SizedBox(height: 2),
-                  Row(
+                  alignment: Alignment.center,
+                  child: Text(
+                    _getBanglaInitial(customer.name ?? ''),
+                    style: HkText.body.copyWith(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        customer.phone ?? 'No phone',
-                        style: GoogleFonts.hindSiliguri(
-                          fontSize: 12,
-                          color: isDark ? ColorPalette.gray400 : ColorPalette.gray500,
+                        customer.name ?? '',
+                        style: HkText.body.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      if (customer.lastTransactionDate != null) ...[
-                        Text(
-                          ' • ',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: isDark ? ColorPalette.gray400 : ColorPalette.gray500,
-                          ),
-                        ),
-                        Expanded(
-                          child: Text(
-                            _getDateLine(),
-                            style: GoogleFonts.hindSiliguri(
-                              fontSize: 10,
-                              color: isDark ? ColorPalette.gray500 : ColorPalette.gray400,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
+                      const SizedBox(height: 2),
+                      Text(
+                        [
+                          if ((customer.phone ?? '').isNotEmpty)
+                            customer.phone!,
+                          if (customer.lastTransactionDate != null)
+                            _dateLine(strings),
+                        ].join(' • '),
+                        style: secondary,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ],
                   ),
-                ],
-              ),
-            ),
-            // Amount and role badge
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  formatTaka(customer.totalDue.abs()),
-                  style: GoogleFonts.hindSiliguri(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: _getAmountColor(),
-                  ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  _getRoleBanglaText(),
-                  style: GoogleFonts.hindSiliguri(
-                    fontSize: 12,
-                    color: isDark ? ColorPalette.gray400 : ColorPalette.gray500,
-                  ),
+                const SizedBox(width: HkSpace.gap),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      formatTaka(customer.totalDue.abs()),
+                      style: HkText.body.copyWith(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: _amountColor(),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(_roleText(strings), style: secondary),
+                  ],
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );

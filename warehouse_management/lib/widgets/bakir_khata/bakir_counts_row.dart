@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
 
+/// "কাস্টমার (n) / সাপ্লায়ার (n) / কর্মচারী (n)" with the পাবো / দিবো legend.
 class BakirCountsRow extends StatelessWidget {
   final int customerCount;
   final int supplierCount;
@@ -21,53 +23,42 @@ class BakirCountsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final strings = AppStrings.maybeOf(context);
+    final style = HkText.body.copyWith(fontSize: 13);
+    String n(int v) => NumberFormatter.formatIntToBengali(v);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      padding: const EdgeInsets.symmetric(
+          horizontal: HkSpace.screenMargin, vertical: 4),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Left side: Type counts
           Expanded(
             child: Text(
-              'কাস্টমার (${NumberFormatter.formatIntToBengali(customerCount)}) / '
-              'সাপ্লায়ার (${NumberFormatter.formatIntToBengali(supplierCount)}) / '
-              'কর্মচারী (${NumberFormatter.formatIntToBengali(employeeCount)})',
-              style: GoogleFonts.hindSiliguri(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: isDark ? ColorPalette.gray400 : ColorPalette.gray500,
-              ),
+              strings.dueCountsLine(
+                  n(customerCount), n(supplierCount), n(employeeCount)),
+              style: style,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-          // Right side: পাবো/দিবো labels
-          Row(
-            children: [
-              Text(
-                'পাবো',
-                style: GoogleFonts.hindSiliguri(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: ColorPalette.bakirReceiveRedText,
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: strings.dueReceive,
+                  style: const TextStyle(color: ColorPalette.danger),
                 ),
-              ),
-              Text(
-                ' / ',
-                style: GoogleFonts.hindSiliguri(
-                  fontSize: 12,
-                  color: isDark ? ColorPalette.gray400 : ColorPalette.gray500,
+                const TextSpan(
+                  text: ' / ',
+                  style: TextStyle(color: AppTheme.textSecondary),
                 ),
-              ),
-              Text(
-                'দিবো',
-                style: GoogleFonts.hindSiliguri(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: ColorPalette.bakirGiveGreenText,
+                TextSpan(
+                  text: strings.dueGive,
+                  style: const TextStyle(color: ColorPalette.success),
                 ),
-              ),
-            ],
+              ],
+            ),
+            style: style,
           ),
         ],
       ),

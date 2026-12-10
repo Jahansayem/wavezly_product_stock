@@ -95,4 +95,46 @@ void main() {
     expect(find.textContaining('সর্বমোট পাবো: ৫,০০০ ৳'), findsOneWidget);
     expect(find.textContaining('সর্বমোট দিবো'), findsNothing);
   });
+
+  Future<void> pumpCard(WidgetTester tester, List<double> balances) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    final t = computeDueTotals(balances);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('bn'),
+        supportedLocales: const [Locale('bn'), Locale('en')],
+        localizationsDelegates: const [
+          AppStrings.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: Scaffold(
+          body: BakirSummaryCard(
+            toReceive: t.toReceive,
+            toGive: t.toGive,
+            netTotal: t.net,
+            onHistoryTap: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  testWidgets('shop owes 700 → দিবো card ৭০০ and sentence says দিবো',
+      (tester) async {
+    await pumpCard(tester, [-700]);
+    expect(find.text('৭০০ ৳'), findsOneWidget); // দিবো card
+    expect(find.textContaining('সর্বমোট দিবো: ৭০০ ৳'), findsOneWidget);
+    expect(find.textContaining('সর্বমোট পাবো'), findsNothing);
+  });
+
+  testWidgets('mixed: cards ৫,০০০ / ৮০ and sentence nets পাবো ৪,৯২০',
+      (tester) async {
+    await pumpCard(tester, [5000, -80, 0]);
+    expect(find.text('৫,০০০ ৳'), findsOneWidget);
+    expect(find.text('৮০ ৳'), findsOneWidget);
+    expect(find.textContaining('সর্বমোট পাবো: ৪,৯২০ ৳'), findsOneWidget);
+  });
 }

@@ -533,6 +533,24 @@ class AppStrings {
       'বাকী পাবো/দিবো হিসাবের পর সর্বমোট: $amount',
       'After dues to receive and give, net: $amount');
 
+  // ---- F9: due ledger layout --------------------------------------------
+  String get dueLedgerTitle => _text('বাকির খাতা', 'Due ledger');
+  String get dueNew => _text('নতুন বাকি', 'New due');
+  String get dueSearchHint =>
+      _text('খুঁজুন (নাম,মোবাইল)', 'Search (name, mobile)');
+  String get dueSort => _text('সাজান', 'Sort');
+  String get dueNoResults =>
+      _text('কোনো ফলাফল পাওয়া যায়নি', 'No results found');
+  String get dueRoleCustomer => _text('কাস্টমার', 'Customer');
+  String get dueRoleSupplier => _text('সাপ্লায়ার', 'Supplier');
+  String get dueRoleEmployee => _text('কর্মচারী', 'Employee');
+  String dueCountsLine(String customers, String suppliers, String employees) =>
+      _text(
+          'কাস্টমার ($customers) / সাপ্লায়ার ($suppliers) / কর্মচারী ($employees)',
+          'Customers ($customers) / Suppliers ($suppliers) / Employees ($employees)');
+  String dueUntil(String date) => _text('$date পর্যন্ত', 'until $date');
+  String get dueNoTransactions => _text('কোনো লেনদেন নেই', 'No transactions');
+
   // ---- F1: screen titles that match their Home tiles ---------------------
   String get productListTitle => _text('প্রোডাক্ট লিস্ট', 'Product list');
   String get addProduct => _text('প্রোডাক্ট যুক্ত করুন', 'Add product');

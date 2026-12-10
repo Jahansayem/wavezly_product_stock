@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 
+/// বাকির খাতা search row: [HkSearchField] with the inline ফিল্টার, and a
+/// sort [HkIconButton] outside it (no bordered box).
 class BakirSearchFilterBar extends StatelessWidget {
   final TextEditingController searchController;
   final VoidCallback onFilterTap;
   final VoidCallback onSortTap;
   final ValueChanged<String> onSearchChanged;
+  final bool filterActive;
 
   const BakirSearchFilterBar({
     super.key,
@@ -14,136 +19,37 @@ class BakirSearchFilterBar extends StatelessWidget {
     required this.onFilterTap,
     required this.onSortTap,
     required this.onSearchChanged,
+    this.filterActive = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      color: isDark ? ColorPalette.gray900 : ColorPalette.gray100,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      child: Row(
-        children: [
-          // Search input with filter button
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: isDark ? ColorPalette.gray800 : Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: isDark ? ColorPalette.gray600 : ColorPalette.gray300,
-                  width: 1,
-                ),
-                boxShadow: [
-                  if (!isDark)
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 2,
-                      offset: const Offset(0, 1),
-                    ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.search,
-                    size: 20,
-                    color: isDark ? ColorPalette.gray400 : ColorPalette.gray400,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: searchController,
-                      onChanged: onSearchChanged,
-                      style: GoogleFonts.hindSiliguri(
-                        fontSize: 14,
-                        color: isDark ? ColorPalette.gray100 : ColorPalette.gray900,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: 'খুঁজুন (নাম,মোবাইল)',
-                        hintStyle: GoogleFonts.hindSiliguri(
-                          fontSize: 14,
-                          color: isDark ? ColorPalette.gray500 : ColorPalette.gray400,
-                        ),
-                        border: InputBorder.none,
-                        contentPadding: EdgeInsets.zero,
-                        isDense: true,
-                      ),
-                    ),
-                  ),
-                  // Vertical divider
-                  Container(
-                    width: 1,
-                    height: 24,
-                    margin: const EdgeInsets.symmetric(horizontal: 8),
-                    color: isDark ? ColorPalette.gray600 : ColorPalette.gray300,
-                  ),
-                  // Filter button
-                  InkWell(
-                    onTap: onFilterTap,
-                    borderRadius: BorderRadius.circular(4),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.tune,
-                            size: 20,
-                            color: isDark ? ColorPalette.gray300 : ColorPalette.gray600,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'ফিল্টার',
-                            style: GoogleFonts.hindSiliguri(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: isDark ? ColorPalette.gray300 : ColorPalette.gray600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+    final strings = AppStrings.maybeOf(context);
+    return ColoredBox(
+      color: ColorPalette.canvas,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+            HkSpace.screenMargin, HkSpace.gap, 0, HkSpace.gap),
+        child: Row(
+          children: [
+            Expanded(
+              child: HkSearchField(
+                hint: strings.dueSearchHint,
+                controller: searchController,
+                onChanged: onSearchChanged,
+                onFilter: onFilterTap,
+                filterActive: filterActive,
               ),
             ),
-          ),
-          const SizedBox(width: 8),
-          // Sort button
-          Container(
-            decoration: BoxDecoration(
-              color: isDark ? ColorPalette.gray800 : Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: isDark ? ColorPalette.gray600 : ColorPalette.gray300,
-                width: 1,
-              ),
-              boxShadow: [
-                if (!isDark)
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 2,
-                    offset: const Offset(0, 1),
-                  ),
-              ],
-            ),
-            child: IconButton(
+            HkIconButton(
+              icon: Icons.sort,
+              iconSize: 26,
+              color: ColorPalette.primary,
+              tooltip: strings.dueSort,
               onPressed: onSortTap,
-              icon: Icon(
-                Icons.sort,
-                size: 20,
-                color: isDark
-                    ? ColorPalette.blue100
-                    : ColorPalette.blue600,
-              ),
-              padding: const EdgeInsets.all(10),
-              constraints: const BoxConstraints(),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
