@@ -15,6 +15,12 @@ class AppStrings {
     return strings!;
   }
 
+  /// Like [of], but falls back to Bangla when no [AppStrings] delegate is in
+  /// scope (shared widgets pumped in isolation, e.g. widget tests).
+  static AppStrings maybeOf(BuildContext context) =>
+      Localizations.of<AppStrings>(context, AppStrings) ??
+      AppStrings(const Locale('bn'));
+
   bool get isEnglish => locale.languageCode == 'en';
 
   String _text(String bangla, String english) {
@@ -560,6 +566,21 @@ class AppStrings {
       _text('শুধু দেখার মোড চালু আছে।', 'Read-only mode is enabled.');
   String get billingAwaitingActivation => _text(
       'সাবস্ক্রিপশন সক্রিয় হওয়ার অপেক্ষায়', 'Waiting for the subscription to be activated');
+
+  // ---- F3: shared Hk widgets ---------------------------------------------
+  String get hkBack => _text('পিছনে যান', 'Back');
+  String get hkHelp => _text('সাহায্য', 'Help');
+  String get hkFilter => _text('ফিল্টার', 'Filter');
+  String get hkSearch => _text('অনুসন্ধান করুন', 'Search');
+  String get hkScanBarcode => _text('বারকোড স্ক্যান করুন', 'Scan barcode');
+  String get hkPrevious => _text('আগের সময়', 'Previous period');
+  String get hkNext => _text('পরের সময়', 'Next period');
+  String get hkWhatsappSupport => _text('হোয়াটসঅ্যাপ সাপোর্ট', 'WhatsApp support');
+  String get hkNotifications => _text('নোটিফিকেশন', 'Notifications');
+  String hkLastBackup(String time) =>
+      _text('সর্বশেষ ব্যাকআপঃ $time', 'Last backup: $time');
+  String get hkTutorialPrompt => _text(
+      'চলুন শিখে নেই কিভাবে এই ফিচারটি কাজ করে', "Let's learn how this feature works");
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

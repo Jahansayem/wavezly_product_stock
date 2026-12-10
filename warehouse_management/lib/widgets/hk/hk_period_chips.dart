@@ -1,0 +1,126 @@
+import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/utils/color_palette.dart';
+
+/// The periods offered under an [HkDateRangeBar].
+enum HkPeriod { day, month, year, allTime, custom }
+
+/// One full-width row of 5 equal segments: দিন / মাস / বছর / সব সময় /
+/// 📅 কাস্টম. Each is drawn 30dp tall (radius 6) inside a 48dp tap height.
+/// Selected = primary fill + white bold text; unselected = white + grey
+/// border.
+class HkPeriodChips extends StatelessWidget {
+  const HkPeriodChips({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final HkPeriod selected;
+  final ValueChanged<HkPeriod> onChanged;
+
+  static String labelOf(AppStrings s, HkPeriod p) => switch (p) {
+        HkPeriod.day => s.periodDay,
+        HkPeriod.month => s.periodMonth,
+        HkPeriod.year => s.periodYear,
+        HkPeriod.allTime => s.periodAllTime,
+        HkPeriod.custom => s.periodCustom,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.maybeOf(context);
+    return Row(
+      children: [
+        for (final p in HkPeriod.values) ...[
+          if (p != HkPeriod.day) const SizedBox(width: 4),
+          Expanded(
+            child: _Segment(
+              key: ValueKey(p),
+              label: labelOf(strings, p),
+              icon: p == HkPeriod.custom ? Icons.calendar_month : null,
+              selected: p == selected,
+              onTap: () => onChanged(p),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Segment extends StatelessWidget {
+  const _Segment({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.icon,
+  });
+
+  final String label;
+  final IconData? icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? ColorPalette.surface : AppTheme.textPrimary;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          height: HkSize.chipTap,
+          child: Center(
+            child: Container(
+              height: HkSize.chip,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected ? ColorPalette.primary : ColorPalette.surface,
+                borderRadius: BorderRadius.circular(HkRadius.chip),
+                border: Border.all(
+                  color: selected ? ColorPalette.primary : ColorPalette.gray300,
+                ),
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (icon != null) ...[
+                        Icon(icon,
+                            size: 14,
+                            color: selected
+                                ? ColorPalette.surface
+                                : ColorPalette.danger,),
+                        const SizedBox(width: 2),
+                      ],
+                      Text(
+                        label,
+                        style: HkText.body.copyWith(
+                          fontSize: 13,
+                          height: 1.2,
+                          color: fg,
+                          fontWeight:
+                              selected ? FontWeight.w700 : FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,106 @@
+import 'package:flutter/material.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/utils/color_palette.dart';
+
+/// Colour of an [HkPrimaryButton] / [HkOutlinedButton].
+enum HkButtonVariant { primary, success, danger }
+
+extension on HkButtonVariant {
+  Color get color => switch (this) {
+        HkButtonVariant.primary => ColorPalette.primary,
+        HkButtonVariant.success => ColorPalette.success,
+        HkButtonVariant.danger => ColorPalette.danger,
+      };
+}
+
+/// Filled button: 48dp tall, radius 8, full width (the parent provides the
+/// 8dp screen margin), optional leading [icon].
+class HkPrimaryButton extends StatelessWidget {
+  const HkPrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.variant = HkButtonVariant.primary,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final HkButtonVariant variant;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = FilledButton.styleFrom(
+      backgroundColor: variant.color,
+      foregroundColor: ColorPalette.surface,
+      disabledBackgroundColor: variant.color.withValues(alpha: 0.4),
+      disabledForegroundColor: ColorPalette.surface,
+      minimumSize: const Size.fromHeight(HkSize.button),
+      fixedSize: const Size.fromHeight(HkSize.button),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(HkRadius.button),),
+      textStyle: HkText.button.copyWith(fontSize: 16),
+      elevation: 0,
+    );
+    final text = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+    return SizedBox(
+      width: double.infinity,
+      height: HkSize.button,
+      child: icon == null
+          ? FilledButton(onPressed: onPressed, style: style, child: text)
+          : FilledButton.icon(
+              onPressed: onPressed,
+              style: style,
+              icon: Icon(icon, size: 22),
+              label: text,
+            ),
+    );
+  }
+}
+
+/// Outlined button: same size as [HkPrimaryButton], white fill, 1dp border
+/// and text in the [variant] colour.
+class HkOutlinedButton extends StatelessWidget {
+  const HkOutlinedButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.variant = HkButtonVariant.primary,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final HkButtonVariant variant;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = OutlinedButton.styleFrom(
+      backgroundColor: ColorPalette.surface,
+      foregroundColor: variant.color,
+      side: BorderSide(color: variant.color),
+      minimumSize: const Size.fromHeight(HkSize.button),
+      fixedSize: const Size.fromHeight(HkSize.button),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(HkRadius.button),),
+      textStyle: HkText.button.copyWith(fontSize: 16),
+    );
+    final text = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+    return SizedBox(
+      width: double.infinity,
+      height: HkSize.button,
+      child: icon == null
+          ? OutlinedButton(onPressed: onPressed, style: style, child: text)
+          : OutlinedButton.icon(
+              onPressed: onPressed,
+              style: style,
+              icon: Icon(icon, size: 22),
+              label: text,
+            ),
+    );
+  }
+}
