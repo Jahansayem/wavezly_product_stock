@@ -1,6 +1,6 @@
 -- Subscription catalog: plans + payment channels.
 --
--- NOT APPLIED to the live project. The owner reviews and applies it.
+-- Applied to the live project on 2026-12-11.
 --
 -- 1. Records the two catalog tables as they already exist live (they were
 --    created by hand and had no migration in the repo). `if not exists`

@@ -1,6 +1,6 @@
 -- EPS online checkout for subscriptions.
 --
--- NOT APPLIED to the live project. Apply it, set the function secrets and
+-- Applied to the live project on 2026-12-11.
 -- deploy supabase/functions/eps_checkout before turning the EPS tile on.
 --
 -- * Payment channels may now be 'rocket' and 'eps'. An active 'eps' row

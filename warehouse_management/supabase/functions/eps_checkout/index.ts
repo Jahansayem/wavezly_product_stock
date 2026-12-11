@@ -1,11 +1,11 @@
 // eps_checkout: pays for a subscription plan through the EPS payment
 // gateway (Easy Payment System, pgapi.eps.com.bd).
 //
-// NOT DEPLOYED. Deploy with `supabase functions deploy eps_checkout
-// --no-verify-jwt` (EPS redirects the browser back here without a JWT; the
-// app's POST calls are checked below with the caller's token).
+// Deployed with JWT verification OFF (EPS redirects the browser back here
+// without a JWT; the app's POST calls are checked below with the caller's
+// token).
 //
-// Secrets (set with `supabase secrets set`, never in the repo or the app):
+// Secrets (Edge Functions -> Secrets, never in the repo or the app):
 //   EPS_USERNAME, EPS_PASSWORD, EPS_HASH_KEY, EPS_MERCHANT_ID, EPS_STORE_ID
 //   EPS_BASE_URL   default https://sandboxpgapi.eps.com.bd
 //                  (live: https://pgapi.eps.com.bd)
