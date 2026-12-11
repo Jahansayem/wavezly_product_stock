@@ -1079,6 +1079,14 @@ class AppStrings {
   String get trainingTabVideos => _text('ট্রেনিং ভিডিও', 'Training videos');
   String get trainingTabGuides => _text('গাইডলাইন', 'Guides');
   String get trainingTabCall => _text('প্রশিক্ষণ কল', 'Training call');
+  String get trainingVideosEmpty =>
+      _text('শীঘ্রই ভিডিও যুক্ত হবে', 'Videos are coming soon');
+  String get trainingVideosEmptyCta =>
+      _text('প্রশিক্ষণ কল বুক করুন', 'Book a training call');
+  String get trainingVideoNeedsInternet => _text(
+      'ভিডিও দেখতে ইন্টারনেট সংযোগ প্রয়োজন', 'Video needs an internet connection');
+  String get trainingVideoOpenFailed =>
+      _text('ভিডিওটি খোলা যায়নি', 'Could not open the video');
   String get trainingCallTitle => _text(
       'অ্যাপ কিভাবে ব্যবহার করতে হবে বুঝতে পারছেন না?',
       'Not sure how to use the app?');

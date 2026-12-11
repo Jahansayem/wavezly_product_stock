@@ -48,6 +48,7 @@ dependencies:
   in_app_review: ^2.0.12
   package_info_plus: ^10.2.2
   device_info_plus: ^13.3.0
+  youtube_player_iframe: ^6.0.4
 
 
 dev_dependencies:

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:wavezly/app/app_theme.dart';
 import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/services/tutorial_video_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/widgets/hk/hk_info_box.dart';
+import 'package:wavezly/widgets/training/training_video_player.dart';
 
 /// Empty list state: a [message], plus, when the `tutorial_videos` table has
 /// an active row for [screenKey], a dashed-border tutorial card (thumbnail +
@@ -30,7 +30,7 @@ class HkEmptyState extends StatefulWidget {
   /// Defaults to [TutorialVideoService.instance].
   final TutorialVideoService? tutorialService;
 
-  /// Defaults to opening the URL in the YouTube app / browser.
+  /// Defaults to the training video player dialog ([showTrainingVideo]).
   final ValueChanged<TutorialVideo>? onOpenVideo;
 
   @override
@@ -62,9 +62,7 @@ class _HkEmptyStateState extends State<HkEmptyState> {
 
   Future<void> _open(TutorialVideo video) async {
     if (widget.onOpenVideo != null) return widget.onOpenVideo!(video);
-    final uri = Uri.tryParse(video.youtubeUrl);
-    if (uri == null) return;
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    await showTrainingVideo(context, video);
   }
 
   @override
@@ -108,7 +106,7 @@ class HkTutorialCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.maybeOf(context);
-    final thumb = video.thumbnailUrl;
+    final thumb = video.thumbnail;
     return Semantics(
       button: true,
       label: strings.hkTutorialPrompt,
