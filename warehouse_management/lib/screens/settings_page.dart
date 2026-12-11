@@ -31,6 +31,7 @@ import 'package:wavezly/services/currency_settings.dart';
 import 'package:wavezly/services/sms_marketing_service.dart';
 import 'package:wavezly/services/user_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/services/popup_coordinator.dart';
 import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/utils/profile_display.dart';
 import 'package:wavezly/utils/support_launcher.dart';
@@ -275,6 +276,16 @@ class _SettingsPageState extends State<SettingsPage> {
           onTap: () => _showComingSoon(_strings.facebookCommunity),
         ),
       ];
+
+  Future<void> _debugPopupAction(
+    Future<void> Function() action,
+    String message,
+  ) async {
+    await action();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
 
   Future<void> _handleLocalizedLogout() async {
     showConfirmDialog(
@@ -1004,6 +1015,25 @@ class _SettingsPageState extends State<SettingsPage> {
                           MaterialPageRoute(
                             builder: (_) => const HkIconGalleryScreen(),
                           ),
+                        ),
+                      ),
+                      _SettingsAction(
+                        label: 'Reset popup state (debug)',
+                        icon: Icons.restart_alt_rounded,
+                        iconColor: ColorPalette.tealAccent,
+                        onTap: () => _debugPopupAction(
+                          PopupCoordinator.instance.resetForDebug,
+                          'Popup state cleared. Restart the app.',
+                        ),
+                      ),
+                      _SettingsAction(
+                        label: 'Make rating sheet due (debug)',
+                        icon: Icons.star_rate_rounded,
+                        iconColor: ColorPalette.tealAccent,
+                        onTap: () => _debugPopupAction(
+                          PopupCoordinator
+                              .instance.makeRatingEligibleForDebug,
+                          'Install backdated 8 days, 10 sales. Restart the app.',
                         ),
                       ),
                     ]),

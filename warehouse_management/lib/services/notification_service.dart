@@ -1,4 +1,9 @@
+import 'dart:io';
+
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:wavezly/services/local_notification_cache_service.dart';
 import 'package:wavezly/models/local_notification.dart';
 
@@ -8,10 +13,12 @@ class NotificationService {
       LocalNotificationCacheService();
 
   /// Initialize OneSignal (call in main.dart)
-  /// Sets up listeners to capture and save notifications to local cache
+  /// Sets up listeners to capture and save notifications to local cache.
+  ///
+  /// Does not ask for POST_NOTIFICATIONS: [PopupCoordinator] shows an
+  /// explainer sheet after login and calls [requestPermission] from it.
   static Future<void> initialize() async {
     OneSignal.initialize(appId);
-    await OneSignal.Notifications.requestPermission(true);
 
     // Setup notification handlers to save to local cache
     _setupNotificationHandlers();
@@ -48,6 +55,31 @@ class NotificationService {
       print('Notification saved to local cache: ${notification.notificationId}');
     } catch (e) {
       print('Error saving notification to cache: $e');
+    }
+  }
+
+  /// True on Android 13+ (API 33) when POST_NOTIFICATIONS is not granted.
+  /// Older Android versions have no runtime notification permission.
+  static Future<bool> needsPermission() async {
+    try {
+      if (!Platform.isAndroid) return false;
+      final info = await DeviceInfoPlugin().androidInfo;
+      if (info.version.sdkInt < 33) return false;
+      return !(await Permission.notification.isGranted);
+    } catch (e) {
+      debugPrint('NotificationService.needsPermission: $e');
+      return false;
+    }
+  }
+
+  /// Shows the system POST_NOTIFICATIONS dialog through OneSignal.
+  /// Returns whether notifications are allowed afterwards.
+  static Future<bool> requestPermission() async {
+    try {
+      return await OneSignal.Notifications.requestPermission(true);
+    } catch (e) {
+      debugPrint('NotificationService.requestPermission: $e');
+      return false;
     }
   }
 

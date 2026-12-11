@@ -29,6 +29,7 @@ import 'package:wavezly/screens/stock_book_screen_v2.dart';
 import 'package:wavezly/screens/subscription_screen.dart';
 import 'package:wavezly/screens/user_list_screen_v1.dart';
 import 'package:wavezly/screens/warranty/warranty_list_screen.dart';
+import 'package:wavezly/services/popup_coordinator.dart';
 import 'package:wavezly/services/app_lock_service.dart';
 import 'package:wavezly/services/dashboard_service.dart';
 import 'package:wavezly/services/onboarding_progress_service.dart';
@@ -150,6 +151,19 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     setState(() {
       _summary = summary;
       _isLoading = false;
+    });
+    _maybeShowLaunchPopup();
+  }
+
+  bool _launchPopupRequested = false;
+
+  /// Home has its first figures: let the coordinator show at most one
+  /// launch popup (notification permission, promo or rating).
+  void _maybeShowLaunchPopup() {
+    if (_launchPopupRequested) return;
+    _launchPopupRequested = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(PopupCoordinator.instance.maybeShow(context));
     });
   }
 

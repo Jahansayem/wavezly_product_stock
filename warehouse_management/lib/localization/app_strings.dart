@@ -974,6 +974,48 @@ class AppStrings {
   String get extraCall => _text('কল করুন', 'Call');
   String get extraLinkFailed =>
       _text('লিংকটি খোলা যায়নি', 'Could not open the link');
+
+  // Launch popups (PopupCoordinator).
+  String get popupNotifTitle =>
+      _text('নোটিফিকেশনের পারমিশন দিন', 'Allow notifications');
+  String get popupNotifReasonStock => _text(
+        'স্টক কমে গেলে সাথে সাথে জানিয়ে দেব',
+        'We\'ll tell you right away when stock runs low',
+      );
+  String get popupNotifReasonDue => _text(
+        'বাকি আদায়ের সময় হলে মনে করিয়ে দেব',
+        'We\'ll remind you when a due payment is to be collected',
+      );
+  String get popupNotifAllow => _text('অনুমতি দিন', 'Allow');
+  String get popupNotifLater => _text('পরে', 'Later');
+  String get popupClose => _text('বন্ধ করুন', 'Close');
+  String get ratingTitle => _text('মতামত দিন', 'Give feedback');
+  String get ratingQuestion => _text(
+        'হালখাতা অ্যাপের ব্যাপারে আপনার মন্তব্য কি?',
+        'What do you think of the Halkhata app?',
+      );
+  String get ratingBad => _text('খারাপ', 'Bad');
+  String get ratingGood => _text('ভালো', 'Good');
+  String get feedbackPrompt => _text(
+        'কোন জিনিসটা আপনার ভালো লাগেনি? আমাদের জানান, আমরা ঠিক করব।',
+        'What didn\'t you like? Tell us and we\'ll fix it.',
+      );
+  String get feedbackMessageHint =>
+      _text('আপনার মতামত লিখুন', 'Write your feedback');
+  String get feedbackPhoneHint => _text(
+        'ফোন নম্বর (ঐচ্ছিক)',
+        'Phone number (optional)',
+      );
+  String get feedbackSend => _text('পাঠান', 'Send');
+  String get feedbackSendFailed => _text(
+        'পাঠানো যায়নি। ইন্টারনেট চেক করে আবার চেষ্টা করুন।',
+        'Could not send. Check your internet and try again.',
+      );
+  String get feedbackThanks => _text('ধন্যবাদ!', 'Thank you!');
+  String get feedbackThanksBody => _text(
+        'আপনার মতামত আমরা পেয়েছি।',
+        'We have received your feedback.',
+      );
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {
