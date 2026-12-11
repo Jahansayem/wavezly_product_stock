@@ -243,18 +243,10 @@ class _TakeDueScreenState extends State<TakeDueScreen> {
         );
       }
 
-      // Clear form
-      _amountController.clear();
-      _noteController.clear();
-      setState(() {
-        _enteredAmount = 0.0;
-        _selectedDate = DateTime.now();
-        _smsEnabled = false;
-        _attachmentPath = null;
-      });
-
+      // Back to the party's ledger, like দিচ্ছি; its list refreshes by stream.
       if (mounted) {
         showTextToast('Transaction added successfully');
+        Navigator.pop(context, true);
       }
     } on Exception catch (e) {
       if (mounted) {
