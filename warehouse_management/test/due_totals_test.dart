@@ -92,7 +92,8 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.textContaining('সর্বমোট পাবো: ৫,০০০ ৳'), findsOneWidget);
+    // The amount uses a non-breaking space so ৳ never wraps to its own line.
+    expect(find.textContaining('সর্বমোট পাবো: ৫,০০০\u00A0৳'), findsOneWidget);
     expect(find.textContaining('সর্বমোট দিবো'), findsNothing);
   });
 
@@ -126,7 +127,7 @@ void main() {
       (tester) async {
     await pumpCard(tester, [-700]);
     expect(find.text('৭০০ ৳'), findsOneWidget); // দিবো card
-    expect(find.textContaining('সর্বমোট দিবো: ৭০০ ৳'), findsOneWidget);
+    expect(find.textContaining('সর্বমোট দিবো: ৭০০\u00A0৳'), findsOneWidget);
     expect(find.textContaining('সর্বমোট পাবো'), findsNothing);
   });
 
@@ -135,6 +136,6 @@ void main() {
     await pumpCard(tester, [5000, -80, 0]);
     expect(find.text('৫,০০০ ৳'), findsOneWidget);
     expect(find.text('৮০ ৳'), findsOneWidget);
-    expect(find.textContaining('সর্বমোট পাবো: ৪,৯২০ ৳'), findsOneWidget);
+    expect(find.textContaining('সর্বমোট পাবো: ৪,৯২০\u00A0৳'), findsOneWidget);
   });
 }

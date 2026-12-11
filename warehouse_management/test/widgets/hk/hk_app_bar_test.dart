@@ -46,7 +46,7 @@ void main() {
       ),
     );
     expect(tester.getSize(find.byType(HkHomeHeader)).height, 69);
-    expect(find.text('সর্বশেষ ব্যাকআপঃ আজ ১০:৩০'), findsOneWidget);
+    expect(find.text('সর্বশেষ ব্যাকআপঃ\nআজ ১০:৩০'), findsOneWidget);
     expect(find.byType(HkIconButton), findsNWidgets(3));
     expect(tester.getSize(find.byIcon(Icons.settings_outlined)).width, 26);
     await tester.tap(find.text('ডাটা ব্যাকআপ'));

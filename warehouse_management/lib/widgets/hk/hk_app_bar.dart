@@ -137,11 +137,13 @@ class HkHomeHeader extends StatelessWidget implements PreferredSizeWidget {
     final name = scaler.scale(20) * _nameHeight;
     final backupText = 2 * scaler.scale(12) * _backupHeight;
     final row = backupText > HkSize.minTap ? backupText : HkSize.minTap;
-    final h = name + row + 2;
+    // 2dp slack once the font is scaled up, for line-height rounding.
+    final h = name + row + (scaler.scale(12) > 12 ? 2 : 0);
     return h > HkSize.homeAppBar ? h : HkSize.homeAppBar;
   }
 
-  static const double _nameHeight = 1.15;
+  // 21dp name line + 48dp backup row = 69dp at 1.0x.
+  static const double _nameHeight = 1.05;
   static const double _backupHeight = 1.2;
 
   @override

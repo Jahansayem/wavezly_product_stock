@@ -695,8 +695,9 @@ class AppStrings {
   String get hkNext => _text('পরের সময়', 'Next period');
   String get hkWhatsappSupport => _text('হোয়াটসঅ্যাপ সাপোর্ট', 'WhatsApp support');
   String get hkNotifications => _text('নোটিফিকেশন', 'Notifications');
+  /// Two lines (label, then time), as the home header shows them.
   String hkLastBackup(String time) =>
-      _text('সর্বশেষ ব্যাকআপঃ $time', 'Last backup: $time');
+      _text('সর্বশেষ ব্যাকআপঃ\n$time', 'Last backup:\n$time');
   String get hkTutorialPrompt => _text(
       'চলুন শিখে নেই কিভাবে এই ফিচারটি কাজ করে', "Let's learn how this feature works");
 
