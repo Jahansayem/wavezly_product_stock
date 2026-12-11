@@ -76,7 +76,7 @@ class AppStrings {
   String get appSettings => _text('অ্যাপ সেটিংস', 'App settings');
   String get cashCounter => _text('ক্যাশ কাউন্টার', 'Cash counter');
   String get webApp => _text('হালখাতা ওয়েব অ্যাপ', 'Halkhata web app');
-  String get appTraining => _text('অ্যাপ ট্রেনিং', 'App training');
+  String get appTraining => _text('অ্যাপ ট্রেইনিং', 'App training');
   String get language => _text('ভাষা', 'Language');
   String get currency => _text('কারেন্সি', 'Currency');
   String get businessCard => _text('বিজনেস কার্ড', 'Business card');
@@ -1073,6 +1073,18 @@ class AppStrings {
         'আপনার মতামত আমরা পেয়েছি।',
         'We have received your feedback.',
       );
+
+  // ---- F15c: অ্যাপ ট্রেইনিং ------------------------------------------------
+  String get trainingTitle => _text('অ্যাপ ট্রেইনিং', 'App training');
+  String get trainingTabVideos => _text('ট্রেনিং ভিডিও', 'Training videos');
+  String get trainingTabGuides => _text('গাইডলাইন', 'Guides');
+  String get trainingTabCall => _text('প্রশিক্ষণ কল', 'Training call');
+  String get trainingCallTitle => _text(
+      'অ্যাপ কিভাবে ব্যবহার করতে হবে বুঝতে পারছেন না?',
+      'Not sure how to use the app?');
+  String get trainingCallBody => _text(
+      'আমাদের সাপোর্ট টিমকে ফোন করুন, আমরা ধাপে ধাপে দেখিয়ে দেব:',
+      'Call our support team and we will walk you through it:');
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {
