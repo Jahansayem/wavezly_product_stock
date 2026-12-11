@@ -1,9 +1,10 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+/// Self-hosted Supabase on the Halkhata VPS (api.halkhata.io).
 class SupabaseConfig {
-  static const String supabaseUrl = 'https://ozadmtmkrkwbolzbqtif.supabase.co';
+  static const String supabaseUrl = 'https://api.halkhata.io';
   static const String supabaseAnonKey =
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im96YWRtdG1rcmt3Ym9semJxdGlmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc4MDMyODUsImV4cCI6MjA4MzM3OTI4NX0.dMRtIAEkg6C7IlHqxWUWR9TQxJY7RYmTQ5UoXnKBR4U';
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3MDEwMTY5LCJleHAiOjIxMTIzNzAxNjl9.gfQXogt70WqGlGluEcKZLw1qEWcSMcIMkA_uwqv2hDk';
 
   static bool _isInitialized = false;
 
