@@ -7,6 +7,7 @@ class SubscriptionPlan {
     required this.priceBdt,
     this.originalPriceBdt,
     this.badgeBn,
+    this.footerBn,
     required this.isFeatured,
     required this.isLifetime,
     this.durationMonths,
@@ -19,6 +20,9 @@ class SubscriptionPlan {
   final num priceBdt;
   final num? originalPriceBdt;
   final String? badgeBn;
+
+  /// Optional right-aligned line under the card, e.g. "সীমিত সময়ের জন্য".
+  final String? footerBn;
   final bool isFeatured;
   final bool isLifetime;
   final int? durationMonths;
@@ -32,6 +36,7 @@ class SubscriptionPlan {
       priceBdt: json['price_bdt'] as num,
       originalPriceBdt: json['original_price_bdt'] as num?,
       badgeBn: json['badge_bn'] as String?,
+      footerBn: json['footer_bn'] as String?,
       isFeatured: json['is_featured'] as bool? ?? false,
       isLifetime: json['is_lifetime'] as bool? ?? false,
       durationMonths: json['duration_months'] as int?,

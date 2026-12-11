@@ -26,12 +26,12 @@ class SubscriptionPurchaseService implements SubscriptionPurchaseGateway {
           .from('subscription_plans')
           .select()
           .eq('is_active', true)
-          .order('display_order'),
+          .order('display_order', ascending: true),
       _client
           .from('subscription_payment_channels')
           .select()
           .eq('is_active', true)
-          .order('display_order'),
+          .order('display_order', ascending: true),
       _client
           .from('subscription_payment_requests')
           .select()
