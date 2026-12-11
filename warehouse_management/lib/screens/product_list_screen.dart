@@ -5,7 +5,6 @@ import 'package:wavezly/app/app_theme.dart';
 import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/localization/app_strings.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../models/product.dart';
 import '../services/pdf_export_service.dart';
 import '../services/product_service.dart';
@@ -29,6 +28,9 @@ class _ProductListScreenState extends State<ProductListScreen> {
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounceTimer;
   String _searchQuery = '';
+
+  /// Category the list is filtered by (null = all categories).
+  String? _categoryFilter;
   List<Product> _products = [];
   List<Product> _filteredProducts = [];
 
@@ -51,7 +53,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
         }
       },
       onError: (error) {
-        print('Product stream error: $error');
+        debugPrint('Product stream error: $error');
       },
     );
   }
@@ -68,6 +70,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
     if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
 
     _debounceTimer = Timer(const Duration(milliseconds: 300), () {
+      if (!mounted) return;
       setState(() {
         _searchQuery = _searchController.text.trim();
         _filterProducts();
@@ -76,28 +79,31 @@ class _ProductListScreenState extends State<ProductListScreen> {
   }
 
   void _filterProducts() {
-    if (_searchQuery.isEmpty) {
-      _filteredProducts = List.from(_products);
-    } else {
-      final queryLower = _searchQuery.toLowerCase();
-      _filteredProducts = _products.where((product) {
-        final displayName = product.name ?? '';
-        return displayName.toLowerCase().contains(queryLower);
-      }).toList();
-    }
+    final queryLower = _searchQuery.toLowerCase();
+    _filteredProducts = _products.where((product) {
+      if (_categoryFilter != null && product.group != _categoryFilter) {
+        return false;
+      }
+      if (queryLower.isEmpty) return true;
+      return (product.name ?? '').toLowerCase().contains(queryLower);
+    }).toList();
   }
 
+  bool get _isFiltering => _searchQuery.isNotEmpty || _categoryFilter != null;
+
   Future<void> _exportToPDF() async {
+    final strings = AppStrings.of(context);
     try {
       await _pdfExportService.exportProductList(
         products: List<Product>.from(_filteredProducts),
-        filterLabel:
-            _searchQuery.isEmpty ? 'All products' : 'Search: $_searchQuery',
+        filterLabel: _searchQuery.isEmpty
+            ? strings.productPdfAll
+            : strings.productPdfSearch(_searchQuery),
       );
     } on Exception catch (error) {
       _showStatusMessage(error.toString().replaceFirst('Exception: ', ''));
     } catch (error) {
-      _showStatusMessage('Failed to export product PDF', isError: true);
+      _showStatusMessage(strings.productPdfFailed, isError: true);
       debugPrint('Product PDF export failed: $error');
     }
   }
@@ -107,71 +113,123 @@ class _ProductListScreenState extends State<ProductListScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message, style: GoogleFonts.anekBangla()),
-        backgroundColor:
-            isError ? const Color(0xFFEF4444) : ColorPalette.tealAccent,
+        content: Text(message,
+            style: HkText.body.copyWith(color: ColorPalette.surface)),
+        backgroundColor: isError ? ColorPalette.danger : ColorPalette.primary,
         behavior: SnackBarBehavior.floating,
       ),
     );
   }
 
+  Future<void> _showCategoryFilter() async {
+    final strings = AppStrings.of(context);
+    final groups = await _productService
+        .getProductGroupsStream()
+        .first
+        .catchError((_) => <String>[]);
+    if (!mounted) return;
+
+    // Sentinel for "all categories" so a null pop (dismiss) changes nothing.
+    const all = '\u0000all';
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(HkRadius.card * 2)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(sheetContext).size.height * 0.6,
+          ),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.symmetric(vertical: HkSpace.gap),
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(HkSpace.cardPadding),
+                child: Text(strings.productFilterTitle,
+                    style: HkText.title.copyWith(fontSize: 16)),
+              ),
+              _filterOption(sheetContext, strings.productFilterAll, all,
+                  _categoryFilter == null),
+              for (final g in groups)
+                _filterOption(sheetContext, g, g, _categoryFilter == g),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _categoryFilter = picked == all ? null : picked;
+      _filterProducts();
+    });
+  }
+
+  Widget _filterOption(
+      BuildContext sheetContext, String label, String value, bool selected) {
+    return ListTile(
+      title: Text(label, style: HkText.body),
+      trailing: selected
+          ? const Icon(Icons.check, color: ColorPalette.primary)
+          : null,
+      onTap: () => Navigator.pop(sheetContext, value),
+    );
+  }
+
   void _showProductOptions(BuildContext context, Product product) {
+    final strings = AppStrings.of(context);
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(HkRadius.card * 2)),
       ),
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: Icon(Icons.edit, color: ColorPalette.tealAccent),
-              title: Text('সম্পাদনা করুন', style: GoogleFonts.anekBangla()),
-              onTap: () async {
-                Navigator.pop(context);
-
-                if (product.id == null) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        'পণ্য সম্পাদনা করা যাচ্ছে না',
-                        style: GoogleFonts.anekBangla(),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(HkSpace.gap),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.edit, color: ColorPalette.primary),
+                title: Text(strings.productEditAction, style: HkText.body),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  if (product.id == null) {
+                    _showStatusMessage(strings.productCannotEdit,
+                        isError: true);
+                    return;
+                  }
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => EditProductScreen(
+                        product: product,
+                        docID: product.id!,
                       ),
-                      backgroundColor: const Color(0xFFEF4444),
-                      behavior: SnackBarBehavior.floating,
                     ),
                   );
-                  return;
-                }
-
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => EditProductScreen(
-                      product: product,
-                      docID: product.id!,
-                    ),
-                  ),
-                );
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.delete, color: Color(0xFFEF4444)),
-              title: Text('মুছে ফেলুন', style: GoogleFonts.anekBangla()),
-              onTap: () async {
-                Navigator.pop(context);
-                final confirm = await confirmMoveToRecycleBin(
-                  context,
-                  what: 'এই পণ্যটি',
-                );
-                if (confirm == true && product.id != null) {
-                  await _productService.deleteProduct(product.id!);
-                }
-              },
-            ),
-          ],
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.delete, color: ColorPalette.danger),
+                title: Text(strings.productDeleteAction, style: HkText.body),
+                onTap: () async {
+                  Navigator.pop(sheetContext);
+                  final confirm = await confirmMoveToRecycleBin(
+                    context,
+                    what: strings.productDeleteWhat,
+                  );
+                  if (confirm == true && product.id != null) {
+                    await _productService.deleteProduct(product.id!);
+                  }
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -179,22 +237,43 @@ class _ProductListScreenState extends State<ProductListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     return Scaffold(
+      backgroundColor: ColorPalette.canvas,
       appBar: _buildHeader(),
-      body: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            _buildSearchRow(),
-            _buildProductCount(),
-            Expanded(
-              child: _buildProductList(),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                HkSpace.screenMargin, HkSpace.gap, HkSpace.screenMargin, 0),
+            child: HkSearchField(
+              controller: _searchController,
+              hint: strings.productSearchHint,
+              filterActive: _categoryFilter != null,
+              onFilter: _showCategoryFilter,
+              onBarcode: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const BarcodeScannerScreen()),
+                );
+              },
             ),
-          ],
-        ),
+          ),
+          _buildProductCount(),
+          Expanded(child: _buildProductList()),
+        ],
       ),
-      floatingActionButton: _buildFAB(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      bottomNavigationBar: HkBottomActionBar(
+        children: [
+          HkPrimaryButton(
+            icon: Icons.add,
+            label: strings.addProduct,
+            onPressed: _openAddProduct,
+          ),
+        ],
+      ),
     );
   }
 
@@ -214,287 +293,108 @@ class _ProductListScreenState extends State<ProductListScreen> {
           filled: true,
           tooltip: strings.hkHelp,
           onPressed: () {
-            print('TODO: Show help');
+            // TODO: Show help
           },
         ),
       ],
     );
   }
 
-  Widget _buildSearchRow() {
+  Widget _buildProductCount() {
+    final count = _products.length;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-          horizontal: HkSpace.screenMargin, vertical: 16),
-      child: Row(
-        children: [
-          Expanded(
-            child: Container(
-              height: 48,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: TextField(
-                controller: _searchController,
-                decoration: InputDecoration(
-                  hintText: 'অনুসন্ধান করুন...',
-                  hintStyle: GoogleFonts.anekBangla(
-                    fontSize: 14,
-                    color: const Color(0xFF94A3B8),
-                  ),
-                  prefixIcon: const Icon(
-                    Icons.search,
-                    color: Color(0xFF94A3B8),
-                  ),
-                  border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                ),
-                style: GoogleFonts.anekBangla(
-                  fontSize: 14,
-                  color: const Color(0xFF1E293B),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Container(
-            height: 48,
-            width: 48,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: IconButton(
-              icon: Icon(Icons.filter_list, color: ColorPalette.tealAccent),
-              onPressed: () {
-                print('TODO: Show filter options');
-              },
-            ),
-          ),
-          const SizedBox(width: 12),
-          Container(
-            height: 48,
-            width: 48,
-            decoration: BoxDecoration(
-              color: ColorPalette.tealAccent,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.qr_code_scanner, color: Colors.white),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const BarcodeScannerScreen()),
-                );
-              },
-            ),
-          ),
-        ],
+      padding: const EdgeInsets.fromLTRB(
+          HkSpace.screenMargin + 8, 16, HkSpace.screenMargin, 8),
+      child: Text(
+        AppStrings.of(context)
+            .totalProductsCount(NumberFormatter.formatIntToBengali(count)),
+        style: HkText.body.copyWith(fontWeight: FontWeight.w700),
       ),
     );
   }
 
-  Widget _buildProductCount() {
-    final count = _products.length;
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-          horizontal: HkSpace.screenMargin, vertical: 8.0),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Text(
-          'মোট পণ্য আছে: ${NumberFormatter.formatIntToBengali(count)}',
-          style: GoogleFonts.anekBangla(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: ColorPalette.tealAccent,
+  Widget _buildEmpty(IconData icon, String title, String hint) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 64, color: ColorPalette.gray400),
+          const SizedBox(height: 16),
+          Text(
+            title,
+            style: HkText.title.copyWith(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textSecondary),
           ),
-        ),
+          const SizedBox(height: 8),
+          Text(
+            hint,
+            textAlign: TextAlign.center,
+            style: HkText.body.copyWith(color: ColorPalette.gray400),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildProductList() {
+    final strings = AppStrings.of(context);
     // Render immediately from local state (no blocking spinner)
     if (_products.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.inventory_2_outlined,
-              size: 64,
-              color: Color(0xFF94A3B8),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'কোন পণ্য নেই',
-              style: GoogleFonts.anekBangla(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF64748B),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'নতুন পণ্য যুক্ত করতে + বাটনে ক্লিক করুন',
-              style: GoogleFonts.anekBangla(
-                fontSize: 14,
-                color: const Color(0xFF94A3B8),
-              ),
-            ),
-          ],
-        ),
-      );
+      return _buildEmpty(Icons.inventory_2_outlined, strings.productEmptyTitle,
+          strings.productEmptyHint);
     }
 
-    if (_filteredProducts.isEmpty && _searchQuery.isNotEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.search_off,
-              size: 64,
-              color: Color(0xFF94A3B8),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'কোন পণ্য পাওয়া যায়নি',
-              style: GoogleFonts.anekBangla(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF64748B),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'অন্য শব্দ দিয়ে খুঁজে দেখুন',
-              style: GoogleFonts.anekBangla(
-                fontSize: 14,
-                color: const Color(0xFF94A3B8),
-              ),
-            ),
-          ],
-        ),
-      );
+    if (_filteredProducts.isEmpty && _isFiltering) {
+      return _buildEmpty(Icons.search_off, strings.productNoMatchTitle,
+          strings.productNoMatchHint);
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(
-          horizontal: HkSpace.screenMargin, vertical: 8.0),
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(
+          HkSpace.screenMargin, 0, HkSpace.screenMargin, HkSpace.gap),
       itemCount: _filteredProducts.length,
-      itemBuilder: (context, index) => _ProductTile(
-        product: _filteredProducts[index],
-        onTap: () {
-          final product = _filteredProducts[index];
-          if (product.id == null || product.id!.isEmpty) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'পণ্যের বিস্তারিত দেখা যাচ্ছে না',
-                  style: GoogleFonts.anekBangla(),
+      separatorBuilder: (_, __) => const SizedBox(height: HkSpace.gap),
+      itemBuilder: (context, index) {
+        final product = _filteredProducts[index];
+        return _ProductTile(
+          product: product,
+          onTap: () {
+            if (product.id == null || product.id!.isEmpty) {
+              _showStatusMessage(strings.productCannotOpen, isError: true);
+              return;
+            }
+            // Row tap opens read-only details screen
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ProductDetailsScreen(
+                  product: product,
+                  docID: product.id!,
                 ),
-                backgroundColor: const Color(0xFFEF4444),
-                behavior: SnackBarBehavior.floating,
               ),
             );
-            return;
-          }
-          // Row tap opens read-only details screen
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => ProductDetailsScreen(
-                product: product,
-                docID: product.id!,
-              ),
-            ),
-          );
-        },
-        onMoreTap: () => _showProductOptions(context, _filteredProducts[index]),
-      ),
+          },
+          onMoreTap: () => _showProductOptions(context, product),
+        );
+      },
     );
   }
 
-  Widget _buildFAB() {
-    return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: BoxDecoration(
-        color: ColorPalette.tealAccent,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: ColorPalette.tealAccent.withOpacity(0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () async {
-            final result = await Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const AddProductScreen()),
-            );
-
-            if (result != null && result is AddProductResult) {
-              await _handleAddProductResult(result);
-            }
-          },
-          borderRadius: BorderRadius.circular(28),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.add,
-                color: Colors.white,
-                size: 24,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                AppStrings.of(context).addProduct,
-                style: GoogleFonts.anekBangla(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+  Future<void> _openAddProduct() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AddProductScreen()),
     );
+
+    if (result != null && result is AddProductResult) {
+      await _handleAddProductResult(result);
+    }
   }
 
   Future<void> _handleAddProductResult(AddProductResult result) async {
+    final strings = AppStrings.of(context);
     try {
       // Map AddProductResult to Product model
       final product = Product(
@@ -508,8 +408,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
         barcode: result.barcode,
         stockAlertEnabled: result.stockAlertEnabled,
         minStockLevel: result.minStockLevel,
-        warrantyEnabled: result.warrantyEnabled &&
-            (result.warrantyDuration ?? 0) > 0,
+        warrantyEnabled:
+            result.warrantyEnabled && (result.warrantyDuration ?? 0) > 0,
         warrantyDuration: result.warrantyDuration,
         warrantyUnit: result.warrantyUnit?.name,
         serialNumber: result.serialNumber,
@@ -519,37 +419,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
       // Persist to database with image file
       await _productService.addProduct(product, imageFile: result.imageFile);
 
-      // Show success message
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'পণ্য সফলভাবে যুক্ত হয়েছে',
-              style: GoogleFonts.anekBangla(),
-            ),
-            backgroundColor: ColorPalette.tealAccent,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
+      _showStatusMessage(strings.productAdded);
     } catch (e) {
-      // Show error message
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'পণ্য যুক্ত করতে ব্যর্থ হয়েছে',
-              style: GoogleFonts.anekBangla(),
-            ),
-            backgroundColor: const Color(0xFFEF4444),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
+      _showStatusMessage(strings.productAddFailed, isError: true);
     }
   }
 }
 
+/// One product row: white card (radius 8, light shadow), 44dp round image,
+/// name 16sp, price always in red, ⋮ with a 48dp tap area.
 class _ProductTile extends StatelessWidget {
   final Product product;
   final VoidCallback onTap;
@@ -561,102 +439,90 @@ class _ProductTile extends StatelessWidget {
     required this.onMoreTap,
   });
 
-  bool _shouldPriceBeRed(Product product) {
-    if ((product.quantity ?? 0) < 10) return true;
-    if (product.expiryDate != null) {
-      final daysUntilExpiry =
-          product.expiryDate!.difference(DateTime.now()).inDays;
-      if (daysUntilExpiry <= 7) return true;
-    }
-    return false;
-  }
+  static const double imageSize = 44;
 
   @override
   Widget build(BuildContext context) {
-    final displayName = product.name ?? '';
-    final isPriceRed = _shouldPriceBeRed(product);
-    final priceColor =
-        isPriceRed ? const Color(0xFFEF4444) : ColorPalette.tealAccent;
-
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Container(
-                width: 48,
-                height: 48,
-                color: const Color(0xFFF0FDFA),
-                child: product.image != null && product.image!.isNotEmpty
-                    ? CachedNetworkImage(
-                        imageUrl: product.image!,
-                        fit: BoxFit.cover,
-                        placeholder: (context, url) => Center(
-                          child: SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: ColorPalette.tealAccent,
+    final image = product.image;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(HkRadius.card),
+        boxShadow: ColorPalette.cardShadow,
+      ),
+      child: Material(
+        color: ColorPalette.surface,
+        borderRadius: BorderRadius.circular(HkRadius.card),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(HkRadius.card),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(HkSpace.cardPadding, 16, 0, 16),
+            child: Row(
+              children: [
+                ClipOval(
+                  child: Container(
+                    width: imageSize,
+                    height: imageSize,
+                    color: ColorPalette.gray100,
+                    child: image != null && image.isNotEmpty
+                        ? CachedNetworkImage(
+                            imageUrl: image,
+                            fit: BoxFit.cover,
+                            placeholder: (context, url) => const Center(
+                              child: SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: ColorPalette.primary,
+                                ),
+                              ),
                             ),
+                            errorWidget: (context, url, error) => const Icon(
+                              Icons.broken_image,
+                              size: 22,
+                              color: ColorPalette.gray400,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.image,
+                            size: 22,
+                            color: ColorPalette.gray400,
                           ),
-                        ),
-                        errorWidget: (context, url, error) => const Icon(
-                          Icons.broken_image,
-                          color: Color(0xFF94A3B8),
-                        ),
-                      )
-                    : const Icon(
-                        Icons.image,
-                        color: Color(0xFF94A3B8),
+                  ),
+                ),
+                const SizedBox(width: HkSpace.cardPadding),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        product.name ?? '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style:
+                            HkText.stat.copyWith(fontWeight: FontWeight.w500),
                       ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    displayName,
-                    style: GoogleFonts.anekBangla(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF1E293B),
-                    ),
+                      const SizedBox(height: 2),
+                      Text(
+                        formatTaka(product.salePrice ?? product.cost ?? 0),
+                        style: HkText.body.copyWith(color: ColorPalette.danger),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    formatTaka(product.salePrice ?? product.cost ?? 0),
-                    style: GoogleFonts.anekBangla(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: priceColor,
-                    ),
+                ),
+                IconButton(
+                  constraints: const BoxConstraints(
+                    minWidth: HkSize.minTap,
+                    minHeight: HkSize.minTap,
                   ),
-                ],
-              ),
+                  icon:
+                      const Icon(Icons.more_vert, color: AppTheme.textPrimary),
+                  onPressed: onMoreTap,
+                ),
+              ],
             ),
-            IconButton(
-              icon: const Icon(Icons.more_vert, color: Color(0xFF94A3B8)),
-              onPressed: onMoreTap,
-            ),
-          ],
+          ),
         ),
       ),
     );

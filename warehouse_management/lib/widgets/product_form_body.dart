@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:wavezly/localization/app_strings.dart';
 import 'package:flutter/services.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/models/product.dart';
 import 'package:wavezly/screens/barcode_scanner_screen.dart' show BarcodeScannerScreen, BarcodeScannerMode;
 import 'package:wavezly/widgets/product_image_picker.dart';
@@ -106,10 +108,10 @@ class ProductFormBody extends StatefulWidget {
 
 class _ProductFormBodyState extends State<ProductFormBody> {
   // Colors
-  static const Color primary = ColorPalette.tealAccent;
+  static const Color primary = ColorPalette.primary;
   static const Color textDark = ColorPalette.gray900;
   static const Color textMuted = ColorPalette.gray500;
-  static const Color borderColor = ColorPalette.gray200;
+  static const Color borderColor = ColorPalette.gray300;
   static const Color cardBg = Colors.white;
   static const Color toggleBg = ColorPalette.canvas;
 
@@ -142,7 +144,7 @@ class _ProductFormBodyState extends State<ProductFormBody> {
   String _selectedUnit = 'ইউনিট';
 
   // Toggle states
-  bool _advancedExpanded = true;
+  late bool _advancedExpanded;
   bool _sellOnline = false;
   bool _wholesaleEnabled = false;
   bool _stockAlertEnabled = false;
@@ -177,6 +179,11 @@ class _ProductFormBodyState extends State<ProductFormBody> {
     _warrantyDurationController = TextEditingController();
     _serialController = TextEditingController();
     _discountValueController = TextEditingController();
+
+    // Advanced section: collapsed for a new product, open when editing or
+    // when a category was preselected, so existing values stay visible.
+    _advancedExpanded = widget.mode == ProductFormMode.edit ||
+        widget.preselectedGroup != null;
 
     // Pre-fill data in edit mode
     if (widget.mode == ProductFormMode.edit && widget.initialProduct != null) {
@@ -267,7 +274,7 @@ class _ProductFormBodyState extends State<ProductFormBody> {
                 SnackBar(
                   content: Text(
                     'এই বারকোড ইতিমধ্যে "${existingProduct.name}" পণ্যে ব্যবহৃত হয়েছে',
-                    style: const TextStyle(fontFamily: 'Nunito'),
+                    style: const TextStyle(),
                   ),
                   backgroundColor: Colors.red,
                 ),
@@ -289,7 +296,7 @@ class _ProductFormBodyState extends State<ProductFormBody> {
           SnackBar(
             content: Text(
               'বারকোড স্ক্যান করতে সমস্যা হয়েছে: $e',
-              style: const TextStyle(fontFamily: 'Nunito'),
+              style: const TextStyle(),
             ),
             backgroundColor: Colors.red,
           ),
@@ -331,7 +338,7 @@ class _ProductFormBodyState extends State<ProductFormBody> {
                 SnackBar(
                   content: Text(
                     'এই বারকোড ইতিমধ্যে "${existingProduct.name}" পণ্যে ব্যবহৃত হয়েছে',
-                    style: const TextStyle(fontFamily: 'Nunito'),
+                    style: const TextStyle(),
                   ),
                   backgroundColor: Colors.red,
                 ),
@@ -389,31 +396,55 @@ class _ProductFormBodyState extends State<ProductFormBody> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Expanded(
-          child: Form(
-            key: _formKey,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 200),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _buildBasicInfoCard(),
-                      const SizedBox(height: 16),
-                      _buildAdvancedInfoCard(),
-                    ],
+    return ColoredBox(
+      color: ColorPalette.canvas,
+      child: Column(
+        children: [
+          Expanded(
+            child: Form(
+              key: _formKey,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  HkSpace.screenMargin,
+                  HkSpace.gap,
+                  HkSpace.screenMargin,
+                  16,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildBasicInfoCard(),
+                        const SizedBox(height: HkSpace.gap),
+                        _buildPurchaseCard(),
+                        const SizedBox(height: HkSpace.gap),
+                        _buildAdvancedInfoCard(),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-        _buildFooter(),
-      ],
+          _buildFooter(),
+        ],
+      ),
+    );
+  }
+
+  /// White card (radius 8, light shadow) that groups form fields.
+  Widget _buildCard({required Widget child, EdgeInsetsGeometry? padding}) {
+    return Container(
+      decoration: BoxDecoration(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(HkRadius.card),
+        boxShadow: ColorPalette.cardShadow,
+      ),
+      clipBehavior: Clip.antiAlias,
+      padding: padding ?? const EdgeInsets.all(HkSpace.cardPadding),
+      child: child,
     );
   }
 
@@ -422,91 +453,107 @@ class _ProductFormBodyState extends State<ProductFormBody> {
   // ==========================================================================
 
   Widget _buildBasicInfoCard() {
-    return Container(
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor.withOpacity(0.5)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(16),
+    final strings = AppStrings.of(context);
+    return _buildCard(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildLabeledTextField(
-            label: 'পণ্যের নাম',
+            label: strings.productNameLabel,
             required: true,
             controller: _nameController,
-            placeholder: 'পণ্যের নাম লিখুন',
+            placeholder: strings.productNameHint,
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
-                return 'পণ্যের নাম আবশ্যক';
+                return strings.productNameRequired;
               }
               return null;
             },
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           _buildLabeledTextField(
-            label: 'বিক্রয় মূল্য',
+            label: strings.salePriceLabel,
             required: true,
             controller: _salePriceController,
-            placeholder: 'বিক্রয় মূল্য লিখুন',
+            placeholder: strings.salePriceHint,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d.]'))],
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
-                return 'বিক্রয় মূল্য আবশ্যক';
+                return strings.salePriceRequired;
               }
               return null;
             },
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           _buildLabeledTextField(
-            label: widget.mode == ProductFormMode.edit ? 'বর্তমান মজুদ' : 'বর্তমান মজুদ আছে',
+            label: widget.mode == ProductFormMode.edit
+                ? strings.stockCurrentLabel
+                : strings.stockInHandLabel,
             required: false,
             controller: _stockQtyController,
-            placeholder: 'স্টকের পরিমাণ লিখুন',
+            placeholder: strings.stockQtyHint,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           ),
-          const SizedBox(height: 16),
-          if (widget.mode == ProductFormMode.create)
-            _buildInfoBox(
-              AppStrings.of(context).openingStockHint,
-            ),
-          if (widget.mode == ProductFormMode.create) const SizedBox(height: 16),
-          _buildLabeledTextField(
-            label: 'ক্রয়মূল্য',
-            required: false,
-            controller: _purchasePriceController,
-            placeholder: 'ক্রয় মূল্য লিখুন',
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d.]'))],
-          ),
-          const SizedBox(height: 16),
-          _buildInfoBox(
-            'পণ্যের ক্রয়মূল্য না দিলে ব্যবসার লাভ ক্ষতির হিসাব সঠিক ভাবে দেখা যাবে না',
-          ),
-          const SizedBox(height: 16),
-          _buildLabeledTextField(
-            label: 'বারকোড',
-            required: false,
-            controller: _barcodeController,
-            placeholder: 'বারকোড নম্বর (ঐচ্ছিক)',
-            labelColor: textMuted,
-          ),
-          if (_barcodeLinked) ...[
+          if (widget.mode == ProductFormMode.create) ...[
             const SizedBox(height: 12),
-            _buildBarcodeSuccessUI(),
+            HkInfoBox(text: strings.openingStockHint),
           ],
         ],
       ),
+    );
+  }
+
+  Widget _buildPurchaseCard() {
+    final strings = AppStrings.of(context);
+    return _buildCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildLabeledTextField(
+            label: strings.purchasePriceLabel,
+            required: false,
+            controller: _purchasePriceController,
+            placeholder: strings.purchasePriceInputHint,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d.]'))],
+          ),
+          const SizedBox(height: 12),
+          HkInfoBox(text: strings.purchasePriceHint),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBarcodeField() {
+    final strings = AppStrings.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildLabeledTextField(
+          label: strings.barcodeLabel,
+          required: false,
+          controller: _barcodeController,
+          placeholder: strings.barcodeHint,
+          suffixIcon: IconButton(
+            tooltip: strings.hkScanBarcode,
+            constraints: const BoxConstraints(
+              minWidth: HkSize.minTap,
+              minHeight: HkSize.minTap,
+            ),
+            icon: Icon(
+              _barcodeLinked ? Icons.check_circle : Icons.qr_code_scanner,
+              color: _barcodeLinked ? ColorPalette.success : primary,
+            ),
+            onPressed: _handleBarcodeScanner,
+          ),
+        ),
+        if (_barcodeLinked) ...[
+          const SizedBox(height: 12),
+          _buildBarcodeSuccessUI(),
+        ],
+      ],
     );
   }
 
@@ -515,44 +562,38 @@ class _ProductFormBodyState extends State<ProductFormBody> {
   // ==========================================================================
 
   Widget _buildAdvancedInfoCard() {
-    return Container(
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor.withOpacity(0.5)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
+    return _buildCard(
+      padding: EdgeInsets.zero,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header button
+          // Header row (48dp+ tap area)
           InkWell(
             onTap: () => setState(() => _advancedExpanded = !_advancedExpanded),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'পণ্যের অ্যাডভান্স তথ্য',
-                    style: TextStyle(
-                      color: primary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: 'Nunito',
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: HkSpace.cardPadding),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        AppStrings.of(context).productAdvancedInfo,
+                        style: HkText.stat.copyWith(
+                          color: primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
-                  ),
-                  Icon(
-                    _advancedExpanded ? Icons.expand_less : Icons.expand_more,
-                    color: primary,
-                  ),
-                ],
+                    AnimatedRotation(
+                      turns: _advancedExpanded ? 0.5 : 0,
+                      duration: const Duration(milliseconds: 200),
+                      child: const Icon(Icons.expand_more,
+                          color: primary, size: 28),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -562,7 +603,8 @@ class _ProductFormBodyState extends State<ProductFormBody> {
             curve: Curves.easeInOut,
             child: _advancedExpanded
                 ? Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(
+                        HkSpace.cardPadding, 0, HkSpace.cardPadding, HkSpace.cardPadding),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -584,6 +626,8 @@ class _ProductFormBodyState extends State<ProductFormBody> {
                           onChanged: (v) =>
                               setState(() => _selectedUnit = v ?? 'ইউনিট'),
                         ),
+                        const SizedBox(height: 16),
+                        _buildBarcodeField(),
                         const SizedBox(height: 16),
                         _buildLabeledTextField(
                           label: 'পণ্যের বিস্তারিত',
@@ -686,7 +730,6 @@ class _ProductFormBodyState extends State<ProductFormBody> {
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: textMuted,
-                                        fontFamily: 'Nunito',
                                       ),
                                     ),
                                     const SizedBox(width: 8),
@@ -734,7 +777,6 @@ class _ProductFormBodyState extends State<ProductFormBody> {
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: textMuted,
-                                        fontFamily: 'Nunito',
                                       ),
                                     ),
                                     const SizedBox(width: 8),
@@ -776,86 +818,16 @@ class _ProductFormBodyState extends State<ProductFormBody> {
   // ==========================================================================
 
   Widget _buildFooter() {
-    return Container(
-      decoration: BoxDecoration(
-        color: cardBg,
-        border: Border(
-          top: BorderSide(color: borderColor.withOpacity(0.5)),
+    final strings = AppStrings.of(context);
+    return HkBottomActionBar(
+      children: [
+        HkPrimaryButton(
+          label: widget.mode == ProductFormMode.edit
+              ? strings.productUpdateButton
+              : strings.productSaveButton,
+          onPressed: _handleSave,
         ),
-      ),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Barcode Scan Button (available in both create and edit modes)
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: OutlinedButton.icon(
-                  onPressed: _handleBarcodeScanner,
-                  icon: const Icon(Icons.qr_code_scanner, color: primary),
-                  label: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'বারকোড স্ক্যান',
-                        style: TextStyle(
-                          color: primary,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                          fontFamily: 'Nunito',
-                        ),
-                      ),
-                      if (_barcodeLinked) ...[
-                        const SizedBox(width: 8),
-                        const Icon(
-                          Icons.check_circle,
-                          color: Colors.green,
-                          size: 20,
-                        ),
-                      ],
-                    ],
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: primary, width: 2),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              // Save Button
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: _handleSave,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primary,
-                    foregroundColor: Colors.white,
-                    elevation: 4,
-                    shadowColor: primary.withOpacity(0.4),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: Text(
-                    widget.mode == ProductFormMode.edit ? 'আপডেট করুন' : 'সেভ করুন',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      fontFamily: 'Nunito',
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      ],
     );
   }
 
@@ -873,51 +845,41 @@ class _ProductFormBodyState extends State<ProductFormBody> {
     String? Function(String?)? validator,
     int maxLines = 1,
     Color labelColor = textDark,
+    Widget? suffixIcon,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         RichText(
           text: TextSpan(
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: labelColor,
-              fontFamily: 'Nunito',
-            ),
+            style: HkText.body.copyWith(color: labelColor),
             children: [
               TextSpan(text: label),
               if (required)
                 const TextSpan(
                   text: ' *',
-                  style: TextStyle(color: Colors.red),
+                  style: TextStyle(color: ColorPalette.danger),
                 ),
             ],
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
           inputFormatters: inputFormatters,
           validator: validator,
           maxLines: maxLines,
-          style: const TextStyle(
-            fontSize: 16,
-            color: textDark,
-            fontFamily: 'Nunito',
-          ),
+          style: HkText.stat,
           decoration: InputDecoration(
             hintText: placeholder,
-            hintStyle: TextStyle(
-              fontSize: 16,
-              color: textMuted.withOpacity(0.7),
-              fontFamily: 'Nunito',
-            ),
+            hintStyle: HkText.stat.copyWith(color: AppTheme.textSecondary),
             filled: true,
-            fillColor: Colors.transparent,
+            fillColor: cardBg,
+            suffixIcon: suffixIcon,
+            constraints: const BoxConstraints(minHeight: HkSize.button),
             contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: const BorderSide(color: borderColor),
@@ -945,38 +907,6 @@ class _ProductFormBodyState extends State<ProductFormBody> {
     );
   }
 
-  Widget _buildInfoBox(String text) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: primary.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: primary.withOpacity(0.4),
-          width: 2,
-          style: BorderStyle.solid,
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Text(
-              text,
-              style: TextStyle(
-                fontSize: 14,
-                color: primary,
-                fontWeight: FontWeight.w500,
-                height: 1.5,
-                fontFamily: 'Nunito',
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildBarcodeSuccessUI() {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -998,12 +928,11 @@ class _ProductFormBodyState extends State<ProductFormBody> {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'এই প্রোডাক্টে বারকোড সফল ভাবে যুক্ত হয়েছে',
+              AppStrings.of(context).barcodeLinked,
               style: TextStyle(
                 fontSize: 14,
                 color: Colors.green.shade700,
                 fontWeight: FontWeight.w500,
-                fontFamily: 'Nunito',
               ),
             ),
           ),
@@ -1055,7 +984,6 @@ class _ProductFormBodyState extends State<ProductFormBody> {
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
                 color: textMuted,
-                fontFamily: 'Nunito',
               ),
             ),
             const SizedBox(height: 6),
@@ -1077,7 +1005,6 @@ class _ProductFormBodyState extends State<ProductFormBody> {
                 style: const TextStyle(
                   fontSize: 16,
                   color: textDark,
-                  fontFamily: 'Nunito',
                 ),
                 items: dropdownItems.map((item) {
                   // Special styling for "+ Add Category" option
@@ -1128,7 +1055,6 @@ class _ProductFormBodyState extends State<ProductFormBody> {
             fontSize: 14,
             fontWeight: FontWeight.w500,
             color: textMuted,
-            fontFamily: 'Nunito',
           ),
         ),
         const SizedBox(height: 6),
@@ -1247,7 +1173,6 @@ class _ProductFormBodyState extends State<ProductFormBody> {
             fontSize: 14,
             fontWeight: FontWeight.w500,
             color: textMuted,
-            fontFamily: 'Nunito',
           ),
         ),
         const SizedBox(height: 6),
@@ -1268,7 +1193,6 @@ class _ProductFormBodyState extends State<ProductFormBody> {
             style: const TextStyle(
               fontSize: 16,
               color: textDark,
-              fontFamily: 'Nunito',
             ),
             items: dropdownItems
                 .map((item) => DropdownMenuItem(
@@ -1307,7 +1231,6 @@ class _ProductFormBodyState extends State<ProductFormBody> {
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                     color: textDark,
-                    fontFamily: 'Nunito',
                   ),
                 ),
               ),
@@ -1345,7 +1268,6 @@ class _ProductFormBodyState extends State<ProductFormBody> {
             fontSize: 12,
             fontWeight: FontWeight.w500,
             color: textMuted,
-            fontFamily: 'Nunito',
           ),
         ),
         const SizedBox(height: 4),
@@ -1358,14 +1280,12 @@ class _ProductFormBodyState extends State<ProductFormBody> {
           style: const TextStyle(
             fontSize: 14,
             color: textDark,
-            fontFamily: 'Nunito',
           ),
           decoration: InputDecoration(
             hintText: placeholder,
             hintStyle: TextStyle(
               fontSize: 14,
               color: textMuted.withOpacity(0.7),
-              fontFamily: 'Nunito',
             ),
             filled: true,
             fillColor: cardBg,
@@ -1404,14 +1324,12 @@ class _ProductFormBodyState extends State<ProductFormBody> {
       style: const TextStyle(
         fontSize: 14,
         color: textDark,
-        fontFamily: 'Nunito',
       ),
       decoration: InputDecoration(
         hintText: placeholder,
         hintStyle: TextStyle(
           fontSize: 14,
           color: textMuted.withOpacity(0.7),
-          fontFamily: 'Nunito',
         ),
         filled: true,
         fillColor: cardBg,
@@ -1453,7 +1371,6 @@ class _ProductFormBodyState extends State<ProductFormBody> {
           style: const TextStyle(
             fontSize: 14,
             color: Colors.white,
-            fontFamily: 'Nunito',
           ),
           items: List.generate(
             items.length,
@@ -1490,7 +1407,6 @@ class _ProductFormBodyState extends State<ProductFormBody> {
               fontSize: 14,
               fontWeight: FontWeight.bold,
               color: textDark,
-              fontFamily: 'Nunito',
             ),
           ),
           const SizedBox(height: 12),

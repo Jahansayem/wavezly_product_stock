@@ -4,6 +4,7 @@ import 'package:wavezly/app/app_theme.dart';
 import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/services/tutorial_video_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/widgets/hk/hk_info_box.dart';
 
 /// Empty list state: a [message], plus, when the `tutorial_videos` table has
 /// an active row for [screenKey], a dashed-border tutorial card (thumbnail +
@@ -113,7 +114,7 @@ class HkTutorialCard extends StatelessWidget {
       label: strings.hkTutorialPrompt,
       excludeSemantics: true,
       child: CustomPaint(
-        painter: _DashedBorderPainter(),
+        painter: const HkDashedBorderPainter(),
         child: Material(
           color: ColorPalette.surface,
           borderRadius: BorderRadius.circular(HkRadius.card),
@@ -166,32 +167,4 @@ class HkTutorialCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _DashedBorderPainter extends CustomPainter {
-  static const double dash = 6;
-  static const double gap = 4;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = ColorPalette.primary
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    final path = Path()
-      ..addRRect(RRect.fromRectAndRadius(
-        (Offset.zero & size).deflate(0.5),
-        const Radius.circular(HkRadius.card),
-      ),);
-    for (final metric in path.computeMetrics()) {
-      var d = 0.0;
-      while (d < metric.length) {
-        canvas.drawPath(metric.extractPath(d, d + dash), paint);
-        d += dash + gap;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

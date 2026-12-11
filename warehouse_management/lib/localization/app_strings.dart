@@ -831,6 +831,66 @@ class AppStrings {
   String get buyFilterOut => _text('স্টক শেষ (০ টি)', 'Out of stock');
   String get buyFilterIn => _text('স্টক আছে', 'In stock');
   String get buyClose => _text('বন্ধ করুন', 'Close');
+
+  // ---- F13: product list ------------------------------------------------
+  String get productSearchHint => _text('পণ্য খোঁজ করুন', 'Search products');
+  String totalProductsCount(String count) =>
+      _text('মোট পণ্য আছে: $count', 'Total products: $count');
+  String get productFilterTitle =>
+      _text('ক্যাটাগরি দিয়ে ফিল্টার', 'Filter by category');
+  String get productFilterAll => _text('সব ক্যাটাগরি', 'All categories');
+  String get productEmptyTitle => _text('কোন পণ্য নেই', 'No products');
+  String get productEmptyHint => _text(
+      'নতুন পণ্য যুক্ত করতে নিচের বাটনে ক্লিক করুন',
+      'Tap the button below to add a product');
+  String get productNoMatchTitle =>
+      _text('কোন পণ্য পাওয়া যায়নি', 'No products found');
+  String get productNoMatchHint =>
+      _text('অন্য শব্দ দিয়ে খুঁজে দেখুন', 'Try another search');
+  String get productCannotOpen =>
+      _text('পণ্যের বিস্তারিত দেখা যাচ্ছে না', 'Product details unavailable');
+  String get productCannotEdit =>
+      _text('পণ্য সম্পাদনা করা যাচ্ছে না', 'This product cannot be edited');
+  String get productEditAction => _text('সম্পাদনা করুন', 'Edit');
+  String get productDeleteAction => _text('মুছে ফেলুন', 'Delete');
+  String get productDeleteWhat => _text('এই পণ্যটি', 'this product');
+  String get productAdded =>
+      _text('পণ্য সফলভাবে যুক্ত হয়েছে', 'Product added');
+  String get productAddFailed =>
+      _text('পণ্য যুক্ত করতে ব্যর্থ হয়েছে', 'Could not add the product');
+  String get productPdfFailed =>
+      _text('পণ্যের PDF তৈরি করা যায়নি', 'Failed to export product PDF');
+  String get productPdfAll => _text('সব পণ্য', 'All products');
+  String productPdfSearch(String q) => _text('খোঁজ: $q', 'Search: $q');
+
+  // ---- F13: add / edit product form --------------------------------------
+  String get productNameLabel => _text('পণ্যের নাম', 'Product name');
+  String get productNameHint => _text('পণ্যের নাম লিখুন', 'Enter product name');
+  String get productNameRequired =>
+      _text('পণ্যের নাম আবশ্যক', 'Product name is required');
+  String get salePriceLabel => _text('বিক্রয় মূল্য', 'Sale price');
+  String get salePriceHint => _text('বিক্রয় মূল্য লিখুন', 'Enter sale price');
+  String get salePriceRequired =>
+      _text('বিক্রয় মূল্য আবশ্যক', 'Sale price is required');
+  String get stockInHandLabel => _text('বর্তমান মজুদ আছে', 'Current stock');
+  String get stockCurrentLabel => _text('বর্তমান মজুদ', 'Current stock');
+  String get stockQtyHint => _text('স্টকের পরিমাণ লিখুন', 'Enter stock quantity');
+  String get purchasePriceLabel => _text('ক্রয়মূল্য', 'Purchase price');
+  String get purchasePriceInputHint =>
+      _text('ক্রয় মূল্য লিখুন', 'Enter purchase price');
+  String get purchasePriceHint => _text(
+      'পণ্যের ক্রয়মূল্য না দিলে ব্যবসার লাভ ক্ষতির হিসাব সঠিক ভাবে দেখা যাবে না',
+      'Without a purchase price, profit and loss cannot be shown correctly');
+  String get productAdvancedInfo =>
+      _text('পণ্যের অ্যাডভান্স তথ্য', 'Advanced product details');
+  String get barcodeLabel => _text('বারকোড', 'Barcode');
+  String get barcodeHint =>
+      _text('বারকোড নম্বর (ঐচ্ছিক)', 'Barcode number (optional)');
+  String get barcodeLinked => _text(
+      'এই প্রোডাক্টে বারকোড সফল ভাবে যুক্ত হয়েছে',
+      'Barcode linked to this product');
+  String get productSaveButton => _text('সেভ করুন', 'Save');
+  String get productUpdateButton => _text('আপডেট করুন', 'Update');
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

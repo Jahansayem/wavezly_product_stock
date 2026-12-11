@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/widgets/product_form_body.dart';
 
@@ -36,11 +37,15 @@ class AddProductScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: ColorPalette.canvas,
       appBar: _buildHeader(context),
       body: SafeArea(
         top: false,
         child: Column(
           children: [
+            // TODO(F13): the reference design shows an "এক ছবিতে অনেক প্রোডাক্ট আপলোড
+            // করুন" (add many products from one photo) banner here, then
+            // "অথবা ম্যানুয়ালি পণ্য যোগ করুন". Not part of this task.
             Expanded(
               child: ProductFormBody(
                 mode: ProductFormMode.create,
@@ -57,7 +62,7 @@ class AddProductScreen extends StatelessWidget {
 
   PreferredSizeWidget _buildHeader(BuildContext context) {
     return HkAppBar(
-      title: 'প্রোডাক্ট যুক্ত করুন',
+      title: AppStrings.maybeOf(context).addProduct,
       onBack: onBack ?? () => Navigator.of(context).pop(),
       actions: [
         HkIconButton(
