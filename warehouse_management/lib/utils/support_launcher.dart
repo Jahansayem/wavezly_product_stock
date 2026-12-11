@@ -25,16 +25,22 @@ class SupportLauncher {
   }
 
   /// Returns true when one of the three options opened.
+  /// [text] pre-fills the message.
   static Future<bool> openChat({
     String number = supportWhatsAppNumber,
+    String? text,
   }) async {
     final digits = number.replaceAll(RegExp(r'[^0-9]'), '');
     if (digits.isEmpty) return false;
+    final query =
+        (text ?? '').isEmpty ? '' : 'text=${Uri.encodeComponent(text!)}';
 
-    if (await _tryLaunch(Uri.parse('whatsapp://send?phone=$digits'))) {
+    if (await _tryLaunch(Uri.parse(
+        'whatsapp://send?phone=$digits${query.isEmpty ? '' : '&$query'}'))) {
       return true;
     }
-    if (await _tryLaunch(Uri.parse('https://wa.me/$digits'))) {
+    if (await _tryLaunch(
+        Uri.parse('https://wa.me/$digits${query.isEmpty ? '' : '?$query'}'))) {
       return true;
     }
     return _tryLaunch(Uri.parse('tel:+$digits'));
@@ -44,9 +50,10 @@ class SupportLauncher {
   static Future<void> openSupportChat(
     BuildContext context, {
     String number = supportWhatsAppNumber,
+    String? text,
   }) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
-    final opened = await openChat(number: number);
+    final opened = await openChat(number: number, text: text);
     if (opened || messenger == null) return;
 
     messenger.showSnackBar(

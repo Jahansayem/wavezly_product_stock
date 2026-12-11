@@ -11,6 +11,7 @@ import 'package:wavezly/services/subscription_purchase_service.dart';
 final _s = AppStrings(const Locale('en'));
 
 void main() {
+  _genericTest();
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
@@ -42,6 +43,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SubscriptionPaymentScreen), findsOneWidget);
+    expect(find.text(_s.subPayTitle), findsOneWidget);
   });
 
   testWidgets('pending payment disables creating another request',
@@ -71,6 +73,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: const [AppStrings.delegate],
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () => Navigator.push(
@@ -91,12 +94,51 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
+    expect(find.text(_s.subPayTitle), findsOneWidget);
+    await tester.tap(find.text('বিকাশ'));
+    await tester.pumpAndSettle();
+    expect(find.text(_s.subPaySendMoneyTo('01700000000')), findsOneWidget);
+
     await tester.enterText(find.byType(TextField), 'TXN-10009');
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.tap(find.text(_s.subPaySubmit));
     await tester.pumpAndSettle();
 
     expect(gateway.submittedTransactionId, 'TXN-10009');
     expect(find.text('open'), findsOneWidget);
+  });
+}
+
+void _genericTest() {
+  testWidgets('generic payment (SMS pack) shows its own footnote and submits',
+      (tester) async {
+    _phone(tester);
+    String? sent;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [AppStrings.delegate],
+        home: SubscriptionPaymentScreen.generic(
+          item:
+              const PurchasableItem(id: 'p', titleBn: 'SMS 500', priceBdt: 250),
+          channels: _catalog().channels,
+          footnote: 'SMS credits are added after approval.',
+          onSubmit: (channel, trxId) async => sent = '${channel.id}/$trxId',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('বিকাশ'));
+    await tester.pumpAndSettle();
+    expect(find.text('SMS credits are added after approval.'), findsOneWidget);
+
+    await tester.tap(find.text(_s.subPaySubmit));
+    await tester.pump();
+    expect(find.text(_s.subPayNeedTrx), findsOneWidget);
+    expect(sent, isNull);
+
+    await tester.enterText(find.byType(TextField), 'ABC123');
+    await tester.tap(find.text(_s.subPaySubmit));
+    await tester.pumpAndSettle();
+    expect(sent, 'channel-1/ABC123');
   });
 }
 
