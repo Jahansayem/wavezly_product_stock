@@ -1087,6 +1087,24 @@ class AppStrings {
       'ভিডিও দেখতে ইন্টারনেট সংযোগ প্রয়োজন', 'Video needs an internet connection');
   String get trainingVideoOpenFailed =>
       _text('ভিডিওটি খোলা যায়নি', 'Could not open the video');
+  String get trainingBookButton => _text('ট্রেনিং বুক করুন', 'Book training');
+  String get trainingBookedButton =>
+      _text('অনুরোধ পাঠানো হয়েছে', 'Request sent');
+  String get trainingBookConfirmTitle =>
+      _text('ট্রেনিং কল বুক করবেন?', 'Book a training call?');
+  String trainingBookConfirmBody(String? phone) => phone == null
+      ? _text('আমাদের টিম আপনার নম্বরে কল করবে', 'Our team will call your number')
+      : _text('আমাদের টিম $phone নম্বরে কল করবে', 'Our team will call $phone');
+  String get trainingBookCancel => _text('বাতিল', 'Cancel');
+  String get trainingBookConfirm => _text('বুক করুন', 'Book');
+  String get trainingBookedSnack =>
+      _text('আমরা শীঘ্রই আপনাকে কল করব', 'We will call you soon');
+  String get trainingBookOffline =>
+      _text('ইন্টারনেট সংযোগ প্রয়োজন', 'Internet connection needed');
+  String get trainingBookFailed => _text(
+      'অনুরোধ পাঠানো যায়নি। পরে আবার চেষ্টা করুন।',
+      'Could not send the request. Please try again later.');
+
   // Guided tours (গাইডলাইন)
   String get tourPracticeBanner =>
       _text('অনুশীলন মোড — কিছু সেভ হবে না', 'Practice mode — nothing is saved');
