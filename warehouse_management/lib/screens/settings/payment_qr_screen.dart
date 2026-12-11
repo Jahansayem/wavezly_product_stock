@@ -762,7 +762,7 @@ extension on PaymentQr {
 }
 
 TextStyle _heading(double size, {Color color = ColorPalette.gray900}) =>
-    GoogleFonts.hindSiliguri(
+    GoogleFonts.notoSansBengali(
       fontSize: size,
       fontWeight: FontWeight.w600,
       color: color,

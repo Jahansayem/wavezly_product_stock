@@ -109,7 +109,7 @@ class _SalesScreenState extends State<SalesScreen> {
   Widget build(BuildContext context) {
     return Theme(
       data: Theme.of(context).copyWith(
-        textTheme: GoogleFonts.anekBanglaTextTheme(
+        textTheme: GoogleFonts.notoSansBengaliTextTheme(
           Theme.of(context).textTheme,
         ),
       ),
@@ -2180,7 +2180,7 @@ class _ProductListViewState extends State<_ProductListView>
                 const SizedBox(height: 16),
                 Text(
                   'পণ্য লোড করতে ত্রুটি',
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: slate500,
@@ -2189,7 +2189,7 @@ class _ProductListViewState extends State<_ProductListView>
                 const SizedBox(height: 8),
                 Text(
                   'ইন্টারনেট সংযোগ চেক করুন',
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 14,
                     color: slate400,
                   ),
@@ -2251,7 +2251,7 @@ class _ProductListViewState extends State<_ProductListView>
             const SizedBox(height: 16),
             Text(
               'কোনো পণ্য পাওয়া যায়নি',
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 16,
                 color: slate500,
               ),

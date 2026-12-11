@@ -153,7 +153,7 @@ class _ExpiryHandlingScreenState extends State<ExpiryHandlingScreen> {
         SnackBar(
           content: Text(
             'পণ্যের বিস্তারিত দেখা যাচ্ছে না',
-            style: GoogleFonts.anekBangla(),
+            style: GoogleFonts.notoSansBengali(),
           ),
           backgroundColor: ColorPalette.danger,
         ),
@@ -244,7 +244,7 @@ class _ExpiryHandlingScreenState extends State<ExpiryHandlingScreen> {
               SnackBar(
                 content: Text(
                   'এখানে শিগগিরই আরও সহায়তা যোগ করা হবে',
-                  style: GoogleFonts.anekBangla(),
+                  style: GoogleFonts.notoSansBengali(),
                 ),
               ),
             );
@@ -266,13 +266,13 @@ class _ExpiryHandlingScreenState extends State<ExpiryHandlingScreen> {
             _searchQuery = value.trim().toLowerCase();
           });
         },
-        style: GoogleFonts.anekBangla(
+        style: GoogleFonts.notoSansBengali(
           fontSize: 14,
           color: ColorPalette.gray900,
         ),
         decoration: InputDecoration(
           hintText: 'পণ্য খুঁজুন (নাম বা বারকোড)',
-          hintStyle: GoogleFonts.anekBangla(
+          hintStyle: GoogleFonts.notoSansBengali(
             fontSize: 14,
             color: ColorPalette.gray400,
           ),
@@ -359,7 +359,7 @@ class _TabButton extends StatelessWidget {
         child: Text(
           label,
           textAlign: TextAlign.center,
-          style: GoogleFonts.anekBangla(
+          style: GoogleFonts.notoSansBengali(
             fontSize: 14,
             fontWeight: FontWeight.w700,
             color: isActive ? ColorPalette.gray900 : ColorPalette.gray400,
@@ -427,7 +427,7 @@ class _ExpiryProductCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             product.name ?? 'নামবিহীন পণ্য',
-                            style: GoogleFonts.anekBangla(
+                            style: GoogleFonts.notoSansBengali(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
                               color: ColorPalette.gray900,
@@ -447,7 +447,7 @@ class _ExpiryProductCard extends StatelessWidget {
                             ),
                             child: Text(
                               dayBadge,
-                              style: GoogleFonts.anekBangla(
+                              style: GoogleFonts.notoSansBengali(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 color: ColorPalette.red600,
@@ -469,7 +469,7 @@ class _ExpiryProductCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             'মেয়াদ শেষ হবে: $expiryLabel',
-                            style: GoogleFonts.anekBangla(
+                            style: GoogleFonts.notoSansBengali(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: statusColor,
@@ -489,7 +489,7 @@ class _ExpiryProductCard extends StatelessWidget {
                         const SizedBox(width: 6),
                         Text(
                           'বর্তমান স্টক: ${formatCount(product.quantity ?? 0, unit: 'পিস')}',
-                          style: GoogleFonts.anekBangla(
+                          style: GoogleFonts.notoSansBengali(
                             fontSize: 12,
                             color: ColorPalette.gray500,
                           ),
@@ -500,7 +500,7 @@ class _ExpiryProductCard extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         'বারকোড: ${NumberFormatter.englishToBengali(product.barcode!)}',
-                        style: GoogleFonts.anekBangla(
+                        style: GoogleFonts.notoSansBengali(
                           fontSize: 11,
                           color: ColorPalette.gray400,
                         ),
@@ -528,7 +528,7 @@ class _ExpiryProductCard extends StatelessWidget {
                   ),
                   child: Text(
                     'স্টক আপডেট',
-                    style: GoogleFonts.anekBangla(
+                    style: GoogleFonts.notoSansBengali(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -550,7 +550,7 @@ class _ExpiryProductCard extends StatelessWidget {
                   ),
                   child: Text(
                     'ম্যানেজ',
-                    style: GoogleFonts.anekBangla(
+                    style: GoogleFonts.notoSansBengali(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -654,7 +654,7 @@ class _EmptyState extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 color: ColorPalette.gray700,
@@ -664,7 +664,7 @@ class _EmptyState extends StatelessWidget {
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 13,
                 color: ColorPalette.gray500,
               ),

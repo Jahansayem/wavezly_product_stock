@@ -288,7 +288,7 @@ class _WarrantyListScreenState extends State<WarrantyListScreen> {
 
     return Theme(
       data: Theme.of(context).copyWith(
-        textTheme: GoogleFonts.anekBanglaTextTheme(Theme.of(context).textTheme),
+        textTheme: GoogleFonts.notoSansBengaliTextTheme(Theme.of(context).textTheme),
       ),
       child: Scaffold(
         appBar: HkAppBar(title: s.warrantyTitle),
@@ -358,7 +358,7 @@ class _WarrantyListScreenState extends State<WarrantyListScreen> {
                   child: Text(
                     _rangeLabel(s),
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.anekBangla(
+                    style: GoogleFonts.notoSansBengali(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: ColorPalette.slate900,
@@ -406,7 +406,7 @@ class _WarrantyListScreenState extends State<WarrantyListScreen> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(100),
                       ),
-                      labelStyle: GoogleFonts.anekBangla(
+                      labelStyle: GoogleFonts.notoSansBengali(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: _period == period
@@ -444,7 +444,7 @@ class _WarrantyListScreenState extends State<WarrantyListScreen> {
                           textAlign: TextAlign.center,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.anekBangla(
+                          style: GoogleFonts.notoSansBengali(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: _tab == bucket
@@ -465,10 +465,10 @@ class _WarrantyListScreenState extends State<WarrantyListScreen> {
             child: TextField(
               controller: _searchController,
               onChanged: _onSearchChanged,
-              style: GoogleFonts.anekBangla(fontSize: 15),
+              style: GoogleFonts.notoSansBengali(fontSize: 15),
               decoration: InputDecoration(
                 hintText: s.warrantySearchHint,
-                hintStyle: GoogleFonts.anekBangla(
+                hintStyle: GoogleFonts.notoSansBengali(
                   fontSize: 15,
                   color: ColorPalette.slate600,
                 ),
@@ -497,7 +497,7 @@ class _WarrantyListScreenState extends State<WarrantyListScreen> {
                 onDeleted: _clearProduct,
                 backgroundColor: ColorPalette.white,
                 side: const BorderSide(color: ColorPalette.tealAccent),
-                labelStyle: GoogleFonts.anekBangla(
+                labelStyle: GoogleFonts.notoSansBengali(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: ColorPalette.slate900,
@@ -542,7 +542,7 @@ class _WarrantyListScreenState extends State<WarrantyListScreen> {
                 Text(
                   _error != null ? '$_error' : s.warrantyEmpty,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 15,
                     color: ColorPalette.slate600,
                   ),
@@ -590,11 +590,11 @@ class _WarrantyListScreenState extends State<WarrantyListScreen> {
             : NumberFormatter.englishToBengali(w.customerPhone!),
     ].join(' • ');
 
-    TextStyle label() => GoogleFonts.anekBangla(
+    TextStyle label() => GoogleFonts.notoSansBengali(
           fontSize: 12,
           color: ColorPalette.slate600,
         );
-    TextStyle value() => GoogleFonts.anekBangla(
+    TextStyle value() => GoogleFonts.notoSansBengali(
           fontSize: 14,
           fontWeight: FontWeight.w700,
           color: ColorPalette.slate900,
@@ -611,7 +611,7 @@ class _WarrantyListScreenState extends State<WarrantyListScreen> {
               Expanded(
                 child: Text(
                   w.productName,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                     color: ColorPalette.slate900,
@@ -627,7 +627,7 @@ class _WarrantyListScreenState extends State<WarrantyListScreen> {
                 ),
                 child: Text(
                   statusLabel,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: statusColor,
@@ -733,7 +733,7 @@ class _WarrantyListScreenState extends State<WarrantyListScreen> {
                 ),
                 child: Text(
                   s.warrantyClaim,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
@@ -766,7 +766,7 @@ class _WarrantyListScreenState extends State<WarrantyListScreen> {
           ),
           child: Text(
             s.warrantyAdd,
-            style: GoogleFonts.anekBangla(
+            style: GoogleFonts.notoSansBengali(
               fontSize: 16,
               fontWeight: FontWeight.w700,
             ),

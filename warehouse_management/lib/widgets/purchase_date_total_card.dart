@@ -65,7 +65,7 @@ class PurchaseDateTotalCard extends StatelessWidget {
                 // Date range text
                 Text(
                   dateRange,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                     color: ColorPalette.gray500,
@@ -105,7 +105,7 @@ class PurchaseDateTotalCard extends StatelessWidget {
                           // "মোট কেনা" label
                           Text(
                             'মোট কেনা',
-                            style: GoogleFonts.anekBangla(
+                            style: GoogleFonts.notoSansBengali(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                               color: ColorPalette.tealAccent,
@@ -120,7 +120,7 @@ class PurchaseDateTotalCard extends StatelessWidget {
                           // Total amount in Bengali
                           Text(
                             formatTaka(total),
-                            style: GoogleFonts.anekBangla(
+                            style: GoogleFonts.notoSansBengali(
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
                               color: ColorPalette.gray900,

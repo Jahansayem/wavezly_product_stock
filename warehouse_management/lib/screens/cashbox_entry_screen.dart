@@ -9,7 +9,7 @@ import 'package:wavezly/utils/color_palette.dart';
 import 'package:intl/intl.dart';
 
 /// Cashbox Entry Screen - Add new Cash In or Cash Out transaction
-/// Matches Material 3 design with Hind Siliguri font
+/// Matches Material 3 design with Noto Sans Bengali font
 class CashboxEntryScreen extends StatefulWidget {
   final TransactionType transactionType;
   final CashboxTransaction? existingTransaction; // For editing (future)
@@ -112,7 +112,7 @@ class _CashboxEntryScreenState extends State<CashboxEntryScreen> {
               widget.transactionType == TransactionType.cashIn
                   ? 'ক্যাশ ইন যোগ করা হয়েছে'
                   : 'ক্যাশ আউট যোগ করা হয়েছে',
-              style: GoogleFonts.anekBangla(),
+              style: GoogleFonts.notoSansBengali(),
             ),
             backgroundColor: ColorPalette.green500,
           ),
@@ -126,7 +126,7 @@ class _CashboxEntryScreenState extends State<CashboxEntryScreen> {
           SnackBar(
             content: Text(
               'একটি সমস্যা হয়েছে: $e',
-              style: GoogleFonts.anekBangla(),
+              style: GoogleFonts.notoSansBengali(),
             ),
             backgroundColor: ColorPalette.red500,
           ),
@@ -188,7 +188,7 @@ class _CashboxEntryScreenState extends State<CashboxEntryScreen> {
                       const SizedBox(width: 8),
                       Text(
                         isCashIn ? 'ক্যাশ ইন (আয়)' : 'ক্যাশ আউট (ব্যয়)',
-                        style: GoogleFonts.anekBangla(
+                        style: GoogleFonts.notoSansBengali(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                           color: primaryColor,
@@ -208,14 +208,14 @@ class _CashboxEntryScreenState extends State<CashboxEntryScreen> {
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
                     ],
-                    style: GoogleFonts.anekBangla(
+                    style: GoogleFonts.notoSansBengali(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
                       color: primaryColor,
                     ),
                     decoration: InputDecoration(
                       hintText: '০',
-                      hintStyle: GoogleFonts.anekBangla(
+                      hintStyle: GoogleFonts.notoSansBengali(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
                         color: ColorPalette.gray400,
@@ -250,11 +250,11 @@ class _CashboxEntryScreenState extends State<CashboxEntryScreen> {
                   label: 'বিবরণ *',
                   child: TextFormField(
                     controller: _descriptionController,
-                    style: GoogleFonts.anekBangla(fontSize: 16),
+                    style: GoogleFonts.notoSansBengali(fontSize: 16),
                     maxLines: 3,
                     decoration: InputDecoration(
                       hintText: 'লেনদেনের বিবরণ লিখুন',
-                      hintStyle: GoogleFonts.anekBangla(
+                      hintStyle: GoogleFonts.notoSansBengali(
                         color: ColorPalette.gray400,
                       ),
                       prefixIcon: Icon(
@@ -282,10 +282,10 @@ class _CashboxEntryScreenState extends State<CashboxEntryScreen> {
                   label: 'ক্যাটাগরি (ঐচ্ছিক)',
                   child: TextFormField(
                     controller: _categoryController,
-                    style: GoogleFonts.anekBangla(fontSize: 16),
+                    style: GoogleFonts.notoSansBengali(fontSize: 16),
                     decoration: InputDecoration(
                       hintText: 'যেমন: বিক্রয়, পেমেন্ট, উত্তোলন',
-                      hintStyle: GoogleFonts.anekBangla(
+                      hintStyle: GoogleFonts.notoSansBengali(
                         color: ColorPalette.gray400,
                       ),
                       prefixIcon: Icon(
@@ -320,7 +320,7 @@ class _CashboxEntryScreenState extends State<CashboxEntryScreen> {
                           Expanded(
                             child: Text(
                               _formatBengaliDate(_selectedDate),
-                              style: GoogleFonts.anekBangla(
+                              style: GoogleFonts.notoSansBengali(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
                                 color: ColorPalette.gray800,
@@ -367,7 +367,7 @@ class _CashboxEntryScreenState extends State<CashboxEntryScreen> {
                               const SizedBox(width: 8),
                               Text(
                                 'সংরক্ষণ করুন',
-                                style: GoogleFonts.anekBangla(
+                                style: GoogleFonts.notoSansBengali(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -395,7 +395,7 @@ class _CashboxEntryScreenState extends State<CashboxEntryScreen> {
           padding: const EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
             label,
-            style: GoogleFonts.anekBangla(
+            style: GoogleFonts.notoSansBengali(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: ColorPalette.gray700,

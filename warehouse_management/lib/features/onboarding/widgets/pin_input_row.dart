@@ -137,7 +137,6 @@ class _PinInputRowState extends State<PinInputRow> {
             fontSize: 24,
             fontWeight: FontWeight.bold,
             color: ColorPalette.gray900,
-            fontFamily: 'Hind Siliguri',
           ),
           decoration: InputDecoration(
             counterText: '',

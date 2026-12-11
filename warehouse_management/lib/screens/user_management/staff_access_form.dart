@@ -34,7 +34,7 @@ TextStyle userText(double size,
 TextStyle userTitle(double size,
         {FontWeight weight = FontWeight.w600,
         Color color = UserUiColors.onSurface}) =>
-    GoogleFonts.hindSiliguri(fontSize: size, fontWeight: weight, color: color);
+    GoogleFonts.notoSansBengali(fontSize: size, fontWeight: weight, color: color);
 
 /// Small rounded label used for role badges and status pills.
 class UserPill extends StatelessWidget {

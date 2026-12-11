@@ -130,7 +130,7 @@ class PurchaseCartItemCard extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         item.productName,
-                        style: GoogleFonts.anekBangla(
+                        style: GoogleFonts.notoSansBengali(
                           fontSize: 9,
                           fontWeight: FontWeight.w500,
                         ),
@@ -153,7 +153,7 @@ class PurchaseCartItemCard extends StatelessWidget {
                           controller: qtyController,
                           keyboardType: TextInputType.number,
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.anekBangla(
+                          style: GoogleFonts.notoSansBengali(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
@@ -188,7 +188,7 @@ class PurchaseCartItemCard extends StatelessWidget {
                           controller: priceController,
                           keyboardType: TextInputType.number,
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.anekBangla(
+                          style: GoogleFonts.notoSansBengali(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
@@ -230,7 +230,7 @@ class PurchaseCartItemCard extends StatelessWidget {
                           ),
                           child: Text(
                             _totalFormatted,
-                            style: GoogleFonts.anekBangla(
+                            style: GoogleFonts.notoSansBengali(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                             ),
@@ -275,7 +275,7 @@ class PurchaseCartItemCard extends StatelessWidget {
             const SizedBox(width: 3),
             Text(
               label,
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 10,
                 fontWeight: FontWeight.w500,
                 color: Colors.black87,

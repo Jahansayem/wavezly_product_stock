@@ -56,7 +56,7 @@ class SupportLauncher {
         content: Text(
           'WhatsApp, ব্রাউজার বা কল কোনোটিই খোলা যায়নি। '
           'সাপোর্ট নম্বর: +$number',
-          style: GoogleFonts.anekBangla(color: Colors.white),
+          style: GoogleFonts.notoSansBengali(color: Colors.white),
         ),
       ),
     );
@@ -73,7 +73,7 @@ class SupportLauncher {
         backgroundColor: ColorPalette.red500,
         content: Text(
           'কল করা যায়নি। সাপোর্ট নম্বর: $supportCallNumber',
-          style: GoogleFonts.anekBangla(color: Colors.white),
+          style: GoogleFonts.notoSansBengali(color: Colors.white),
         ),
       ),
     );

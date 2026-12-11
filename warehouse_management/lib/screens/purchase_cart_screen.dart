@@ -186,7 +186,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
     if (_cartItems.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('কার্টে কোনো পণ্য নেই', style: GoogleFonts.anekBangla()),
+          content: Text('কার্টে কোনো পণ্য নেই', style: GoogleFonts.notoSansBengali()),
           backgroundColor: ColorPalette.mandy,
         ),
       );
@@ -262,7 +262,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
 
     return Theme(
       data: Theme.of(context).copyWith(
-        textTheme: GoogleFonts.anekBanglaTextTheme(
+        textTheme: GoogleFonts.notoSansBengaliTextTheme(
           Theme.of(context).textTheme,
         ),
       ),
@@ -359,7 +359,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
               children: [
                 Text(
                   'ব্যাচ',
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                   ),
@@ -369,7 +369,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
                   controller: _batchController,
                   decoration: InputDecoration(
                     hintText: 'ব্যাচ',
-                    hintStyle: GoogleFonts.anekBangla(color: Colors.grey, fontSize: 12),
+                    hintStyle: GoogleFonts.notoSansBengali(color: Colors.grey, fontSize: 12),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide(color: ColorPalette.slate200),
@@ -385,7 +385,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     isDense: true,
                   ),
-                  style: GoogleFonts.anekBangla(fontSize: 13),
+                  style: GoogleFonts.notoSansBengali(fontSize: 13),
                 ),
               ],
             ),
@@ -397,7 +397,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
               children: [
                 Text(
                   'চালান নং',
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                   ),
@@ -407,7 +407,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
                   controller: _invoiceController,
                   decoration: InputDecoration(
                     hintText: 'চালান নং',
-                    hintStyle: GoogleFonts.anekBangla(color: Colors.grey, fontSize: 12),
+                    hintStyle: GoogleFonts.notoSansBengali(color: Colors.grey, fontSize: 12),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide(color: ColorPalette.slate200),
@@ -423,7 +423,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     isDense: true,
                   ),
-                  style: GoogleFonts.anekBangla(fontSize: 13),
+                  style: GoogleFonts.notoSansBengali(fontSize: 13),
                 ),
               ],
             ),
@@ -449,7 +449,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
             width: 80,
             child: Text(
               'পণ্য',
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
@@ -461,7 +461,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
           Expanded(
             child: Text(
               'পরিমান',
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
@@ -472,7 +472,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
           Expanded(
             child: Text(
               'দর',
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
@@ -483,7 +483,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
           Expanded(
             child: Text(
               'মোট',
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
@@ -509,14 +509,14 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
         children: [
           Text(
             'মোট',
-            style: GoogleFonts.anekBangla(
+            style: GoogleFonts.notoSansBengali(
               fontSize: 16,
               fontWeight: FontWeight.bold,
             ),
           ),
           Text(
             formatTaka(_subtotal),
-            style: GoogleFonts.anekBangla(
+            style: GoogleFonts.notoSansBengali(
               fontSize: 16,
               fontWeight: FontWeight.bold,
             ),
@@ -541,7 +541,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
             children: [
               Text(
                 'ডিসকাউন্ট',
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -567,7 +567,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
               children: [
                 Text(
                   'ডিসকাউন্ট',
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 12,
                     color: Colors.black87,
                   ),
@@ -580,7 +580,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
                     textAlign: TextAlign.right,
                     decoration: InputDecoration(
                       hintText: 'ডিসকাউন্ট',
-                      hintStyle: GoogleFonts.anekBangla(color: Colors.grey),
+                      hintStyle: GoogleFonts.notoSansBengali(color: Colors.grey),
                       filled: true,
                       fillColor: Colors.white,
                       border: OutlineInputBorder(
@@ -610,7 +610,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
                     value: _discountUnit,
                     underline: const SizedBox(),
                     dropdownColor: ColorPalette.tealAccent,
-                    style: GoogleFonts.anekBangla(
+                    style: GoogleFonts.notoSansBengali(
                       color: Colors.white,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -619,11 +619,11 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
                     items: [
                       DropdownMenuItem(
                         value: 'taka',
-                        child: Text('৳', style: GoogleFonts.anekBangla(color: Colors.white)),
+                        child: Text('৳', style: GoogleFonts.notoSansBengali(color: Colors.white)),
                       ),
                       DropdownMenuItem(
                         value: 'percent',
-                        child: Text('%', style: GoogleFonts.anekBangla(color: Colors.white)),
+                        child: Text('%', style: GoogleFonts.notoSansBengali(color: Colors.white)),
                       ),
                     ],
                     onChanged: (value) {
@@ -659,7 +659,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
             children: [
               Text(
                 'ডেলিভারী চার্জ',
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -686,7 +686,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 hintText: 'ডেলিভারী চার্জ',
-                hintStyle: GoogleFonts.anekBangla(color: Colors.grey),
+                hintStyle: GoogleFonts.notoSansBengali(color: Colors.grey),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -735,14 +735,14 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
               children: [
                 Text(
                   'সর্বমোট',
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
                   formatTaka(_grandTotal),
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -769,7 +769,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
                     children: [
                       Text(
                         'এগিয়ে যান',
-                        style: GoogleFonts.anekBangla(
+                        style: GoogleFonts.notoSansBengali(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
@@ -803,7 +803,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
             children: [
               Text(
                 'পণ্য সম্পাদনা',
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -811,7 +811,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
               const SizedBox(height: 16),
               Text(
                 item.productName,
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 14,
                   color: Colors.grey[600],
                 ),
@@ -825,7 +825,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
                       children: [
                         Text(
                           'পরিমান',
-                          style: GoogleFonts.anekBangla(fontSize: 12),
+                          style: GoogleFonts.notoSansBengali(fontSize: 12),
                         ),
                         const SizedBox(height: 4),
                         TextField(
@@ -848,7 +848,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
                       children: [
                         Text(
                           'দর',
-                          style: GoogleFonts.anekBangla(fontSize: 12),
+                          style: GoogleFonts.notoSansBengali(fontSize: 12),
                         ),
                         const SizedBox(height: 4),
                         TextField(
@@ -882,7 +882,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
                   ),
                   child: Text(
                     'সংরক্ষণ করুন',
-                    style: GoogleFonts.anekBangla(
+                    style: GoogleFonts.notoSansBengali(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,

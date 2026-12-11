@@ -57,7 +57,7 @@ class ProductQuantityCard extends StatelessWidget {
               children: [
                 Text(
                   product.name ?? 'Unknown',
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: ColorPalette.gray900,

@@ -88,10 +88,10 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
             // Title field
             TextFormField(
               controller: _titleController,
-              style: GoogleFonts.anekBangla(),
+              style: GoogleFonts.notoSansBengali(),
               decoration: InputDecoration(
                 labelText: 'Title',
-                labelStyle: GoogleFonts.anekBangla(),
+                labelStyle: GoogleFonts.notoSansBengali(),
                 filled: true,
                 fillColor: ColorPalette.white,
                 border: OutlineInputBorder(
@@ -114,10 +114,10 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
             // Body field
             TextFormField(
               controller: _bodyController,
-              style: GoogleFonts.anekBangla(),
+              style: GoogleFonts.notoSansBengali(),
               decoration: InputDecoration(
                 labelText: 'Message',
-                labelStyle: GoogleFonts.anekBangla(),
+                labelStyle: GoogleFonts.notoSansBengali(),
                 filled: true,
                 fillColor: ColorPalette.white,
                 border: OutlineInputBorder(
@@ -142,10 +142,10 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
             // Target audience dropdown
             DropdownButtonFormField<String?>(
               value: _targetRole,
-              style: GoogleFonts.anekBangla(color: ColorPalette.slate800),
+              style: GoogleFonts.notoSansBengali(color: ColorPalette.slate800),
               decoration: InputDecoration(
                 labelText: 'Send To',
-                labelStyle: GoogleFonts.anekBangla(),
+                labelStyle: GoogleFonts.notoSansBengali(),
                 filled: true,
                 fillColor: ColorPalette.white,
                 border: OutlineInputBorder(
@@ -164,15 +164,15 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
               items: [
                 DropdownMenuItem(
                   value: null,
-                  child: Text('All Users', style: GoogleFonts.anekBangla()),
+                  child: Text('All Users', style: GoogleFonts.notoSansBengali()),
                 ),
                 DropdownMenuItem(
                   value: 'OWNER',
-                  child: Text('Owners Only', style: GoogleFonts.anekBangla()),
+                  child: Text('Owners Only', style: GoogleFonts.notoSansBengali()),
                 ),
                 DropdownMenuItem(
                   value: 'STAFF',
-                  child: Text('Staff Only', style: GoogleFonts.anekBangla()),
+                  child: Text('Staff Only', style: GoogleFonts.notoSansBengali()),
                 ),
               ],
               onChanged: (v) => setState(() => _targetRole = v),
@@ -203,7 +203,7 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
                     )
                   : Text(
                       'Send Announcement',
-                      style: GoogleFonts.anekBangla(
+                      style: GoogleFonts.notoSansBengali(
                         color: ColorPalette.white,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,

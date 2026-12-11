@@ -140,18 +140,18 @@ class _PrinterScreenState extends State<PrinterScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('প্রিন্টার সাহায্য',
-            style: GoogleFonts.anekBangla(fontWeight: FontWeight.w700)),
+            style: GoogleFonts.notoSansBengali(fontWeight: FontWeight.w700)),
         content: Text(
           '১. প্রিন্টার চালু করুন এবং ফোনের ব্লুটুথ সেটিংস থেকে পেয়ার করুন।\n'
           '২. "কাছাকাছি ডিভাইস" তালিকা থেকে প্রিন্টারটি যুক্ত করুন।\n'
           '৩. টেস্ট প্রিন্ট দিয়ে যাচাই করুন।\n'
           '৪. প্রিন্টারের কাগজের মাপ (৫৮ বা ৮০ মিমি) ঠিক করুন।',
-          style: GoogleFonts.anekBangla(height: 1.5),
+          style: GoogleFonts.notoSansBengali(height: 1.5),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('ঠিক আছে', style: GoogleFonts.anekBangla()),
+            child: Text('ঠিক আছে', style: GoogleFonts.notoSansBengali()),
           ),
         ],
       ),
@@ -195,7 +195,7 @@ class _PrinterScreenState extends State<PrinterScreen> {
               onPressed: _addPrinter,
               icon: const Icon(Icons.add),
               label: Text('প্রিন্টার যোগ করুন',
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                       fontSize: 16, fontWeight: FontWeight.w700)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: _accent,
@@ -252,7 +252,7 @@ class _PrinterScreenState extends State<PrinterScreen> {
                                 Text(device.name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.anekBangla(
+                                    style: GoogleFonts.notoSansBengali(
                                         fontSize: 17,
                                         fontWeight: FontWeight.w700,
                                         color: ColorPalette.gray900)),
@@ -264,7 +264,7 @@ class _PrinterScreenState extends State<PrinterScreen> {
                                           size: 14,
                                           color: ColorPalette.gray500),
                                       Text(' ব্লুটুথ • ${mm}mm',
-                                          style: GoogleFonts.anekBangla(
+                                          style: GoogleFonts.notoSansBengali(
                                               fontSize: 13,
                                               color: ColorPalette.gray500)),
                                     ],
@@ -325,7 +325,7 @@ class _PrinterScreenState extends State<PrinterScreen> {
           Expanded(
             child: Text(
               'কোনো প্রিন্টার সংযুক্ত নেই। নিচের তালিকা থেকে একটি প্রিন্টার যুক্ত করুন।',
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                   fontSize: 13, color: ColorPalette.gray600, height: 1.4),
             ),
           ),
@@ -341,7 +341,7 @@ class _PrinterScreenState extends State<PrinterScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('কাগজের মাপ',
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: ColorPalette.gray700)),
@@ -370,7 +370,7 @@ class _PrinterScreenState extends State<PrinterScreen> {
                           borderRadius: BorderRadius.circular(9),
                         ),
                         child: Text('${size}mm',
-                            style: GoogleFonts.anekBangla(
+                            style: GoogleFonts.notoSansBengali(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
                                 color: selected
@@ -406,7 +406,7 @@ class _PrinterScreenState extends State<PrinterScreen> {
           ),
           const SizedBox(height: 12),
           Text('রিসিপ্টের নিচের লেখা',
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: ColorPalette.gray700)),
@@ -415,11 +415,11 @@ class _PrinterScreenState extends State<PrinterScreen> {
             controller: _footerController,
             onChanged: _onFooterChanged,
             maxLength: 80,
-            style: GoogleFonts.anekBangla(fontSize: 15),
+            style: GoogleFonts.notoSansBengali(fontSize: 15),
             decoration: InputDecoration(
               counterText: '',
               hintText: PrinterSettings.defaultFooter,
-              hintStyle: GoogleFonts.anekBangla(color: ColorPalette.gray400),
+              hintStyle: GoogleFonts.notoSansBengali(color: ColorPalette.gray400),
               contentPadding:
                   const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               border: OutlineInputBorder(
@@ -453,7 +453,7 @@ class _PrinterScreenState extends State<PrinterScreen> {
             borderRadius: BorderRadius.circular(6),
           ),
           child: Text('${mm}mm',
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                   fontSize: 12, color: ColorPalette.gray600)),
         ),
         child: Container(
@@ -516,7 +516,7 @@ class _PrinterScreenState extends State<PrinterScreen> {
                 const SizedBox(width: 6),
                 Text('খোঁজা হচ্ছে…',
                     style:
-                        GoogleFonts.anekBangla(fontSize: 13, color: _accent)),
+                        GoogleFonts.notoSansBengali(fontSize: 13, color: _accent)),
               ],
             )
           : InkWell(
@@ -530,7 +530,7 @@ class _PrinterScreenState extends State<PrinterScreen> {
                     const Icon(Icons.refresh, size: 16, color: _accent),
                     const SizedBox(width: 4),
                     Text('আবার খুঁজুন',
-                        style: GoogleFonts.anekBangla(
+                        style: GoogleFonts.notoSansBengali(
                             fontSize: 13, color: _accent)),
                   ],
                 ),
@@ -546,7 +546,7 @@ class _PrinterScreenState extends State<PrinterScreen> {
                 _scanning
                     ? 'পেয়ার করা ডিভাইস খোঁজা হচ্ছে…'
                     : 'কোনো পেয়ার করা ডিভাইস পাওয়া যায়নি। ফোনের ব্লুটুথ সেটিংসে প্রিন্টার পেয়ার করুন।',
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                     fontSize: 13, color: ColorPalette.gray500, height: 1.4),
               ),
             );
@@ -598,7 +598,7 @@ class _SectionCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(title,
-                    style: GoogleFonts.anekBangla(
+                    style: GoogleFonts.notoSansBengali(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: ColorPalette.gray900)),
@@ -643,7 +643,7 @@ class _Badge extends StatelessWidget {
             const SizedBox(width: 5),
           ],
           Text(label,
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                   fontSize: 12, fontWeight: FontWeight.w600, color: color)),
         ],
       ),
@@ -680,7 +680,7 @@ class _OutlineButton extends StatelessWidget {
               )
             : Icon(icon, size: 20),
         label: Text(label,
-            style: GoogleFonts.anekBangla(
+            style: GoogleFonts.notoSansBengali(
                 fontSize: 15, fontWeight: FontWeight.w600)),
         style: OutlinedButton.styleFrom(
           foregroundColor: color,
@@ -719,13 +719,13 @@ class _SettingSwitch extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
-                      style: GoogleFonts.anekBangla(
+                      style: GoogleFonts.notoSansBengali(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: ColorPalette.gray900)),
                   const SizedBox(height: 2),
                   Text(subtitle,
-                      style: GoogleFonts.anekBangla(
+                      style: GoogleFonts.notoSansBengali(
                           fontSize: 12, color: ColorPalette.gray500)),
                 ],
               ),
@@ -780,7 +780,7 @@ class _DeviceRow extends StatelessWidget {
                 Text(device.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.anekBangla(
+                    style: GoogleFonts.notoSansBengali(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: ColorPalette.gray900)),
@@ -812,7 +812,7 @@ class _DeviceRow extends StatelessWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : Text('যুক্ত করুন',
-                        style: GoogleFonts.anekBangla(
+                        style: GoogleFonts.notoSansBengali(
                             fontSize: 14, fontWeight: FontWeight.w600)),
               ),
             ),

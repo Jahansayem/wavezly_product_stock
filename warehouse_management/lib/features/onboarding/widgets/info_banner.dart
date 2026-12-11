@@ -61,7 +61,6 @@ class InfoBanner extends StatelessWidget {
               text,
               style: TextStyle(
                 fontSize: 16,
-                fontFamily: 'Hind Siliguri',
                 fontWeight: FontWeight.w400,
                 color: isDark
                     ? (textColorDark ?? ColorPalette.gray200)

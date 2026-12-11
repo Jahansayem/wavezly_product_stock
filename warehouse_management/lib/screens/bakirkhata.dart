@@ -423,7 +423,7 @@ class _CustomersPageState extends State<CustomersPage> {
         backgroundColor: isDark ? ColorPalette.gray800 : Colors.white,
         title: Text(
           'কীভাবে ব্যবহার করবেন',
-          style: GoogleFonts.hindSiliguri(
+          style: GoogleFonts.notoSansBengali(
             fontWeight: FontWeight.w600,
             fontSize: 18,
             color: isDark ? ColorPalette.gray100 : ColorPalette.gray900,
@@ -471,7 +471,7 @@ class _CustomersPageState extends State<CustomersPage> {
             onPressed: () => Navigator.pop(context),
             child: Text(
               'বুঝেছি',
-              style: GoogleFonts.hindSiliguri(
+              style: GoogleFonts.notoSansBengali(
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -498,7 +498,7 @@ class _CustomersPageState extends State<CustomersPage> {
             children: [
               Text(
                 title,
-                style: GoogleFonts.hindSiliguri(
+                style: GoogleFonts.notoSansBengali(
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
                   color: isDark ? ColorPalette.gray200 : ColorPalette.gray900,
@@ -507,7 +507,7 @@ class _CustomersPageState extends State<CustomersPage> {
               const SizedBox(height: 4),
               Text(
                 description,
-                style: GoogleFonts.hindSiliguri(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 13,
                   color: isDark ? ColorPalette.gray400 : ColorPalette.gray600,
                 ),
@@ -537,7 +537,7 @@ class _CustomersPageState extends State<CustomersPage> {
             children: [
               Text(
                 'ফিল্টার ও সাজান',
-                style: GoogleFonts.hindSiliguri(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   color: isDark ? ColorPalette.gray100 : ColorPalette.gray900,
@@ -546,7 +546,7 @@ class _CustomersPageState extends State<CustomersPage> {
               const SizedBox(height: 20),
               Text(
                 'ফিল্টার',
-                style: GoogleFonts.hindSiliguri(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.5,
@@ -576,7 +576,7 @@ class _CustomersPageState extends State<CustomersPage> {
               const SizedBox(height: 24),
               Text(
                 'সাজান',
-                style: GoogleFonts.hindSiliguri(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.5,
@@ -606,7 +606,7 @@ class _CustomersPageState extends State<CustomersPage> {
                   ),
                   child: Text(
                     'প্রয়োগ করুন',
-                    style: GoogleFonts.hindSiliguri(
+                    style: GoogleFonts.notoSansBengali(
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
                     ),
@@ -644,7 +644,7 @@ class _CustomersPageState extends State<CustomersPage> {
         ),
         child: Text(
           label,
-          style: GoogleFonts.hindSiliguri(
+          style: GoogleFonts.notoSansBengali(
             fontSize: 13,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
             color: isSelected
@@ -683,7 +683,7 @@ class _CustomersPageState extends State<CustomersPage> {
             Expanded(
               child: Text(
                 label,
-                style: GoogleFonts.hindSiliguri(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 14,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                   color: isDark ? ColorPalette.gray200 : ColorPalette.gray900,
@@ -716,7 +716,7 @@ class _CustomersPageState extends State<CustomersPage> {
           SnackBar(
             content: Text(
               'কোনো লেনদেন পাওয়া যায়নি',
-              style: GoogleFonts.hindSiliguri(),
+              style: GoogleFonts.notoSansBengali(),
             ),
             backgroundColor: ColorPalette.bakirButtonBlue,
           ),
@@ -738,7 +738,7 @@ class _CustomersPageState extends State<CustomersPage> {
             children: [
               Text(
                 'বাকির ইতিহাস',
-                style: GoogleFonts.hindSiliguri(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   color: isDark ? ColorPalette.gray100 : ColorPalette.gray900,
@@ -747,7 +747,7 @@ class _CustomersPageState extends State<CustomersPage> {
               const SizedBox(height: 8),
               Text(
                 '${formatCount(transactions.length)} সাম্প্রতিক লেনদেন',
-                style: GoogleFonts.hindSiliguri(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 13,
                   color: isDark ? ColorPalette.gray400 : ColorPalette.gray600,
                 ),
@@ -825,7 +825,7 @@ class _CustomersPageState extends State<CustomersPage> {
                                 children: [
                                   Text(
                                     customerName,
-                                    style: GoogleFonts.hindSiliguri(
+                                    style: GoogleFonts.notoSansBengali(
                                       fontWeight: FontWeight.w600,
                                       fontSize: 14,
                                       color: isDark
@@ -836,7 +836,7 @@ class _CustomersPageState extends State<CustomersPage> {
                                   if (phone != null && phone.isNotEmpty)
                                     Text(
                                       phone,
-                                      style: GoogleFonts.hindSiliguri(
+                                      style: GoogleFonts.notoSansBengali(
                                         fontSize: 12,
                                         color: isDark
                                             ? ColorPalette.gray400
@@ -846,7 +846,7 @@ class _CustomersPageState extends State<CustomersPage> {
                                   if (note != null && note.isNotEmpty)
                                     Text(
                                       note,
-                                      style: GoogleFonts.hindSiliguri(
+                                      style: GoogleFonts.notoSansBengali(
                                         fontSize: 11,
                                         color: isDark
                                             ? ColorPalette.gray500
@@ -863,7 +863,7 @@ class _CustomersPageState extends State<CustomersPage> {
                               children: [
                                 Text(
                                   formatTaka(amount),
-                                  style: GoogleFonts.hindSiliguri(
+                                  style: GoogleFonts.notoSansBengali(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 14,
                                     color: color,
@@ -872,7 +872,7 @@ class _CustomersPageState extends State<CustomersPage> {
                                 if (createdAt != null)
                                   Text(
                                     NumberFormatter.formatBanglaDate(createdAt),
-                                    style: GoogleFonts.hindSiliguri(
+                                    style: GoogleFonts.notoSansBengali(
                                       fontSize: 11,
                                       color: isDark
                                           ? ColorPalette.gray500

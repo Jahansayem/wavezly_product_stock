@@ -122,7 +122,7 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                             children: [
                               Text(
                                 purchase.purchaseNumber ?? 'N/A',
-                                style: GoogleFonts.anekBangla(
+                                style: GoogleFonts.notoSansBengali(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w500,
                                   color: const Color(0xFF1F2937),
@@ -131,7 +131,7 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                               const SizedBox(height: 4),
                               RichText(
                                 text: TextSpan(
-                                  style: GoogleFonts.anekBangla(
+                                  style: GoogleFonts.notoSansBengali(
                                     fontSize: 14,
                                     color: const Color(0xFF6B7280),
                                   ),
@@ -139,7 +139,7 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                                     const TextSpan(text: 'মূল্য পরিশোধ পদ্ধতি: '),
                                     TextSpan(
                                       text: _getPaymentMethodBengali(purchase.paymentMethod),
-                                      style: GoogleFonts.anekBangla(
+                                      style: GoogleFonts.notoSansBengali(
                                         fontWeight: FontWeight.w500,
                                         color: const Color(0xFF1F2937),
                                       ),
@@ -150,7 +150,7 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                               const SizedBox(height: 2),
                               Text(
                                 _formatDate(purchase.purchaseDate),
-                                style: GoogleFonts.anekBangla(
+                                style: GoogleFonts.notoSansBengali(
                                   fontSize: 14,
                                   color: const Color(0xFF6B7280),
                                 ),
@@ -163,7 +163,7 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                           children: [
                             Text(
                               _formatBengaliAmount(purchase.totalAmount),
-                              style: GoogleFonts.anekBangla(
+                              style: GoogleFonts.notoSansBengali(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
                                 color: _getPaymentStatusColor(purchase.paymentStatus),
@@ -205,7 +205,7 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                         children: [
                           Text(
                             purchase.supplierName!,
-                            style: GoogleFonts.anekBangla(
+                            style: GoogleFonts.notoSansBengali(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                               color: const Color(0xFF1F2937),
@@ -223,7 +223,7 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                       children: [
                         Text(
                           'ক্রয় করা পণ্যের লিস্ট',
-                          style: GoogleFonts.anekBangla(
+                          style: GoogleFonts.notoSansBengali(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                             color: const Color(0xFF1F2937),
@@ -248,7 +248,7 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                             padding: const EdgeInsets.all(16),
                             child: Text(
                               'কোন পণ্য পাওয়া যায়নি',
-                              style: GoogleFonts.anekBangla(
+                              style: GoogleFonts.notoSansBengali(
                                 fontSize: 14,
                                 color: const Color(0xFF6B7280),
                               ),
@@ -307,7 +307,7 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                           children: [
                             Text(
                               'সর্বমোট',
-                              style: GoogleFonts.anekBangla(
+                              style: GoogleFonts.notoSansBengali(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
                                 color: const Color(0xFF1F2937),
@@ -315,7 +315,7 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                             ),
                             Text(
                               _formatBengaliAmount(purchase.totalAmount),
-                              style: GoogleFonts.anekBangla(
+                              style: GoogleFonts.notoSansBengali(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
                                 color: const Color(0xFF1F2937),
@@ -329,14 +329,14 @@ class _PurchaseDetailsScreenState extends State<PurchaseDetailsScreen> {
                           children: [
                             Text(
                               'পেমেন্ট অবস্থা',
-                              style: GoogleFonts.anekBangla(
+                              style: GoogleFonts.notoSansBengali(
                                 fontSize: 14,
                                 color: const Color(0xFF6B7280),
                               ),
                             ),
                             Text(
                               _getPaymentStatusBengali(purchase.paymentStatus),
-                              style: GoogleFonts.anekBangla(
+                              style: GoogleFonts.notoSansBengali(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
                                 color: _getPaymentStatusColor(purchase.paymentStatus),
@@ -434,14 +434,14 @@ class _KeyValueRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: GoogleFonts.anekBangla(
+          style: GoogleFonts.notoSansBengali(
             fontSize: 14,
             color: const Color(0xFF6B7280),
           ),
         ),
         Text(
           value,
-          style: GoogleFonts.anekBangla(
+          style: GoogleFonts.notoSansBengali(
             fontSize: 14,
             fontWeight: FontWeight.w500,
             color: valueColor ?? const Color(0xFF1F2937),
@@ -491,7 +491,7 @@ class _ProductRow extends StatelessWidget {
           Expanded(
             child: Text(
               name,
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
                 color: const Color(0xFF1F2937),
@@ -506,7 +506,7 @@ class _ProductRow extends StatelessWidget {
             ),
             child: Text(
               quantity,
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: const Color(0xFF6B7280),
@@ -519,7 +519,7 @@ class _ProductRow extends StatelessWidget {
             child: Text(
               price,
               textAlign: TextAlign.right,
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
                 color: const Color(0xFF1F2937),
@@ -576,7 +576,7 @@ class _ActionTile extends StatelessWidget {
               Text(
                 label,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                   color: const Color(0xFF1F2937),
@@ -629,7 +629,7 @@ class _FloatingLabelBox extends StatelessWidget {
             color: const Color(0xFFF3F4F6),
             child: Text(
               label,
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 14,
                 color: const Color(0xFF6B7280),
               ),

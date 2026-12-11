@@ -60,7 +60,7 @@ Widget _handle() => Center(
 
 Widget _title(String text) => Text(
       text,
-      style: GoogleFonts.anekBangla(
+      style: GoogleFonts.notoSansBengali(
         fontSize: 18,
         fontWeight: FontWeight.w700,
         color: ColorPalette.slate900,
@@ -70,7 +70,7 @@ Widget _title(String text) => Text(
 InputDecoration _decoration(String label, {Widget? suffix, Widget? prefix}) =>
     InputDecoration(
       labelText: label,
-      labelStyle: GoogleFonts.anekBangla(color: ColorPalette.slate600),
+      labelStyle: GoogleFonts.notoSansBengali(color: ColorPalette.slate600),
       isDense: true,
       suffixIcon: suffix,
       prefixIcon: prefix,
@@ -105,7 +105,7 @@ Widget _primaryButton(String label, VoidCallback? onPressed, {bool busy = false}
             )
           : Text(
               label,
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),
@@ -176,7 +176,7 @@ class _ClaimSheetState extends State<_ClaimSheet> {
                 if ((w.serial ?? '').isNotEmpty) 'SN: ${w.serial}',
                 if ((w.customerName ?? '').isNotEmpty) w.customerName!,
               ].join(' • '),
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 14,
                 color: ColorPalette.slate600,
               ),
@@ -185,7 +185,7 @@ class _ClaimSheetState extends State<_ClaimSheet> {
               const SizedBox(height: 12),
               Text(
                 s.warrantyPreviousClaims,
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: ColorPalette.slate900,
@@ -200,7 +200,7 @@ class _ClaimSheetState extends State<_ClaimSheet> {
                 ),
                 child: Text(
                   previous,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 13,
                     color: ColorPalette.slate600,
                   ),
@@ -214,7 +214,7 @@ class _ClaimSheetState extends State<_ClaimSheet> {
               maxLines: 4,
               minLines: 3,
               onChanged: (_) => setState(() {}),
-              style: GoogleFonts.anekBangla(fontSize: 15),
+              style: GoogleFonts.notoSansBengali(fontSize: 15),
               decoration: _decoration(s.warrantyClaimNoteHint),
             ),
             const SizedBox(height: 16),
@@ -361,7 +361,7 @@ class _WarrantyFormSheetState extends State<_WarrantyFormSheet> {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
-    final style = GoogleFonts.anekBangla(fontSize: 15);
+    final style = GoogleFonts.notoSansBengali(fontSize: 15);
     const gap = SizedBox(height: 12);
     return Padding(
       padding: EdgeInsets.only(
@@ -502,7 +502,7 @@ class _ProductPickerSheetState extends State<_ProductPickerSheet> {
               child: TextField(
                 onChanged: (v) =>
                     setState(() => _query = v.trim().toLowerCase()),
-                style: GoogleFonts.anekBangla(fontSize: 14),
+                style: GoogleFonts.notoSansBengali(fontSize: 14),
                 decoration: _decoration(
                   s.searchByProductName,
                   prefix: const Icon(Icons.search, size: 20),
@@ -541,7 +541,7 @@ class _ProductPickerSheetState extends State<_ProductPickerSheet> {
                       final p = products[i];
                       return ListTile(
                         title: Text(p.name ?? '',
-                            style: GoogleFonts.anekBangla(fontSize: 15)),
+                            style: GoogleFonts.notoSansBengali(fontSize: 15)),
                         trailing: p.hasWarranty
                             ? const Icon(Icons.verified,
                                 size: 18, color: ColorPalette.fuchsia600)

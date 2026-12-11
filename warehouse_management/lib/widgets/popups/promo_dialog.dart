@@ -101,7 +101,7 @@ class PromoDialog extends StatelessWidget {
                       Text(
                         promo.title,
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.hindSiliguri(
+                        style: GoogleFonts.notoSansBengali(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
                           color: AppTheme.textPrimary,
@@ -113,7 +113,7 @@ class PromoDialog extends StatelessWidget {
                         Text(
                           promo.body,
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.hindSiliguri(
+                          style: GoogleFonts.notoSansBengali(
                             fontSize: 16,
                             color: ColorPalette.gray600,
                             height: 1.4,

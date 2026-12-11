@@ -12,22 +12,22 @@ Future<bool> confirmMoveToRecycleBin(
     builder: (ctx) => AlertDialog(
       title: Text(
         'মুছে ফেলবেন?',
-        style: GoogleFonts.anekBangla(fontWeight: FontWeight.w700),
+        style: GoogleFonts.notoSansBengali(fontWeight: FontWeight.w700),
       ),
       content: Text(
         '$what রিসাইকেল বিনে যাবে, ৩০ দিনের মধ্যে ফিরিয়ে আনা যাবে।',
-        style: GoogleFonts.anekBangla(),
+        style: GoogleFonts.notoSansBengali(),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: Text('না', style: GoogleFonts.anekBangla()),
+          child: Text('না', style: GoogleFonts.notoSansBengali()),
         ),
         TextButton(
           onPressed: () => Navigator.pop(ctx, true),
           child: Text(
             'মুছে ফেলুন',
-            style: GoogleFonts.anekBangla(
+            style: GoogleFonts.notoSansBengali(
               color: const Color(0xFFDC2626),
               fontWeight: FontWeight.w700,
             ),

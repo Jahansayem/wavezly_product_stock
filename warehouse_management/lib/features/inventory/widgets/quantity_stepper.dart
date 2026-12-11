@@ -70,7 +70,7 @@ class QuantityStepper extends StatelessWidget {
             child: Center(
               child: Text(
                 '$quantity',
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: ColorPalette.tealAccent,

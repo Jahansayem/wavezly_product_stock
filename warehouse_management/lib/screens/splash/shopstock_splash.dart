@@ -69,7 +69,7 @@ class _ShopStockSplashState extends State<ShopStockSplash> {
             // "হালখাতা" text
             Text(
               'হালখাতা',
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 44,
                 fontWeight: FontWeight.w800,
                 color: ColorPalette.gray900,
@@ -82,7 +82,7 @@ class _ShopStockSplashState extends State<ShopStockSplash> {
             // Bangla tagline
             Text(
               'ব্যাবসা সামলান সহজেই',
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 24,
                 fontWeight: FontWeight.w700,
                 color: ColorPalette.gray900,

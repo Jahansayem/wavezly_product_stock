@@ -138,7 +138,7 @@ class _SmsPackScreenState extends State<SmsPackScreen> {
                         Text(
                           s.smsHistoryLoadFailed,
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.anekBangla(
+                          style: GoogleFonts.notoSansBengali(
                             color: _onSurfaceVariant,
                           ),
                         ),
@@ -178,7 +178,7 @@ class _SmsPackScreenState extends State<SmsPackScreen> {
                 _selected == null
                     ? s.buySms
                     : '${s.buySms} • ${formatTaka(_selected!.priceBdt)}',
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
@@ -217,14 +217,14 @@ class _PendingBanner extends StatelessWidget {
               children: [
                 Text(
                   s.pendingRequest,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontWeight: FontWeight.w700,
                     color: _onSurface,
                   ),
                 ),
                 Text(
                   '${request.packTitleBn} • ${formatTaka(request.amountBdt)} • TrxID ${request.transactionId}',
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 13,
                     color: _onSurfaceVariant,
                   ),
@@ -282,7 +282,7 @@ class _PackTile extends StatelessWidget {
                   children: [
                     Text(
                       pack.titleBn,
-                      style: GoogleFonts.anekBangla(
+                      style: GoogleFonts.notoSansBengali(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: _onSurface,
@@ -290,7 +290,7 @@ class _PackTile extends StatelessWidget {
                     ),
                     Text(
                       'প্রতি এসএমএস ${formatTaka(perSms)}',
-                      style: GoogleFonts.anekBangla(
+                      style: GoogleFonts.notoSansBengali(
                         fontSize: 12,
                         color: _onSurfaceVariant,
                       ),
@@ -300,7 +300,7 @@ class _PackTile extends StatelessWidget {
               ),
               Text(
                 formatTaka(pack.priceBdt),
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: _onSurface,

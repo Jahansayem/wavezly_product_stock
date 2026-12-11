@@ -131,7 +131,7 @@ class _RecycleBinScreenState extends State<RecycleBinScreen>
       builder: (ctx) => AlertDialog(
         title: Text(
           'স্থায়ীভাবে মুছবেন?',
-          style: GoogleFonts.hindSiliguri(fontWeight: FontWeight.w700),
+          style: GoogleFonts.notoSansBengali(fontWeight: FontWeight.w700),
         ),
         content: Text(
           item.entity == RecycleEntity.customer

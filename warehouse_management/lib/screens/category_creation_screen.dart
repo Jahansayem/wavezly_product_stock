@@ -99,7 +99,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
           SnackBar(
             content: Text(
               'নতুন খাত সফলভাবে তৈরি হয়েছে',
-              style: GoogleFonts.anekBangla(),
+              style: GoogleFonts.notoSansBengali(),
             ),
             backgroundColor: ColorPalette.green600,
           ),
@@ -112,7 +112,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
           SnackBar(
             content: Text(
               'সংরক্ষণ করতে সমস্যা হয়েছে: $e',
-              style: GoogleFonts.anekBangla(),
+              style: GoogleFonts.notoSansBengali(),
             ),
             backgroundColor: ColorPalette.red500,
           ),
@@ -148,21 +148,21 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('ক্যাটাগরি মুছবেন?', style: GoogleFonts.anekBangla()),
+        title: Text('ক্যাটাগরি মুছবেন?', style: GoogleFonts.notoSansBengali()),
         content: Text(
           '"$name" ক্যাটাগরি মুছে যাবে। এই ক্যাটাগরির প্রোডাক্টগুলো মুছবে না।',
-          style: GoogleFonts.anekBangla(),
+          style: GoogleFonts.notoSansBengali(),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text('না', style: GoogleFonts.anekBangla()),
+            child: Text('না', style: GoogleFonts.notoSansBengali()),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(
               'মুছুন',
-              style: GoogleFonts.anekBangla(color: ColorPalette.red600),
+              style: GoogleFonts.notoSansBengali(color: ColorPalette.red600),
             ),
           ),
         ],
@@ -179,7 +179,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
   void _showSnack(String message, Color color) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message, style: GoogleFonts.anekBangla()),
+        content: Text(message, style: GoogleFonts.notoSansBengali()),
         backgroundColor: color,
       ),
     );
@@ -195,7 +195,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
           children: [
             Text(
               'আপনার ক্যাটাগরি (${groups.length})',
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: ColorPalette.gray700,
@@ -218,7 +218,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
                 ),
                 child: Text(
                   'এখনো কোনো ক্যাটাগরি নেই',
-                  style: GoogleFonts.anekBangla(color: ColorPalette.gray500),
+                  style: GoogleFonts.notoSansBengali(color: ColorPalette.gray500),
                 ),
               )
             else
@@ -240,7 +240,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
                         ),
                         title: Text(
                           groups[i],
-                          style: GoogleFonts.anekBangla(fontSize: 15),
+                          style: GoogleFonts.notoSansBengali(fontSize: 15),
                         ),
                         trailing: IconButton(
                           tooltip: 'মুছুন',
@@ -362,7 +362,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
                             _nameBengaliController.text.isEmpty
                                 ? 'খাতের নাম'
                                 : _nameBengaliController.text,
-                            style: GoogleFonts.anekBangla(
+                            style: GoogleFonts.notoSansBengali(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
                             ),
@@ -370,7 +370,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
                           if (_descriptionBengaliController.text.isNotEmpty)
                             Text(
                               _descriptionBengaliController.text,
-                              style: GoogleFonts.anekBangla(
+                              style: GoogleFonts.notoSansBengali(
                                 fontSize: 12,
                                 color: ColorPalette.gray500,
                               ),
@@ -389,7 +389,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
               // Name field
               Text(
                 _isProduct ? 'নতুন ক্যাটাগরির নাম *' : 'খাতের নাম *',
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: ColorPalette.gray700,
@@ -398,13 +398,13 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
               const SizedBox(height: 8),
               TextFormField(
                 controller: _nameBengaliController,
-                style: GoogleFonts.anekBangla(fontSize: 16),
+                style: GoogleFonts.notoSansBengali(fontSize: 16),
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: Colors.white,
                   hintText: _isProduct ? 'যেমন: মুদি, কসমেটিকস' : 'যেমন: অফিস খরচ',
-                  hintStyle: GoogleFonts.anekBangla(color: ColorPalette.gray400),
+                  hintStyle: GoogleFonts.notoSansBengali(color: ColorPalette.gray400),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide(color: ColorPalette.gray200),
@@ -431,7 +431,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
               // Description field
               Text(
                 'বিবরণ (ঐচ্ছিক)',
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: ColorPalette.gray700,
@@ -441,13 +441,13 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
               TextFormField(
                 controller: _descriptionBengaliController,
                 maxLines: 2,
-                style: GoogleFonts.anekBangla(fontSize: 16),
+                style: GoogleFonts.notoSansBengali(fontSize: 16),
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: Colors.white,
                   hintText: 'খাতের বিস্তারিত...',
-                  hintStyle: GoogleFonts.anekBangla(color: ColorPalette.gray400),
+                  hintStyle: GoogleFonts.notoSansBengali(color: ColorPalette.gray400),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide(color: ColorPalette.gray200),
@@ -467,7 +467,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
               // Icon picker
               Text(
                 'আইকন নির্বাচন করুন',
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: ColorPalette.gray700,
@@ -521,7 +521,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
               // Color picker
               Text(
                 'রং নির্বাচন করুন',
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: ColorPalette.gray700,
@@ -571,7 +571,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
                             const SizedBox(height: 4),
                             Text(
                               pair['name']!,
-                              style: GoogleFonts.anekBangla(
+                              style: GoogleFonts.notoSansBengali(
                                 fontSize: 10,
                                 color: _getColorFromName(pair['icon']!),
                               ),
@@ -609,7 +609,7 @@ class _CategoryCreationScreenState extends State<CategoryCreationScreen> {
                       )
                     : Text(
                         _isProduct ? 'ক্যাটাগরি যোগ করুন' : 'সংরক্ষণ করুন',
-                        style: GoogleFonts.anekBangla(
+                        style: GoogleFonts.notoSansBengali(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),

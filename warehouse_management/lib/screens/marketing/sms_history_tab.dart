@@ -121,7 +121,7 @@ class SmsHistoryTabState extends State<SmsHistoryTab>
               child: Text(
                 _failed ? s.smsHistoryLoadFailed : s.noSmsHistory,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 15,
                   color: _onSurfaceVariant,
                 ),
@@ -192,7 +192,7 @@ class _LogCard extends StatelessWidget {
                       : '$name (${NumberFormatter.englishToBengali(entry.phone)})',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: _onSurface,
@@ -207,7 +207,7 @@ class _LogCard extends StatelessWidget {
             entry.message,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.anekBangla(
+            style: GoogleFonts.notoSansBengali(
               fontSize: 13,
               color: _onSurfaceVariant,
             ),
@@ -216,7 +216,7 @@ class _LogCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               entry.error!,
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 12,
                 color: ColorPalette.red600,
               ),
@@ -225,7 +225,7 @@ class _LogCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             '$time • ${formatCount(entry.segments, unit: s.smsUnit)}',
-            style: GoogleFonts.anekBangla(
+            style: GoogleFonts.notoSansBengali(
               fontSize: 12,
               color: ColorPalette.slate500,
             ),
@@ -252,7 +252,7 @@ class _StatusPill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: GoogleFonts.anekBangla(
+        style: GoogleFonts.notoSansBengali(
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: sent ? ColorPalette.green600 : ColorPalette.red600,

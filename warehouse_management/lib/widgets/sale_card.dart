@@ -84,7 +84,7 @@ class SaleCard extends StatelessWidget {
                           // Customer name
                           Text(
                             sale.customerName ?? 'ওয়াক-ইন গ্রাহক',
-                            style: GoogleFonts.anekBangla(
+                            style: GoogleFonts.notoSansBengali(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                               color: ColorPalette.gray800,
@@ -99,7 +99,7 @@ class SaleCard extends StatelessWidget {
                               padding: const EdgeInsets.only(top: 2),
                               child: Text(
                                 sale.customerPhone!,
-                                style: GoogleFonts.anekBangla(
+                                style: GoogleFonts.notoSansBengali(
                                   fontSize: 12,
                                   color: ColorPalette.gray500,
                                 ),
@@ -114,7 +114,7 @@ class SaleCard extends StatelessWidget {
                               padding: const EdgeInsets.only(top: 2),
                               child: Text(
                                 sale.notes!,
-                                style: GoogleFonts.anekBangla(
+                                style: GoogleFonts.notoSansBengali(
                                   fontSize: 12,
                                   color: ColorPalette.gray500,
                                 ),
@@ -135,7 +135,7 @@ class SaleCard extends StatelessWidget {
                         // Amount in Bengali
                         Text(
                           formatTaka(sale.totalAmount ?? 0.0),
-                          style: GoogleFonts.anekBangla(
+                          style: GoogleFonts.notoSansBengali(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                             color: ColorPalette.gray900,
@@ -173,7 +173,7 @@ class SaleCard extends StatelessWidget {
                         const SizedBox(width: 4),
                         Text(
                           DateFormat('yyyy-MM-dd').format(sale.saleDate ?? sale.createdAt ?? DateTime.now()),
-                          style: GoogleFonts.anekBangla(
+                          style: GoogleFonts.notoSansBengali(
                             fontSize: 12,
                             color: ColorPalette.gray500,
                           ),
@@ -187,7 +187,7 @@ class SaleCard extends StatelessWidget {
                         const SizedBox(width: 4),
                         Text(
                           DateFormat('HH:mm:ss').format(sale.saleDate ?? sale.createdAt ?? DateTime.now()),
-                          style: GoogleFonts.anekBangla(
+                          style: GoogleFonts.notoSansBengali(
                             fontSize: 12,
                             color: ColorPalette.gray500,
                           ),
@@ -211,7 +211,7 @@ class SaleCard extends StatelessWidget {
                               const SizedBox(width: 4),
                               Text(
                                 'প্রিন্ট',
-                                style: GoogleFonts.anekBangla(
+                                style: GoogleFonts.notoSansBengali(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   color: ColorPalette.blue600,
@@ -224,7 +224,7 @@ class SaleCard extends StatelessWidget {
                     else
                       Text(
                         DateFormat('dd-MMM-yyyy HH:mm').format(sale.saleDate ?? sale.createdAt ?? DateTime.now()),
-                        style: GoogleFonts.anekBangla(
+                        style: GoogleFonts.notoSansBengali(
                           fontSize: 12,
                           color: ColorPalette.gray500,
                         ),

@@ -422,7 +422,7 @@ TextStyle _body({
   FontWeight weight = FontWeight.w500,
   Color color = ColorPalette.gray700,
 }) {
-  return GoogleFonts.hindSiliguri(
+  return GoogleFonts.notoSansBengali(
     fontSize: fontSize,
     fontWeight: weight,
     color: color,

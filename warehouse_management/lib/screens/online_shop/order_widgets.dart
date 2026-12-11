@@ -22,20 +22,20 @@ Future<String?> showCancelOrderDialog(BuildContext context, OnlineOrder order) {
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text('অর্ডার বাতিল করবেন?',
-          style: GoogleFonts.anekBangla(fontWeight: FontWeight.w700)),
+          style: GoogleFonts.notoSansBengali(fontWeight: FontWeight.w700)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('#${order.orderNumber} · ${order.customerName}',
-              style: GoogleFonts.anekBangla(color: ColorPalette.gray600)),
+              style: GoogleFonts.notoSansBengali(color: ColorPalette.gray600)),
           const SizedBox(height: 12),
           TextField(
             controller: controller,
             maxLength: 200,
             decoration: InputDecoration(
               labelText: 'কারণ (ঐচ্ছিক)',
-              labelStyle: GoogleFonts.anekBangla(),
+              labelStyle: GoogleFonts.notoSansBengali(),
               border: const OutlineInputBorder(),
             ),
           ),
@@ -44,12 +44,12 @@ Future<String?> showCancelOrderDialog(BuildContext context, OnlineOrder order) {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx),
-          child: Text('না', style: GoogleFonts.anekBangla()),
+          child: Text('না', style: GoogleFonts.notoSansBengali()),
         ),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: ColorPalette.red600),
           onPressed: () => Navigator.pop(ctx, controller.text),
-          child: Text('বাতিল করুন', style: GoogleFonts.anekBangla()),
+          child: Text('বাতিল করুন', style: GoogleFonts.notoSansBengali()),
         ),
       ],
     ),
@@ -83,7 +83,7 @@ class _Pill extends StatelessWidget {
           const SizedBox(width: 4),
         ],
         Text(label,
-            style: GoogleFonts.anekBangla(
+            style: GoogleFonts.notoSansBengali(
                 fontSize: 12, fontWeight: FontWeight.w600, color: foreground)),
       ]),
     );
@@ -165,7 +165,7 @@ class OrderInfoRow extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Text(text,
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: bold ? 16 : 14,
                 fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
                 color: bold ? ColorPalette.gray900 : ColorPalette.gray700,
@@ -210,7 +210,7 @@ class OrderActionButtons extends StatelessWidget {
             shape: shape,
           ),
           child: Text('বাতিল',
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                   fontSize: 15, fontWeight: FontWeight.w700)),
         ),
       ),
@@ -232,7 +232,7 @@ class OrderActionButtons extends StatelessWidget {
                       strokeWidth: 2, color: Colors.white),
                 )
               : Text(primaryLabel,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                       fontSize: 15, fontWeight: FontWeight.w700)),
         ),
       ),

@@ -240,7 +240,6 @@ class _BusinessTypeScreenState extends State<BusinessTypeScreen> {
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
-                            fontFamily: 'Hind Siliguri',
                             color: isDark
                                 ? Colors.white
                                 : ColorPalette.gray900,

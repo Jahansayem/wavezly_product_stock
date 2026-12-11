@@ -106,7 +106,7 @@ class _RecipientPickerSheetState extends State<_RecipientPickerSheet> {
                 Expanded(
                   child: Text(
                     widget.title,
-                    style: GoogleFonts.anekBangla(
+                    style: GoogleFonts.notoSansBengali(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: _onSurface,
@@ -126,7 +126,7 @@ class _RecipientPickerSheetState extends State<_RecipientPickerSheet> {
                       allVisibleSelected
                           ? s.cancel
                           : '${s.selectAll} (${NumberFormatter.formatIntToBengali(visible.length)})',
-                      style: GoogleFonts.anekBangla(
+                      style: GoogleFonts.notoSansBengali(
                         fontWeight: FontWeight.w600,
                         color: _primary,
                       ),
@@ -157,7 +157,7 @@ class _RecipientPickerSheetState extends State<_RecipientPickerSheet> {
                 ? Center(
                     child: Text(
                       s.noContactsWithPhone,
-                      style: GoogleFonts.anekBangla(color: _onSurfaceVariant),
+                      style: GoogleFonts.notoSansBengali(color: _onSurfaceVariant),
                     ),
                   )
                 : ListView.builder(
@@ -177,21 +177,21 @@ class _RecipientPickerSheetState extends State<_RecipientPickerSheet> {
                         }),
                         title: Text(
                           c.label,
-                          style: GoogleFonts.anekBangla(
+                          style: GoogleFonts.notoSansBengali(
                             fontWeight: FontWeight.w600,
                             color: _onSurface,
                           ),
                         ),
                         subtitle: Text(
                           NumberFormatter.englishToBengali(c.phone),
-                          style: GoogleFonts.anekBangla(
+                          style: GoogleFonts.notoSansBengali(
                             color: _onSurfaceVariant,
                           ),
                         ),
                         secondary: widget.showDue && due > 0
                             ? Text(
                                 formatTaka(due),
-                                style: GoogleFonts.anekBangla(
+                                style: GoogleFonts.notoSansBengali(
                                   fontWeight: FontWeight.w600,
                                   color: _dueColor,
                                 ),
@@ -221,7 +221,7 @@ class _RecipientPickerSheetState extends State<_RecipientPickerSheet> {
                 ),
                 child: Text(
                   '${s.done} (${NumberFormatter.formatIntToBengali(_selected.length)})',
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),

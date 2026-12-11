@@ -475,7 +475,6 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                                               fontSize: 14,
                                               color: AppTheme.textPrimary,
                                               height: 1.5,
-                                              fontFamily: 'HindSiliguri',
                                             ),
                                             children: [
                                               const TextSpan(text: 'আপনার '),
@@ -564,7 +563,6 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                                           decoration: TextDecoration.underline,
                                           decorationStyle:
                                               TextDecorationStyle.dotted,
-                                          fontFamily: 'HindSiliguri',
                                         ),
                                       ),
                                     ),

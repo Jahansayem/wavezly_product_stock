@@ -243,7 +243,7 @@ class _SellingCheckoutScreenState extends State<SellingCheckoutScreen> {
                 ),
                 Text(
                   formatTaka(item.totalPrice),
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: ColorPalette.gray900,
@@ -266,7 +266,7 @@ class _SellingCheckoutScreenState extends State<SellingCheckoutScreen> {
               ),
               Text(
                 formatTaka(widget.totalAmount),
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: ColorPalette.tealAccent,

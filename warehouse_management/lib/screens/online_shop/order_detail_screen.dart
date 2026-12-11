@@ -99,7 +99,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   ? const CircularProgressIndicator(color: ColorPalette.blue600)
                   : Text('অর্ডারটি পাওয়া যায়নি',
                       style:
-                          GoogleFonts.anekBangla(color: ColorPalette.gray600)),
+                          GoogleFonts.notoSansBengali(color: ColorPalette.gray600)),
             )
           : RefreshIndicator(
               color: ColorPalette.blue600,
@@ -134,7 +134,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: ColorPalette.gray800)),
@@ -177,7 +177,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   Widget _itemsCard(OnlineOrder o) {
     TextStyle s(
             [FontWeight w = FontWeight.w500, Color c = ColorPalette.gray700]) =>
-        GoogleFonts.anekBangla(fontSize: 14, fontWeight: w, color: c);
+        GoogleFonts.notoSansBengali(fontSize: 14, fontWeight: w, color: c);
     Widget line(String label, double amount, {bool total = false}) => Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Row(children: [
@@ -238,7 +238,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 '${count(o.priorCancelledCount)}টি বাতিল।'
                 '${risk == FraudRisk.low ? '' : ' সাবধানে কনফার্ম করুন।'}',
         style:
-            GoogleFonts.anekBangla(fontSize: 13, color: ColorPalette.gray600),
+            GoogleFonts.notoSansBengali(fontSize: 13, color: ColorPalette.gray600),
       ),
       if (o.saleId != null) ...[
         const SizedBox(height: 8),
@@ -248,7 +248,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           const SizedBox(width: 6),
           Expanded(
             child: Text('বেচা খাতায় বিক্রি হিসেবে যোগ হয়েছে',
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                     fontSize: 13, color: ColorPalette.green600)),
           ),
         ]),
@@ -375,7 +375,7 @@ class _TimelineStep extends StatelessWidget {
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: done
@@ -386,11 +386,11 @@ class _TimelineStep extends StatelessWidget {
                   )),
               if (time != null)
                 Text(time!,
-                    style: GoogleFonts.anekBangla(
+                    style: GoogleFonts.notoSansBengali(
                         fontSize: 12, color: ColorPalette.gray500)),
               if ((note ?? '').isNotEmpty)
                 Text('কারণ: $note',
-                    style: GoogleFonts.anekBangla(
+                    style: GoogleFonts.notoSansBengali(
                         fontSize: 12, color: ColorPalette.gray600)),
             ]),
           ),

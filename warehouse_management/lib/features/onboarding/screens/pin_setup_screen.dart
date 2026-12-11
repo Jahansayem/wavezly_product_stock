@@ -265,7 +265,6 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
                                       '৫-ডিজিট পিন',
                                       style: TextStyle(
                                         fontSize: 14,
-                                        fontFamily: 'Hind Siliguri',
                                         color: ColorPalette.gray500,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -281,7 +280,6 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
                                       'পিন নিশ্চিত করুন',
                                       style: TextStyle(
                                         fontSize: 14,
-                                        fontFamily: 'Hind Siliguri',
                                         color: ColorPalette.gray500,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -299,7 +297,6 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
                                           _errorMessage ?? '',
                                           style: const TextStyle(
                                             fontSize: 12,
-                                            fontFamily: 'Hind Siliguri',
                                             color: ColorPalette.red500,
                                             fontWeight: FontWeight.w400,
                                           ),
@@ -313,7 +310,6 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
                                           'পিন মনে রাখুন, পরবর্তীতে লগ-ইন করতে প্রয়োজন হবে।',
                                           style: TextStyle(
                                             fontSize: 12,
-                                            fontFamily: 'Hind Siliguri',
                                             color: ColorPalette.gray500,
                                             fontWeight: FontWeight.w400,
                                           ),

@@ -27,7 +27,7 @@ class SearchFilterBar extends StatelessWidget {
               controller: searchController,
               decoration: InputDecoration(
                 hintText: 'পণ্য খুঁজুন...',
-                hintStyle: GoogleFonts.anekBangla(
+                hintStyle: GoogleFonts.notoSansBengali(
                   fontSize: 16,
                   color: ColorPalette.gray400,
                 ),

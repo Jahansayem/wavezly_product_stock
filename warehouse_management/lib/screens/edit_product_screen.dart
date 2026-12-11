@@ -67,7 +67,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
           SnackBar(
             content: Text(
               'পণ্য সফলভাবে আপডেট হয়েছে',
-              style: GoogleFonts.anekBangla(),
+              style: GoogleFonts.notoSansBengali(),
             ),
             backgroundColor: ColorPalette.tealAccent,
             behavior: SnackBarBehavior.floating,
@@ -87,7 +87,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
           SnackBar(
             content: Text(
               'পণ্য আপডেট করতে ব্যর্থ হয়েছে',
-              style: GoogleFonts.anekBangla(),
+              style: GoogleFonts.notoSansBengali(),
             ),
             backgroundColor: const Color(0xFFEF4444),
             behavior: SnackBarBehavior.floating,
@@ -141,15 +141,15 @@ class _EditProductScreenState extends State<EditProductScreen> {
               showDialog(
                 context: context,
                 builder: (context) => AlertDialog(
-                  title: Text('সাহায্য', style: GoogleFonts.anekBangla()),
+                  title: Text('সাহায্য', style: GoogleFonts.notoSansBengali()),
                   content: Text(
                     'পণ্যের তথ্য পরিবর্তন করুন এবং "আপডেট করুন" বাটনে ক্লিক করুন।',
-                    style: GoogleFonts.anekBangla(),
+                    style: GoogleFonts.notoSansBengali(),
                   ),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: Text('বুঝেছি', style: GoogleFonts.anekBangla()),
+                      child: Text('বুঝেছি', style: GoogleFonts.notoSansBengali()),
                     ),
                   ],
                 ),

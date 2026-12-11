@@ -219,10 +219,10 @@ class _OrderListScreenState extends State<OrderListScreen>
                 controller: _search,
                 autofocus: true,
                 onChanged: (_) => setState(() {}),
-                style: GoogleFonts.anekBangla(fontSize: 16),
+                style: GoogleFonts.notoSansBengali(fontSize: 16),
                 decoration: InputDecoration(
                   hintText: 'নাম, ফোন বা অর্ডার নম্বর',
-                  hintStyle: GoogleFonts.anekBangla(color: Colors.black45),
+                  hintStyle: GoogleFonts.notoSansBengali(color: Colors.black45),
                   border: InputBorder.none,
                 ),
               )
@@ -253,9 +253,9 @@ class _OrderListScreenState extends State<OrderListScreen>
               unselectedLabelColor: ColorPalette.gray700,
               indicatorColor: ColorPalette.blue600,
               indicatorWeight: 3,
-              labelStyle: GoogleFonts.anekBangla(
+              labelStyle: GoogleFonts.notoSansBengali(
                   fontSize: 15, fontWeight: FontWeight.w700),
-              unselectedLabelStyle: GoogleFonts.anekBangla(
+              unselectedLabelStyle: GoogleFonts.notoSansBengali(
                   fontSize: 15, fontWeight: FontWeight.w600),
               tabs: [
                 for (final s in _tabs)
@@ -275,7 +275,7 @@ class _OrderListScreenState extends State<OrderListScreen>
               color: const Color(0xFFFEE2E2),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Text(_error!,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                       fontSize: 13, color: ColorPalette.red600)),
             ),
           Expanded(child: _list()),
@@ -307,7 +307,7 @@ class _OrderListScreenState extends State<OrderListScreen>
                 const SizedBox(width: 4),
               ],
               Text(label,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color:
@@ -351,7 +351,7 @@ class _OrderListScreenState extends State<OrderListScreen>
               const SizedBox(height: 12),
               Center(
                 child: Text('এই সময়ে কোনো ${_status.label} অর্ডার নেই',
-                    style: GoogleFonts.anekBangla(
+                    style: GoogleFonts.notoSansBengali(
                         fontSize: 15, color: ColorPalette.gray500)),
               ),
             ])
@@ -415,13 +415,13 @@ class _OrderCard extends StatelessWidget {
               Row(children: [
                 Expanded(
                   child: Text('#${o.orderNumber}',
-                      style: GoogleFonts.anekBangla(
+                      style: GoogleFonts.notoSansBengali(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                           color: ColorPalette.gray900)),
                 ),
                 Text(relativeTimeBn(o.createdAt),
-                    style: GoogleFonts.anekBangla(
+                    style: GoogleFonts.notoSansBengali(
                         fontSize: 12, color: ColorPalette.gray600)),
               ]),
               const SizedBox(height: 8),
@@ -440,11 +440,11 @@ class _OrderCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                       '${formatCount(o.itemCount)} পণ্য',
-                      style: GoogleFonts.anekBangla(
+                      style: GoogleFonts.notoSansBengali(
                           fontSize: 14, color: ColorPalette.gray700)),
                 ),
                 Text(formatTaka(o.total),
-                    style: GoogleFonts.anekBangla(
+                    style: GoogleFonts.notoSansBengali(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: ColorPalette.blue600)),

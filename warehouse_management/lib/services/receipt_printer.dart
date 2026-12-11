@@ -404,7 +404,7 @@ class ReceiptPrinter {
       return;
     }
     messenger.showSnackBar(SnackBar(
-      content: Text('প্রিন্টার সংযুক্ত নেই', style: GoogleFonts.anekBangla()),
+      content: Text('প্রিন্টার সংযুক্ত নেই', style: GoogleFonts.notoSansBengali()),
       action: SnackBarAction(
         label: 'সেটআপ',
         onPressed: () => MyApp.navigatorKey.currentState?.push(

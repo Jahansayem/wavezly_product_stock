@@ -180,7 +180,7 @@ class _ContactsScreenState extends State<ContactsScreen>
       SnackBar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: _due,
-        content: Text(text, style: GoogleFonts.anekBangla(color: Colors.white)),
+        content: Text(text, style: GoogleFonts.notoSansBengali(color: Colors.white)),
       ),
     );
   }

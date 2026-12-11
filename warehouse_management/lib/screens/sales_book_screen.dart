@@ -92,7 +92,7 @@ class _SalesBookScreenState extends State<SalesBookScreen> {
       builder: (ctx) => SafeArea(
         child: ListTile(
           leading: const Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
-          title: Text('মুছুন', style: GoogleFonts.anekBangla()),
+          title: Text('মুছুন', style: GoogleFonts.notoSansBengali()),
           onTap: () => Navigator.pop(ctx, 'delete'),
         ),
       ),
@@ -260,21 +260,21 @@ class _SalesBookScreenState extends State<SalesBookScreen> {
       builder: (context) => AlertDialog(
         title: Text(
           'সাহায্য',
-          style: GoogleFonts.anekBangla(fontWeight: FontWeight.bold),
+          style: GoogleFonts.notoSansBengali(fontWeight: FontWeight.bold),
         ),
         content: Text(
           '• তারিখ নির্বাচন করুন ফিল্টার চিপস ব্যবহার করে\n'
           '• পূর্ববর্তী/পরবর্তী সময়কাল দেখতে তীর ব্যবহার করুন\n'
           '• গ্রাহক বা রিসিপ্ট নম্বর দিয়ে অনুসন্ধান করুন\n'
           '• নতুন বিক্রয় যোগ করতে বিক্রয় পেজে যান',
-          style: GoogleFonts.anekBangla(fontSize: 14),
+          style: GoogleFonts.notoSansBengali(fontSize: 14),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               'বুঝেছি',
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 color: ColorPalette.tealAccent,
                 fontWeight: FontWeight.bold,
               ),
@@ -289,7 +289,7 @@ class _SalesBookScreenState extends State<SalesBookScreen> {
   Widget build(BuildContext context) {
     return Theme(
       data: Theme.of(context).copyWith(
-        textTheme: GoogleFonts.anekBanglaTextTheme(
+        textTheme: GoogleFonts.notoSansBengaliTextTheme(
           Theme.of(context).textTheme,
         ),
       ),

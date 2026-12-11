@@ -169,7 +169,7 @@ class _ExpenseEntryScreenState extends State<ExpenseEntryScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message, style: GoogleFonts.anekBangla()),
+        content: Text(message, style: GoogleFonts.notoSansBengali()),
         backgroundColor: ColorPalette.red500,
       ),
     );
@@ -179,7 +179,7 @@ class _ExpenseEntryScreenState extends State<ExpenseEntryScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message, style: GoogleFonts.anekBangla()),
+        content: Text(message, style: GoogleFonts.notoSansBengali()),
         backgroundColor: ColorPalette.green600,
       ),
     );
@@ -237,17 +237,17 @@ class _ExpenseEntryScreenState extends State<ExpenseEntryScreen> {
                       inputFormatters: [
                         FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
                       ],
-                      style: GoogleFonts.anekBangla(fontSize: 16),
+                      style: GoogleFonts.notoSansBengali(fontSize: 16),
                       decoration: InputDecoration(
                         filled: true,
                         fillColor: Colors.white,
                         prefixText: '৳ ',
-                        prefixStyle: GoogleFonts.anekBangla(
+                        prefixStyle: GoogleFonts.notoSansBengali(
                           fontSize: 16,
                           color: ColorPalette.gray700,
                         ),
                         hintText: '০',
-                        hintStyle: GoogleFonts.anekBangla(color: ColorPalette.gray400),
+                        hintStyle: GoogleFonts.notoSansBengali(color: ColorPalette.gray400),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(color: ColorPalette.gray200),
@@ -308,7 +308,7 @@ class _ExpenseEntryScreenState extends State<ExpenseEntryScreen> {
                               Expanded(
                                 child: Text(
                                   _selectedCategory!.nameBengali,
-                                  style: GoogleFonts.anekBangla(
+                                  style: GoogleFonts.notoSansBengali(
                                     fontSize: 16,
                                     color: ColorPalette.gray800,
                                   ),
@@ -318,7 +318,7 @@ class _ExpenseEntryScreenState extends State<ExpenseEntryScreen> {
                               Expanded(
                                 child: Text(
                                   'ক্যাটাগরি নির্বাচন করুন',
-                                  style: GoogleFonts.anekBangla(
+                                  style: GoogleFonts.notoSansBengali(
                                     fontSize: 16,
                                     color: ColorPalette.gray400,
                                   ),
@@ -351,7 +351,7 @@ class _ExpenseEntryScreenState extends State<ExpenseEntryScreen> {
                             Expanded(
                               child: Text(
                                 _formatBengaliDate(_selectedDate),
-                                style: GoogleFonts.anekBangla(
+                                style: GoogleFonts.notoSansBengali(
                                   fontSize: 16,
                                   color: ColorPalette.gray800,
                                 ),
@@ -369,12 +369,12 @@ class _ExpenseEntryScreenState extends State<ExpenseEntryScreen> {
                     TextFormField(
                       controller: _descriptionController,
                       maxLines: 4,
-                      style: GoogleFonts.anekBangla(fontSize: 16),
+                      style: GoogleFonts.notoSansBengali(fontSize: 16),
                       decoration: InputDecoration(
                         filled: true,
                         fillColor: Colors.white,
                         hintText: 'খরচের বিস্তারিত লিখুন...',
-                        hintStyle: GoogleFonts.anekBangla(color: ColorPalette.gray400),
+                        hintStyle: GoogleFonts.notoSansBengali(color: ColorPalette.gray400),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(color: ColorPalette.gray200),
@@ -415,7 +415,7 @@ class _ExpenseEntryScreenState extends State<ExpenseEntryScreen> {
                             )
                           : Text(
                               isEditing ? 'আপডেট করুন' : 'সংরক্ষণ করুন',
-                              style: GoogleFonts.anekBangla(
+                              style: GoogleFonts.notoSansBengali(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -431,7 +431,7 @@ class _ExpenseEntryScreenState extends State<ExpenseEntryScreen> {
   Widget _buildFieldLabel(String label) {
     return Text(
       label,
-      style: GoogleFonts.anekBangla(
+      style: GoogleFonts.notoSansBengali(
         fontSize: 14,
         fontWeight: FontWeight.w600,
         color: ColorPalette.gray700,
@@ -466,7 +466,7 @@ class _CategorySelectorBottomSheet extends StatelessWidget {
               children: [
                 Text(
                   'ক্যাটাগরি নির্বাচন করুন',
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -505,14 +505,14 @@ class _CategorySelectorBottomSheet extends StatelessWidget {
                   ),
                   title: Text(
                     category.nameBengali,
-                    style: GoogleFonts.anekBangla(
+                    style: GoogleFonts.notoSansBengali(
                       fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                     ),
                   ),
                   subtitle: category.descriptionBengali != null
                       ? Text(
                           category.descriptionBengali!,
-                          style: GoogleFonts.anekBangla(fontSize: 12),
+                          style: GoogleFonts.notoSansBengali(fontSize: 12),
                         )
                       : null,
                   trailing: isSelected

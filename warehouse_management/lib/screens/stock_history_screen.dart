@@ -279,7 +279,7 @@ class _StockHistoryScreenState extends State<StockHistoryScreen> {
     final s = AppStrings.of(context);
     return Theme(
       data: Theme.of(context).copyWith(
-        textTheme: GoogleFonts.anekBanglaTextTheme(Theme.of(context).textTheme),
+        textTheme: GoogleFonts.notoSansBengaliTextTheme(Theme.of(context).textTheme),
       ),
       child: Scaffold(
         appBar: HkAppBar(title: s.stockHistoryTitle),
@@ -319,7 +319,7 @@ class _StockHistoryScreenState extends State<StockHistoryScreen> {
                 child: Text(
                   _rangeLabel(s),
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: ColorPalette.slate900,
@@ -364,7 +364,7 @@ class _StockHistoryScreenState extends State<StockHistoryScreen> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(100),
                       ),
-                      labelStyle: GoogleFonts.anekBangla(
+                      labelStyle: GoogleFonts.notoSansBengali(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: _period == period
@@ -408,7 +408,7 @@ class _StockHistoryScreenState extends State<StockHistoryScreen> {
                         _productName ?? s.allProducts,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.anekBangla(
+                        style: GoogleFonts.notoSansBengali(
                           fontSize: 14,
                           fontWeight: _productId == null
                               ? FontWeight.w400
@@ -463,7 +463,7 @@ class _StockHistoryScreenState extends State<StockHistoryScreen> {
             const SizedBox(height: 12),
             Text(
               s.stockHistoryLoadFailed,
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 16,
                 color: ColorPalette.slate900,
               ),
@@ -488,7 +488,7 @@ class _StockHistoryScreenState extends State<StockHistoryScreen> {
             const SizedBox(height: 12),
             Text(
               s.noStockMovements,
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 16,
                 color: ColorPalette.slate600,
               ),
@@ -547,7 +547,7 @@ class _DayHeader extends StatelessWidget {
       padding: const EdgeInsets.only(top: 12, bottom: 8, left: 4),
       child: Text(
         label,
-        style: GoogleFonts.anekBangla(
+        style: GoogleFonts.notoSansBengali(
           fontSize: 13,
           fontWeight: FontWeight.w700,
           color: ColorPalette.slate600,
@@ -626,7 +626,7 @@ class _MovementTile extends StatelessWidget {
                       movement.productName,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.anekBangla(
+                      style: GoogleFonts.notoSansBengali(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: ColorPalette.slate900,
@@ -649,7 +649,7 @@ class _MovementTile extends StatelessWidget {
                           ),
                           child: Text(
                             typeLabel,
-                            style: GoogleFonts.anekBangla(
+                            style: GoogleFonts.notoSansBengali(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                               color: colors.fg,
@@ -659,7 +659,7 @@ class _MovementTile extends StatelessWidget {
                         if (reason.isNotEmpty)
                           Text(
                             reason,
-                            style: GoogleFonts.anekBangla(
+                            style: GoogleFonts.notoSansBengali(
                               fontSize: 12,
                               color: ColorPalette.slate600,
                             ),
@@ -675,7 +675,7 @@ class _MovementTile extends StatelessWidget {
                 children: [
                   Text(
                     '${increase ? '+' : '−'}$change',
-                    style: GoogleFonts.anekBangla(
+                    style: GoogleFonts.notoSansBengali(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: changeColor,
@@ -684,7 +684,7 @@ class _MovementTile extends StatelessWidget {
                   if (before != null && after != null)
                     Text(
                       '$before → $after',
-                      style: GoogleFonts.anekBangla(
+                      style: GoogleFonts.notoSansBengali(
                         fontSize: 12,
                         color: ColorPalette.slate600,
                       ),
@@ -708,7 +708,7 @@ class _MovementTile extends StatelessWidget {
                     movement.createdByName!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.anekBangla(
+                    style: GoogleFonts.notoSansBengali(
                       fontSize: 12,
                       color: ColorPalette.slate600,
                     ),
@@ -718,7 +718,7 @@ class _MovementTile extends StatelessWidget {
                 const Spacer(),
               Text(
                 time,
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 12,
                   color: ColorPalette.slate600,
                 ),
@@ -779,7 +779,7 @@ class _ProductPickerSheetState extends State<_ProductPickerSheet> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: Text(
                 s.selectProduct,
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 17,
                   fontWeight: FontWeight.w600,
                   color: ColorPalette.slate900,
@@ -791,10 +791,10 @@ class _ProductPickerSheetState extends State<_ProductPickerSheet> {
               child: TextField(
                 onChanged: (v) =>
                     setState(() => _query = v.trim().toLowerCase()),
-                style: GoogleFonts.anekBangla(fontSize: 14),
+                style: GoogleFonts.notoSansBengali(fontSize: 14),
                 decoration: InputDecoration(
                   hintText: s.searchByProductName,
-                  hintStyle: GoogleFonts.anekBangla(
+                  hintStyle: GoogleFonts.notoSansBengali(
                     fontSize: 14,
                     color: ColorPalette.slate600,
                   ),
@@ -877,7 +877,7 @@ class _ProductPickerSheetState extends State<_ProductPickerSheet> {
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: GoogleFonts.anekBangla(
+        style: GoogleFonts.notoSansBengali(
           fontSize: 15,
           fontWeight: bold || selected ? FontWeight.w600 : FontWeight.w400,
           color: ColorPalette.slate900,

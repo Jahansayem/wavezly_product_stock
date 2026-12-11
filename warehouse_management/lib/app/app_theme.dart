@@ -46,11 +46,11 @@ class AppTheme {
   static const Color yellow100 = Color(0xFFFEF3C7);
 
   // ============================================================================
-  // Typography (Anek Bangla)
+  // Typography (Noto Sans Bengali, as Hishabee)
   // ============================================================================
 
   /// Title style: 20px, weight 700 (bold), line-height 1.3
-  static TextStyle get titleBold => GoogleFonts.anekBangla(
+  static TextStyle get titleBold => GoogleFonts.notoSansBengali(
         fontSize: 20,
         fontWeight: FontWeight.w700,
         height: 1.3,
@@ -58,35 +58,35 @@ class AppTheme {
       );
 
   /// Body style: 16px, weight 400 (regular)
-  static TextStyle get bodyRegular => GoogleFonts.anekBangla(
+  static TextStyle get bodyRegular => GoogleFonts.notoSansBengali(
         fontSize: 16,
         fontWeight: FontWeight.w400,
         color: textPrimary,
       );
 
   /// Label medium: 14px, weight 500
-  static TextStyle get labelMedium => GoogleFonts.anekBangla(
+  static TextStyle get labelMedium => GoogleFonts.notoSansBengali(
         fontSize: 14,
         fontWeight: FontWeight.w500,
         color: textSecondary,
       );
 
   /// Label semibold: 14px, weight 600
-  static TextStyle get labelSemibold => GoogleFonts.anekBangla(
+  static TextStyle get labelSemibold => GoogleFonts.notoSansBengali(
         fontSize: 14,
         fontWeight: FontWeight.w600,
         color: textPrimary,
       );
 
   /// Button style: 16px, weight 600 (semibold)
-  static TextStyle get buttonSemibold => GoogleFonts.anekBangla(
+  static TextStyle get buttonSemibold => GoogleFonts.notoSansBengali(
         fontSize: 16,
         fontWeight: FontWeight.w600,
         color: textPrimary,
       );
 
   /// Small text: 12px, weight 400
-  static TextStyle get smallRegular => GoogleFonts.anekBangla(
+  static TextStyle get smallRegular => GoogleFonts.notoSansBengali(
         fontSize: 12,
         fontWeight: FontWeight.w400,
         color: textSecondary,
@@ -162,7 +162,7 @@ class AppTheme {
       ),
     );
     final textTheme = _capWeights(
-      GoogleFonts.hindSiliguriTextTheme(base.textTheme),
+      GoogleFonts.notoSansBengaliTextTheme(base.textTheme),
     ).apply(
       bodyColor: textPrimary,
       displayColor: textPrimary,
@@ -237,7 +237,7 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(HkRadius.chip),
         ),
-        labelStyle: GoogleFonts.hindSiliguri(
+        labelStyle: GoogleFonts.notoSansBengali(
           fontSize: 14,
           fontWeight: FontWeight.w500,
           color: textPrimary,
@@ -353,17 +353,17 @@ abstract final class HkSize {
   }
 }
 
-/// Type tokens. Bangla font: Hind Siliguri.
+/// Type tokens. Bangla font: Noto Sans Bengali.
 abstract final class HkText {
   /// Screen / app-bar title: 20sp bold.
-  static TextStyle get title => GoogleFonts.hindSiliguri(
+  static TextStyle get title => GoogleFonts.notoSansBengali(
         fontSize: 20,
         fontWeight: FontWeight.w700,
         color: AppTheme.textPrimary,
       );
 
   /// Body: 14sp regular.
-  static TextStyle get body => GoogleFonts.hindSiliguri(
+  static TextStyle get body => GoogleFonts.notoSansBengali(
         fontSize: 14,
         fontWeight: FontWeight.w400,
         color: AppTheme.textPrimary,
@@ -373,7 +373,7 @@ abstract final class HkText {
   static TextStyle get tileLabel => body;
 
   /// Stats numbers: 16sp regular ([statSmall] 14sp).
-  static TextStyle get stat => GoogleFonts.hindSiliguri(
+  static TextStyle get stat => GoogleFonts.notoSansBengali(
         fontSize: 16,
         fontWeight: FontWeight.w400,
         color: AppTheme.textPrimary,
@@ -381,7 +381,7 @@ abstract final class HkText {
   static TextStyle get statSmall => stat.copyWith(fontSize: 14);
 
   /// Buttons: 14sp semibold (not 700-800).
-  static TextStyle get button => GoogleFonts.hindSiliguri(
+  static TextStyle get button => GoogleFonts.notoSansBengali(
         fontSize: 14,
         fontWeight: FontWeight.w600,
       );

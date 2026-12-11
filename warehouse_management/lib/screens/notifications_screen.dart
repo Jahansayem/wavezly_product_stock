@@ -76,7 +76,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   const SizedBox(height: 16),
                   Text(
                     'কোন বিজ্ঞপ্তি নেই',
-                    style: GoogleFonts.anekBangla(
+                    style: GoogleFonts.notoSansBengali(
                       fontSize: 16,
                       color: ColorPalette.gray500,
                     ),
@@ -151,7 +151,7 @@ class _NotificationCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       notification.title,
-                      style: GoogleFonts.anekBangla(
+                      style: GoogleFonts.notoSansBengali(
                         fontSize: 16,
                         fontWeight: isRead ? FontWeight.w400 : FontWeight.w700,
                         color: ColorPalette.slate800,
@@ -163,7 +163,7 @@ class _NotificationCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 notification.body,
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 14,
                   color: ColorPalette.slate600,
                 ),

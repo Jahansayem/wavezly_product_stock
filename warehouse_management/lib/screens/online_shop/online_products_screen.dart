@@ -91,7 +91,7 @@ class _OnlineProductsScreenState extends State<OnlineProductsScreen> {
         Text(
           'এখনো কোনো অনলাইন প্রোডাক্ট নেই',
           textAlign: TextAlign.center,
-          style: GoogleFonts.anekBangla(
+          style: GoogleFonts.notoSansBengali(
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: ColorPalette.gray800,
@@ -102,7 +102,7 @@ class _OnlineProductsScreenState extends State<OnlineProductsScreen> {
           'প্রোডাক্ট যুক্ত বা এডিট করার সময় "অনলাইনে বিক্রি" চালু করুন, '
           'তাহলে প্রোডাক্টটি এখানে দেখাবে।',
           textAlign: TextAlign.center,
-          style: GoogleFonts.anekBangla(
+          style: GoogleFonts.notoSansBengali(
             fontSize: 14,
             color: ColorPalette.gray500,
           ),
@@ -162,7 +162,7 @@ class _ProductRow extends StatelessWidget {
                       product.name ?? '',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.anekBangla(
+                      style: GoogleFonts.notoSansBengali(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: ColorPalette.gray900,
@@ -170,7 +170,7 @@ class _ProductRow extends StatelessWidget {
                     ),
                     Text(
                       'স্টক: ${NumberFormatter.formatIntToBengali(product.quantity ?? 0)}',
-                      style: GoogleFonts.anekBangla(
+                      style: GoogleFonts.notoSansBengali(
                         fontSize: 12,
                         color: ColorPalette.gray500,
                       ),
@@ -180,7 +180,7 @@ class _ProductRow extends StatelessWidget {
               ),
               Text(
                 formatTaka(product.salePrice ?? 0),
-                style: GoogleFonts.anekBangla(
+                style: GoogleFonts.notoSansBengali(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
                   color: ColorPalette.blue600,

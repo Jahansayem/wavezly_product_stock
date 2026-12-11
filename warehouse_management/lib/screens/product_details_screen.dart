@@ -114,7 +114,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             SnackBar(
               content: Text(
                 'পণ্যটি রিসাইকেল বিনে রাখা হয়েছে',
-                style: GoogleFonts.anekBangla(),
+                style: GoogleFonts.notoSansBengali(),
               ),
               backgroundColor: _primaryTeal,
               behavior: SnackBarBehavior.floating,
@@ -127,7 +127,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             SnackBar(
               content: Text(
                 'পণ্য মুছে ফেলতে ব্যর্থ হয়েছে',
-                style: GoogleFonts.anekBangla(),
+                style: GoogleFonts.notoSansBengali(),
               ),
               backgroundColor: const Color(0xFFEF4444),
               behavior: SnackBarBehavior.floating,
@@ -143,7 +143,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       SnackBar(
         content: Text(
           'Update Stock feature coming soon',
-          style: GoogleFonts.anekBangla(),
+          style: GoogleFonts.notoSansBengali(),
         ),
         behavior: SnackBarBehavior.floating,
       ),
@@ -155,7 +155,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       SnackBar(
         content: Text(
           'Share feature coming soon',
-          style: GoogleFonts.anekBangla(),
+          style: GoogleFonts.notoSansBengali(),
         ),
         behavior: SnackBarBehavior.floating,
       ),
@@ -324,7 +324,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               children: [
                 Text(
                   productName,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: isDark ? _slate100 : _slate800,
@@ -333,7 +333,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 const SizedBox(height: 4),
                 Text(
                   salePriceText,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 24,
                     fontWeight: FontWeight.w700,
                     color: _primaryTeal,
@@ -365,7 +365,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                               const SizedBox(width: 6),
                               Text(
                                 'সম্পাদনা',
-                                style: GoogleFonts.anekBangla(
+                                style: GoogleFonts.notoSansBengali(
                                   color: _primaryTeal,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
@@ -479,7 +479,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       padding: const EdgeInsets.only(top: 8),
       child: Text(
         'অতিরিক্ত তথ্য',
-        style: GoogleFonts.anekBangla(
+        style: GoogleFonts.notoSansBengali(
           fontSize: 14,
           fontWeight: FontWeight.w600,
           color: _primaryTeal,
@@ -675,7 +675,7 @@ class _PrimaryButton extends StatelessWidget {
             ],
             Text(
               text,
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 color: _white,
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
@@ -733,7 +733,7 @@ class _SecondaryButton extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               label,
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 color: isDark ? _slate200 : _slate700,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,

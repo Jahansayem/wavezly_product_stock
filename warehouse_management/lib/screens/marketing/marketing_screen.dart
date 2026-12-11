@@ -202,7 +202,7 @@ class _MarketingScreenState extends State<MarketingScreen>
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                 child: Text(
                   '${s.selectedRecipients} (${NumberFormatter.formatIntToBengali(_recipients.length)})',
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                   ),
@@ -214,10 +214,10 @@ class _MarketingScreenState extends State<MarketingScreen>
                   children: [
                     for (final r in List.of(_recipients))
                       ListTile(
-                        title: Text(r.label, style: GoogleFonts.anekBangla()),
+                        title: Text(r.label, style: GoogleFonts.notoSansBengali()),
                         subtitle: Text(
                           NumberFormatter.englishToBengali(r.phone),
-                          style: GoogleFonts.anekBangla(),
+                          style: GoogleFonts.notoSansBengali(),
                         ),
                         trailing: IconButton(
                           icon: const Icon(Icons.close),
@@ -329,7 +329,7 @@ class _MarketingScreenState extends State<MarketingScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(s.confirmSendTitle, style: GoogleFonts.anekBangla()),
+        title: Text(s.confirmSendTitle, style: GoogleFonts.notoSansBengali()),
         content: Text(
           [
             '${NumberFormatter.formatIntToBengali(targets.length)} জনকে পাঠানো হবে।',
@@ -337,7 +337,7 @@ class _MarketingScreenState extends State<MarketingScreen>
             if (skipped > 0)
               'বাকি নেই এমন ${NumberFormatter.formatIntToBengali(skipped)} জনকে বাদ দেওয়া হবে।',
           ].join('\n'),
-          style: GoogleFonts.anekBangla(height: 1.5),
+          style: GoogleFonts.notoSansBengali(height: 1.5),
         ),
         actions: [
           TextButton(
@@ -400,10 +400,10 @@ class _MarketingScreenState extends State<MarketingScreen>
     final buy = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(s.notEnoughSms, style: GoogleFonts.anekBangla()),
+        title: Text(s.notEnoughSms, style: GoogleFonts.notoSansBengali()),
         content: Text(
           'দরকার ${NumberFormatter.formatIntToBengali(needed)} এসএমএস, আছে ${NumberFormatter.formatIntToBengali(balance)}।',
-          style: GoogleFonts.anekBangla(),
+          style: GoogleFonts.notoSansBengali(),
         ),
         actions: [
           TextButton(
@@ -438,7 +438,7 @@ class _MarketingScreenState extends State<MarketingScreen>
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          content: Text(message, style: GoogleFonts.anekBangla()),
+          content: Text(message, style: GoogleFonts.notoSansBengali()),
         ),
       );
   }
@@ -448,14 +448,14 @@ class _MarketingScreenState extends State<MarketingScreen>
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(AppStrings.of(context).marketingTitle,
-            style: GoogleFonts.anekBangla()),
+            style: GoogleFonts.notoSansBengali()),
         content: Text(
           'ইংরেজি ম্যাসেজে ১৬০ ক্যারেক্টারে ১টি এসএমএস। বাংলা থাকলে ৭০ ক্যারেক্টারে ১টি এসএমএস; '
           'এর বেশি হলে প্রতি ৬৭ ক্যারেক্টারে ১টি করে।\n\n'
           'প্রতি প্রাপকের প্রতিটি এসএমএস-এর জন্য ১টি ক্রেডিট কাটা হয়। '
           'পাঠানো ব্যর্থ হলে ক্রেডিট ফেরত আসে।\n\n'
           '"বাকি রিমাইন্ডার"-এ $_namePlaceholder ও $_duePlaceholder প্রতিটি কাস্টমারের নাম ও বাকি দিয়ে পূরণ হয়।',
-          style: GoogleFonts.anekBangla(height: 1.5),
+          style: GoogleFonts.notoSansBengali(height: 1.5),
         ),
         actions: [
           TextButton(
@@ -483,7 +483,7 @@ class _MarketingScreenState extends State<MarketingScreen>
     final s = AppStrings.of(context);
     return Theme(
       data: Theme.of(context).copyWith(
-        textTheme: GoogleFonts.anekBanglaTextTheme(Theme.of(context).textTheme),
+        textTheme: GoogleFonts.notoSansBengaliTextTheme(Theme.of(context).textTheme),
       ),
       child: Scaffold(
         appBar: PreferredSize(
@@ -509,7 +509,7 @@ class _MarketingScreenState extends State<MarketingScreen>
                 indicatorSize: TabBarIndicatorSize.tab,
                 labelColor: _primary,
                 unselectedLabelColor: _onSurfaceVariant,
-                labelStyle: GoogleFonts.anekBangla(
+                labelStyle: GoogleFonts.notoSansBengali(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
@@ -591,7 +591,7 @@ class _MarketingScreenState extends State<MarketingScreen>
       children: [
         Text(
           s.mobileNumber,
-          style: GoogleFonts.anekBangla(
+          style: GoogleFonts.notoSansBengali(
             fontSize: 16,
             fontWeight: FontWeight.w700,
             color: _onSurface,
@@ -644,7 +644,7 @@ class _MarketingScreenState extends State<MarketingScreen>
                   : _pickFrom(_source),
               child: Text(
                 s.pickNumbers,
-                style: GoogleFonts.anekBangla(fontWeight: FontWeight.w600),
+                style: GoogleFonts.notoSansBengali(fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -667,7 +667,7 @@ class _MarketingScreenState extends State<MarketingScreen>
                   borderRadius: BorderRadius.circular(100),
                 ),
                 label: Text(_sourceLabel(s, source)),
-                labelStyle: GoogleFonts.anekBangla(
+                labelStyle: GoogleFonts.notoSansBengali(
                   fontWeight: FontWeight.w600,
                   color: _source == source ? _primary : _onSurface,
                 ),
@@ -684,7 +684,7 @@ class _MarketingScreenState extends State<MarketingScreen>
               for (final r in _recipients.take(shown))
                 InputChip(
                   label: Text(r.shortLabel),
-                  labelStyle: GoogleFonts.anekBangla(color: _onSurface),
+                  labelStyle: GoogleFonts.notoSansBengali(color: _onSurface),
                   backgroundColor: _surface,
                   side: BorderSide.none,
                   shape: RoundedRectangleBorder(
@@ -695,7 +695,7 @@ class _MarketingScreenState extends State<MarketingScreen>
               if (extra > 0)
                 ActionChip(
                   label: Text('+${NumberFormatter.formatIntToBengali(extra)} জন'),
-                  labelStyle: GoogleFonts.anekBangla(
+                  labelStyle: GoogleFonts.notoSansBengali(
                     fontWeight: FontWeight.w600,
                     color: _primary,
                   ),
@@ -738,7 +738,7 @@ class _MarketingScreenState extends State<MarketingScreen>
                     _Template.newOffer => s.templateNewOffer,
                     _Template.eid => s.templateEid,
                   }),
-                  labelStyle: GoogleFonts.anekBangla(
+                  labelStyle: GoogleFonts.notoSansBengali(
                     fontWeight: FontWeight.w600,
                     color: _template == t ? _primary : _onSurface,
                   ),
@@ -768,17 +768,17 @@ class _MarketingScreenState extends State<MarketingScreen>
               borderSide: const BorderSide(color: _outline),
             ),
           ),
-          style: GoogleFonts.anekBangla(fontSize: 16, color: _onSurface),
+          style: GoogleFonts.notoSansBengali(fontSize: 16, color: _onSurface),
         ),
         const SizedBox(height: 8),
         Text(
           '${NumberFormatter.formatIntToBengali(counter.units)}/${NumberFormatter.formatIntToBengali(counter.displayLimit)} ${s.characters} • ${NumberFormatter.formatIntToBengali(counter.segments)} ${s.smsUnit}',
-          style: GoogleFonts.anekBangla(fontSize: 13, color: _onSurfaceVariant),
+          style: GoogleFonts.notoSansBengali(fontSize: 13, color: _onSurfaceVariant),
         ),
         if (_recipients.isNotEmpty)
           Text(
             'মোট ${NumberFormatter.formatIntToBengali(cost)} এসএমএস খরচ হবে',
-            style: GoogleFonts.anekBangla(
+            style: GoogleFonts.notoSansBengali(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: _primary,
@@ -787,7 +787,7 @@ class _MarketingScreenState extends State<MarketingScreen>
         const Divider(height: 24),
         Text(
           _shop.signature,
-          style: GoogleFonts.anekBangla(fontSize: 13, color: _onSurfaceVariant),
+          style: GoogleFonts.notoSansBengali(fontSize: 13, color: _onSurfaceVariant),
         ),
       ],
     );
@@ -810,7 +810,7 @@ class _MarketingScreenState extends State<MarketingScreen>
                 icon: const Icon(Icons.mic_none, color: _primary),
                 label: Text(
                   s.sendVoiceMessage,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontWeight: FontWeight.w600,
                     color: _onSurface,
                   ),
@@ -840,7 +840,7 @@ class _MarketingScreenState extends State<MarketingScreen>
                     : const Icon(Icons.send_outlined),
                 label: Text(
                   _sending ? s.sending : s.sendMessage,
-                  style: GoogleFonts.anekBangla(fontWeight: FontWeight.w700),
+                  style: GoogleFonts.notoSansBengali(fontWeight: FontWeight.w700),
                 ),
                 style: FilledButton.styleFrom(
                   backgroundColor: _primary,
@@ -898,7 +898,7 @@ class _BalanceCard extends StatelessWidget {
                   '$label: ${value == null ? '—' : NumberFormatter.formatIntToBengali(value!)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: _onSurface,
@@ -912,7 +912,7 @@ class _BalanceCard extends StatelessWidget {
             onTap: onAction,
             child: Text(
               action,
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: _primary,

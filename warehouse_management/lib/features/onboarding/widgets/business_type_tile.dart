@@ -70,7 +70,6 @@ class BusinessTypeTile extends StatelessWidget {
               style: TextStyle(
                 fontSize: type.useSmallText ? 12 : 14,
                 fontWeight: FontWeight.w500,
-                fontFamily: 'Hind Siliguri',
                 color: isDark ? ColorPalette.gray200 : ColorPalette.gray700,
                 height: type.useSmallText ? 1.2 : 1.5,
               ),

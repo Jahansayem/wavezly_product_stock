@@ -69,7 +69,7 @@ class PhoneLauncher {
         backgroundColor: ColorPalette.red600,
         content: Text(
           text,
-          style: GoogleFonts.anekBangla(color: Colors.white),
+          style: GoogleFonts.notoSansBengali(color: Colors.white),
         ),
       ),
     );

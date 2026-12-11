@@ -184,7 +184,7 @@ class ReceiptRenderer {
       'assets/help_support/halkhata_logo.png';
   static final Map<String, ui.Image> _logoCache = {};
 
-  /// Draws with Anek Bangla when true; tests set it false to stay offline.
+  /// Draws with Noto Sans Bengali when true; tests set it false to stay offline.
   static bool useGoogleFonts = true;
 
   static TextStyle _plain({
@@ -206,7 +206,7 @@ class ReceiptRenderer {
   static Future<ui.Image> render(ReceiptData data, ReceiptLayout layout) async {
     if (useGoogleFonts) {
       try {
-        await GoogleFonts.pendingFonts([GoogleFonts.anekBangla()])
+        await GoogleFonts.pendingFonts([GoogleFonts.notoSansBengali()])
             .timeout(const Duration(seconds: 3));
       } catch (_) {
         // Offline on first run: the system Bangla font is used instead.
@@ -228,7 +228,7 @@ class ReceiptRenderer {
     double y = pad;
 
     TextStyle style(double size, {bool bold = false}) =>
-        (useGoogleFonts ? GoogleFonts.anekBangla : _plain)(
+        (useGoogleFonts ? GoogleFonts.notoSansBengali : _plain)(
           fontSize: size,
           fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
           color: Colors.black,

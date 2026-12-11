@@ -241,7 +241,7 @@ class _BusinessCardScreenState extends State<BusinessCardScreen> {
         backgroundColor: error ? ColorPalette.mandy : ColorPalette.nileBlue,
         content: Text(
           message,
-          style: GoogleFonts.hindSiliguri(
+          style: GoogleFonts.notoSansBengali(
             color: Colors.white,
             fontWeight: FontWeight.w600,
           ),
@@ -285,7 +285,7 @@ class _BusinessCardScreenState extends State<BusinessCardScreen> {
                     Text(
                       strings.cardAddPhoneForQr,
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.hindSiliguri(
+                      style: GoogleFonts.notoSansBengali(
                         color: ColorPalette.gray500,
                         fontSize: 13,
                       ),
@@ -294,7 +294,7 @@ class _BusinessCardScreenState extends State<BusinessCardScreen> {
                   const SizedBox(height: 20),
                   Text(
                     strings.cardChooseTemplate,
-                    style: GoogleFonts.hindSiliguri(
+                    style: GoogleFonts.notoSansBengali(
                       fontWeight: FontWeight.w700,
                       fontSize: 15,
                       color: ColorPalette.slate800,
@@ -337,7 +337,7 @@ class _BusinessCardScreenState extends State<BusinessCardScreen> {
               Expanded(
                 child: Text(
                   strings.cardProfileCompletion,
-                  style: GoogleFonts.hindSiliguri(
+                  style: GoogleFonts.notoSansBengali(
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
                     color: ColorPalette.slate800,
@@ -368,7 +368,7 @@ class _BusinessCardScreenState extends State<BusinessCardScreen> {
             const SizedBox(height: 12),
             Text(
               strings.cardMissing,
-              style: GoogleFonts.hindSiliguri(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 13,
                 color: ColorPalette.gray500,
               ),
@@ -388,7 +388,7 @@ class _BusinessCardScreenState extends State<BusinessCardScreen> {
                     ),
                     child: Text(
                       label,
-                      style: GoogleFonts.hindSiliguri(
+                      style: GoogleFonts.notoSansBengali(
                         fontSize: 12,
                         color: ColorPalette.slate700,
                       ),
@@ -410,7 +410,7 @@ class _BusinessCardScreenState extends State<BusinessCardScreen> {
                 complete
                     ? strings.cardEditProfile
                     : strings.cardCompleteProfile,
-                style: GoogleFonts.hindSiliguri(fontWeight: FontWeight.w600),
+                style: GoogleFonts.notoSansBengali(fontWeight: FontWeight.w600),
               ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: ColorPalette.blue600,
@@ -491,7 +491,7 @@ class _BusinessCardScreenState extends State<BusinessCardScreen> {
                 const SizedBox(height: 6),
                 Text(
                   _templateLabel(template),
-                  style: GoogleFonts.hindSiliguri(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 12,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     color: selected
@@ -538,7 +538,7 @@ class _BusinessCardScreenState extends State<BusinessCardScreen> {
           icon: Icon(icon, size: 18),
           label: Text(
             label,
-            style: GoogleFonts.hindSiliguri(fontWeight: FontWeight.w600),
+            style: GoogleFonts.notoSansBengali(fontWeight: FontWeight.w600),
           ),
         ),
       );
@@ -736,7 +736,7 @@ class _BusinessCard extends StatelessWidget {
         SizedBox(height: 4 * unit),
         Text(
           scanLabel,
-          style: GoogleFonts.hindSiliguri(
+          style: GoogleFonts.notoSansBengali(
             fontSize: 8 * unit,
             color: style.secondaryText,
           ),
@@ -758,7 +758,7 @@ class _BusinessCard extends StatelessWidget {
               text,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.hindSiliguri(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 10 * unit,
                 height: 1.25,
                 color: style.secondaryText,
@@ -794,7 +794,7 @@ class _BusinessCard extends StatelessWidget {
                     shopName,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.hindSiliguri(
+                    style: GoogleFonts.notoSansBengali(
                       fontSize: 17 * unit,
                       height: 1.15,
                       fontWeight: FontWeight.w700,
@@ -806,7 +806,7 @@ class _BusinessCard extends StatelessWidget {
                       ownerName!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.hindSiliguri(
+                      style: GoogleFonts.notoSansBengali(
                         fontSize: 11 * unit,
                         fontWeight: FontWeight.w600,
                         color: style.secondaryText,
@@ -891,7 +891,7 @@ class _BusinessCard extends StatelessWidget {
                   shopName.toUpperCase(),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.hindSiliguri(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 16 * unit,
                     height: 1.15,
                     letterSpacing: 0.5,
@@ -904,7 +904,7 @@ class _BusinessCard extends StatelessWidget {
                     ownerName!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.hindSiliguri(
+                    style: GoogleFonts.notoSansBengali(
                       fontSize: 11 * unit,
                       color: style.secondaryText,
                     ),

@@ -740,7 +740,7 @@ TextStyle _headingStyle({
   required FontWeight fontWeight,
   required Color color,
 }) {
-  return GoogleFonts.hindSiliguri(
+  return GoogleFonts.notoSansBengali(
     fontSize: fontSize,
     fontWeight: fontWeight,
     color: color,
@@ -753,7 +753,7 @@ TextStyle _bodyStyle({
   FontWeight fontWeight = FontWeight.w500,
   Color color = ColorPalette.gray700,
 }) {
-  return GoogleFonts.hindSiliguri(
+  return GoogleFonts.notoSansBengali(
     fontSize: fontSize,
     fontWeight: fontWeight,
     color: color,

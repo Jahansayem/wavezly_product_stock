@@ -38,7 +38,7 @@ Future<bool> confirmOversell(
           Expanded(
             child: Text(
               'স্টকের চেয়ে বেশি বিক্রি',
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -57,13 +57,13 @@ Future<bool> confirmOversell(
                 child: Text(
                   '${line.productName}: স্টকে আছে ${_bn(line.stock)}টি, '
                   'বিক্রি করছেন ${_bn(line.quantity)}টি',
-                  style: GoogleFonts.anekBangla(fontSize: 14),
+                  style: GoogleFonts.notoSansBengali(fontSize: 14),
                 ),
               ),
             const SizedBox(height: 4),
             Text(
               'চালিয়ে গেলে স্টক মাইনাসে চলে যাবে। তবুও চালিয়ে যাবেন?',
-              style: GoogleFonts.anekBangla(
+              style: GoogleFonts.notoSansBengali(
                 fontSize: 13,
                 color: ColorPalette.gray500,
               ),
@@ -76,14 +76,14 @@ Future<bool> confirmOversell(
           onPressed: () => Navigator.pop(dialogContext, false),
           child: Text(
             'বাতিল',
-            style: GoogleFonts.anekBangla(color: ColorPalette.gray500),
+            style: GoogleFonts.notoSansBengali(color: ColorPalette.gray500),
           ),
         ),
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, true),
           child: Text(
             'তবুও বিক্রি করুন',
-            style: GoogleFonts.anekBangla(
+            style: GoogleFonts.notoSansBengali(
               color: ColorPalette.red500,
               fontWeight: FontWeight.w600,
             ),

@@ -98,21 +98,21 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('নিশ্চিত করুন', style: GoogleFonts.anekBangla()),
+        title: Text('নিশ্চিত করুন', style: GoogleFonts.notoSansBengali()),
         content: Text(
           'এই খরচটি মুছে ফেলতে চান?',
-          style: GoogleFonts.anekBangla(),
+          style: GoogleFonts.notoSansBengali(),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('বাতিল', style: GoogleFonts.anekBangla()),
+            child: Text('বাতিল', style: GoogleFonts.notoSansBengali()),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(
               'মুছুন',
-              style: GoogleFonts.anekBangla(color: ColorPalette.red500),
+              style: GoogleFonts.notoSansBengali(color: ColorPalette.red500),
             ),
           ),
         ],
@@ -147,7 +147,7 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message, style: GoogleFonts.anekBangla()),
+        content: Text(message, style: GoogleFonts.notoSansBengali()),
         backgroundColor: ColorPalette.red500,
       ),
     );
@@ -156,7 +156,7 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
   void _showSuccess(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message, style: GoogleFonts.anekBangla()),
+        content: Text(message, style: GoogleFonts.notoSansBengali()),
         backgroundColor: ColorPalette.green600,
       ),
     );
@@ -194,14 +194,14 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
                     children: [
                       Text(
                         'মোট খরচ',
-                        style: GoogleFonts.anekBangla(
+                        style: GoogleFonts.notoSansBengali(
                           fontSize: 14,
                           color: ColorPalette.gray600,
                         ),
                       ),
                       Text(
                         formatTaka(_totalAmount),
-                        style: GoogleFonts.anekBangla(
+                        style: GoogleFonts.notoSansBengali(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                           color: ColorPalette.tealAccent,
@@ -226,7 +226,7 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
                               const SizedBox(height: 16),
                               Text(
                                 'কোনো খরচ নেই',
-                                style: GoogleFonts.anekBangla(
+                                style: GoogleFonts.notoSansBengali(
                                   fontSize: 16,
                                   color: ColorPalette.gray500,
                                 ),
@@ -335,7 +335,7 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
                                               Text(
                                                 category?.nameBengali ??
                                                     'অন্যান্য',
-                                                style: GoogleFonts.anekBangla(
+                                                style: GoogleFonts.notoSansBengali(
                                                   fontSize: 16,
                                                   fontWeight: FontWeight.w600,
                                                   color: ColorPalette.gray800,
@@ -343,7 +343,7 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
                                               ),
                                               Text(
                                                 formatTaka(expense.amount),
-                                                style: GoogleFonts.anekBangla(
+                                                style: GoogleFonts.notoSansBengali(
                                                   fontSize: 16,
                                                   fontWeight: FontWeight.bold,
                                                   color:
@@ -364,7 +364,7 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
                                               Text(
                                                 _formatDate(
                                                     expense.expenseDate),
-                                                style: GoogleFonts.anekBangla(
+                                                style: GoogleFonts.notoSansBengali(
                                                   fontSize: 12,
                                                   color: ColorPalette.gray500,
                                                 ),
@@ -383,7 +383,7 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
                                             const SizedBox(height: 4),
                                             Text(
                                               expense.description!,
-                                              style: GoogleFonts.anekBangla(
+                                              style: GoogleFonts.notoSansBengali(
                                                 fontSize: 12,
                                                 color: ColorPalette.gray600,
                                               ),

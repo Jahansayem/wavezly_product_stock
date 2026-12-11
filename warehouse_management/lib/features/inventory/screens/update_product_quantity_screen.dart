@@ -87,15 +87,15 @@ class _UpdateProductQuantityScreenState
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('ফিল্টার', style: GoogleFonts.anekBangla()),
+        title: Text('ফিল্টার', style: GoogleFonts.notoSansBengali()),
         content: Text(
           'ফিল্টার ফিচার শীঘ্রই আসছে',
-          style: GoogleFonts.anekBangla(),
+          style: GoogleFonts.notoSansBengali(),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('ঠিক আছে', style: GoogleFonts.anekBangla()),
+            child: Text('ঠিক আছে', style: GoogleFonts.notoSansBengali()),
           ),
         ],
       ),
@@ -124,7 +124,7 @@ class _UpdateProductQuantityScreenState
           SnackBar(
             content: Text(
               'পণ্যের সংখ্যা আপডেট হয়েছে',
-              style: GoogleFonts.anekBangla(),
+              style: GoogleFonts.notoSansBengali(),
             ),
             backgroundColor: ColorPalette.tealAccent,
           ),
@@ -137,7 +137,7 @@ class _UpdateProductQuantityScreenState
           SnackBar(
             content: Text(
               'আপডেট করতে ব্যর্থ: $e',
-              style: GoogleFonts.anekBangla(),
+              style: GoogleFonts.notoSansBengali(),
             ),
             backgroundColor: ColorPalette.danger,
           ),
@@ -185,7 +185,7 @@ class _UpdateProductQuantityScreenState
                         const SizedBox(height: 16),
                         Text(
                           'ত্রুটি ঘটেছে',
-                          style: GoogleFonts.anekBangla(
+                          style: GoogleFonts.notoSansBengali(
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
                             color: ColorPalette.gray900,
@@ -194,7 +194,7 @@ class _UpdateProductQuantityScreenState
                         const SizedBox(height: 8),
                         Text(
                           '${snapshot.error}',
-                          style: GoogleFonts.anekBangla(
+                          style: GoogleFonts.notoSansBengali(
                             fontSize: 14,
                             color: ColorPalette.gray500,
                           ),
@@ -230,7 +230,7 @@ class _UpdateProductQuantityScreenState
                           _searchQuery.isEmpty
                               ? 'কোন পণ্য নেই'
                               : 'কোন পণ্য পাওয়া যায়নি',
-                          style: GoogleFonts.anekBangla(
+                          style: GoogleFonts.notoSansBengali(
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
                             color: ColorPalette.slate600,
@@ -240,7 +240,7 @@ class _UpdateProductQuantityScreenState
                           const SizedBox(height: 8),
                           Text(
                             'অন্য শব্দ দিয়ে খুঁজে দেখুন',
-                            style: GoogleFonts.anekBangla(
+                            style: GoogleFonts.notoSansBengali(
                               fontSize: 14,
                               color: ColorPalette.slate500,
                             ),
@@ -309,7 +309,7 @@ class _UpdateProductQuantityScreenState
                 )
               : Text(
                   'সম্পন্ন করুন',
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),

@@ -118,7 +118,7 @@ class _CashboxScreenV2State extends State<CashboxScreenV2> {
           SnackBar(
             content: Text(
               'ডেটা লোড করতে সমস্যা হয়েছে: $e',
-              style: GoogleFonts.anekBangla(),
+              style: GoogleFonts.notoSansBengali(),
             ),
             backgroundColor: ColorPalette.danger,
           ),
@@ -197,7 +197,7 @@ class _CashboxScreenV2State extends State<CashboxScreenV2> {
       SnackBar(
         content: Text(
           AppStrings.of(context).filterComingSoon,
-          style: GoogleFonts.anekBangla(),
+          style: GoogleFonts.notoSansBengali(),
         ),
       ),
     );
@@ -544,7 +544,7 @@ class _TransactionTile extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: Colors.black87,
@@ -555,7 +555,7 @@ class _TransactionTile extends StatelessWidget {
                   category.isNotEmpty ? '$dateText • $category' : dateText,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.anekBangla(
+                  style: GoogleFonts.notoSansBengali(
                     fontSize: 12,
                     color: ColorPalette.gray500,
                   ),
@@ -566,7 +566,7 @@ class _TransactionTile extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             '${isCashIn ? '+' : '-'}${formatTaka(transaction.amount)}',
-            style: GoogleFonts.anekBangla(
+            style: GoogleFonts.notoSansBengali(
               fontSize: 15,
               fontWeight: FontWeight.bold,
               color: color,

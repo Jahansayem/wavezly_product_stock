@@ -53,7 +53,6 @@ class PromoCard extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    fontFamily: 'HindSiliguri',
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     height: 1.2,
@@ -65,7 +64,6 @@ class PromoCard extends StatelessWidget {
                 Text(
                   subtitle,
                   style: TextStyle(
-                    fontFamily: 'HindSiliguri',
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     color: ColorPalette.gray800,

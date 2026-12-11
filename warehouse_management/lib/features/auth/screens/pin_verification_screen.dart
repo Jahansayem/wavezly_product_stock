@@ -443,7 +443,6 @@ class _PinVerificationScreenState extends State<PinVerificationScreen> {
                                   'পিন নাম্বার দিন',
                                   style: TextStyle(
                                     fontSize: 14,
-                                    fontFamily: 'Hind Siliguri',
                                     color: Color(0xFF6B7280), // gray-500
                                     fontWeight: FontWeight.w500, // medium
                                   ),
@@ -464,7 +463,6 @@ class _PinVerificationScreenState extends State<PinVerificationScreen> {
                                       _errorMessage!,
                                       style: const TextStyle(
                                         fontSize: 12,
-                                        fontFamily: 'Hind Siliguri',
                                         color: ColorPalette.red500,
                                         fontWeight: FontWeight.w400,
                                       ),
@@ -485,7 +483,6 @@ class _PinVerificationScreenState extends State<PinVerificationScreen> {
                                       'পিন ভুলে গেছেন?',
                                       style: TextStyle(
                                         fontSize: 14,
-                                        fontFamily: 'Hind Siliguri',
                                         color: Color(0xFFDC2626), // error-light
                                         fontWeight: FontWeight.w500,
                                         decoration: TextDecoration.underline,
