@@ -29,6 +29,7 @@ class ExtraIncomeScreen extends StatefulWidget {
 
   // Drawn sizes measured on the reference (dp).
   static const double heroHeight = 175;
+  static const double heroToCardsGap = 40;
   static const double serviceCardHeight = 156;
   static const double serviceBorderWidth = 1.5;
   static const double illustrationSize = 64;
@@ -195,15 +196,20 @@ class _ExtraIncomeScreenState extends State<ExtraIncomeScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(_sectionInset),
+              padding: const EdgeInsets.fromLTRB(
+                _sectionInset,
+                ExtraIncomeScreen.heroToCardsGap,
+                _sectionInset,
+                _cardGap,
+              ),
               child: GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: services?.length ?? 4,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  mainAxisSpacing: _sectionInset,
-                  crossAxisSpacing: _sectionInset,
+                  mainAxisSpacing: _cardGap,
+                  crossAxisSpacing: _cardGap,
                   mainAxisExtent: ExtraIncomeScreen.serviceCardHeight,
                 ),
                 itemBuilder: (_, i) => services == null
@@ -233,6 +239,9 @@ class _ExtraIncomeScreenState extends State<ExtraIncomeScreen> {
 /// Side and gap of the service grid and the consult banner, inside the
 /// screen margin (16dp from the screen edge, as measured).
 const double _sectionInset = HkSpace.screenMargin;
+
+/// Gap between service cards, and above the consult banner (measured 17dp).
+const double _cardGap = HkSpace.screenMargin * 2;
 
 /// Partner icon keys that have an illustrated Halkhata icon.
 const Map<String, HkIcons> _illustrationsByKey = {

@@ -351,7 +351,7 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 16),
           Row(
             children: [
               Expanded(
@@ -374,8 +374,9 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
   }
 
   Widget _buildActions(AppStrings s) {
-    return SizedBox(
-      height: OnlineShopDashboard.actionRowHeight,
+    return Container(
+      height: OnlineShopDashboard.actionRowHeight + 20,
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: [
           _LinkAction(
