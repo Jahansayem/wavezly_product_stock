@@ -7,52 +7,66 @@ import 'package:wavezly/screens/subscription_payment_screen.dart';
 import 'package:wavezly/screens/subscription_screen.dart';
 import 'package:wavezly/services/subscription_purchase_service.dart';
 
+// Widget tests resolve to the default en_US locale.
+final _s = AppStrings(const Locale('en'));
+
 void main() {
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('subscription page selects featured plan and opens payment page',
+  testWidgets('nothing is preselected; tapping a plan enables the button',
       (tester) async {
+    _phone(tester);
     final gateway = _FakeGateway(catalog: _catalog());
 
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: const [AppStrings.delegate],
-        home: SubscriptionScreen(gateway: gateway),
+        home: SubscriptionScreen(gateway: gateway, autoPlayBanner: false),
       ),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('স্পেশাল অফার'), findsOneWidget);
-    expect(find.text('সাবস্ক্রিপশনে বিনিয়োগ করুন'), findsOneWidget);
+    expect(find.text(_s.subLimitedTime), findsOneWidget);
+    FilledButton button() =>
+        tester.widget<FilledButton>(find.byType(FilledButton));
+    expect(button().onPressed, isNull);
 
-    await tester.tap(find.text('সাবস্ক্রিপশনে বিনিয়োগ করুন'));
+    await tester.tap(find.text('স্পেশাল অফার'));
+    await tester.pump();
+    expect(button().onPressed, isNotNull);
+
+    await tester.tap(find.text(_s.subInvest));
     await tester.pumpAndSettle();
 
     expect(find.byType(SubscriptionPaymentScreen), findsOneWidget);
-    expect(find.text('পেমেন্ট তথ্য'), findsOneWidget);
   });
 
   testWidgets('pending payment disables creating another request',
       (tester) async {
+    _phone(tester);
     final gateway = _FakeGateway(catalog: _catalog(hasPending: true));
 
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: const [AppStrings.delegate],
-        home: SubscriptionScreen(gateway: gateway),
+        home: SubscriptionScreen(gateway: gateway, autoPlayBanner: false),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('আপনার পেমেন্ট রিকোয়েস্ট যাচাই চলছে'), findsOneWidget);
-    final button = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
+    expect(find.text(_s.subPendingTitle), findsOneWidget);
+    await tester.tap(find.text('স্পেশাল অফার'));
+    await tester.pump();
+    final button = tester.widget<FilledButton>(find.byType(FilledButton));
     expect(button.onPressed, isNull);
   });
 
   testWidgets('payment form submits selected channel and transaction id',
       (tester) async {
+    _phone(tester);
     final gateway = _FakeGateway(catalog: _catalog());
 
     await tester.pumpWidget(
@@ -78,12 +92,19 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'TXN-10009');
-    await tester.tap(find.text('পেমেন্ট রিকোয়েস্ট পাঠান'));
+    await tester.tap(find.byType(ElevatedButton));
     await tester.pumpAndSettle();
 
     expect(gateway.submittedTransactionId, 'TXN-10009');
     expect(find.text('open'), findsOneWidget);
   });
+}
+
+/// A 411x914dp phone, so the whole plan list is built.
+void _phone(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 2.625;
+  addTearDown(tester.view.reset);
 }
 
 SubscriptionCatalog _catalog({bool hasPending = false}) {

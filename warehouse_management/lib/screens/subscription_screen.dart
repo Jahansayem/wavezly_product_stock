@@ -4,17 +4,21 @@ import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/localization/app_strings.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/models/subscription_purchase.dart';
-import 'package:wavezly/screens/help_support_screen.dart';
 import 'package:wavezly/screens/subscription_payment_screen.dart';
 import 'package:wavezly/services/billing_access_service.dart';
 import 'package:wavezly/services/subscription_purchase_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
-import 'package:wavezly/utils/number_formatter.dart';
+import 'package:wavezly/widgets/subscription/benefit_carousel.dart';
+import 'package:wavezly/widgets/subscription/plan_card.dart';
 
 class SubscriptionScreen extends StatefulWidget {
-  const SubscriptionScreen({super.key, this.gateway});
+  const SubscriptionScreen(
+      {super.key, this.gateway, this.autoPlayBanner = true});
 
   final SubscriptionPurchaseGateway? gateway;
+
+  /// Turns the benefit banner on its own (off in some tests).
+  final bool autoPlayBanner;
 
   @override
   State<SubscriptionScreen> createState() => _SubscriptionScreenState();
@@ -44,19 +48,17 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       if (!mounted) return;
       setState(() {
         _catalog = catalog;
-        _selectedPlan = catalog.plans.isEmpty
-            ? null
-            : catalog.plans.firstWhere(
-                (plan) => plan.isFeatured,
-                orElse: () => catalog.plans.first,
-              );
+        // Nothing is preselected: the button turns on after a tap.
+        if (!catalog.plans.any((plan) => plan.id == _selectedPlan?.id)) {
+          _selectedPlan = null;
+        }
         _isLoading = false;
       });
     } catch (error) {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = 'সাবস্ক্রিপশন তথ্য লোড করা যাচ্ছে না।';
+        _errorMessage = AppStrings.maybeOf(context).subLoadError;
       });
     }
   }
@@ -86,6 +88,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   bool get _canPurchase {
     final catalog = _catalog;
     return !_isLoading &&
+        _selectedPlan != null &&
         catalog != null &&
         catalog.plans.isNotEmpty &&
         catalog.channels.isNotEmpty &&
@@ -94,39 +97,30 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.maybeOf(context);
+    final catalog = _catalog;
+    final pending = catalog?.pendingRequest;
     return Scaffold(
-      appBar: HkAppBar(
-        title: 'সাবস্ক্রিপশন',
-        actions: [
-          HkIconButton(
-            icon: Icons.help_outline,
-            filled: true,
-            tooltip: AppStrings.maybeOf(context).hkHelp,
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const HelpSupportScreen()),
-            ),
-          ),
-        ],
-      ),
+      backgroundColor: ColorPalette.surface,
+      appBar: HkAppBar(title: s.subscription),
       body: RefreshIndicator(
         onRefresh: _loadCatalog,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
-              HkSpace.screenMargin, 20, HkSpace.screenMargin, 20),
+              HkSpace.screenMargin, 8, HkSpace.screenMargin, 16),
           children: [
             const _Greeting(),
-            const SizedBox(height: 20),
-            const _TestimonialBanner(),
-            const SizedBox(height: 22),
+            const SizedBox(height: 16),
+            SubscriptionBenefitCarousel(autoPlay: widget.autoPlayBanner),
+            const SizedBox(height: 13),
             Center(
               child: Text(
-                'আমাদের প্যাকেজসমূহ',
-                style: _style(fontSize: 19, fontWeight: FontWeight.w700),
+                s.subPackagesTitle,
+                style: _style(fontSize: 18, fontWeight: FontWeight.w400)
+                    .copyWith(decoration: TextDecoration.underline),
               ),
             ),
-            const Divider(color: ColorPalette.gray800, thickness: 2),
-            const SizedBox(height: 10),
+            const SizedBox(height: 13),
             if (_isLoading)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 42),
@@ -134,72 +128,104 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               )
             else if (_errorMessage != null)
               _EmptyState(message: _errorMessage!, onRefresh: _loadCatalog)
-            else if ((_catalog?.plans ?? const []).isEmpty)
-              _EmptyState(
-                message: 'এই মুহূর্তে কোনো প্যাকেজ পাওয়া যাচ্ছে না।',
-                onRefresh: _loadCatalog,
-              )
+            else if ((catalog?.plans ?? const []).isEmpty)
+              _EmptyState(message: s.subNoPlans, onRefresh: _loadCatalog)
             else ...[
-              if (_catalog?.pendingRequest != null)
-                _PendingRequestCard(request: _catalog!.pendingRequest!),
-              for (final plan in _catalog!.plans) ...[
-                const SizedBox(height: 12),
-                _PlanCard(
+              if (pending != null) ...[
+                _PendingRequestCard(request: pending),
+                const SizedBox(height: 16),
+              ],
+              for (final plan in catalog!.plans) ...[
+                SubscriptionPlanCard(
                   plan: plan,
                   selected: _selectedPlan?.id == plan.id,
-                  onTap: _catalog!.pendingRequest == null
+                  onTap: pending == null
                       ? () => setState(() => _selectedPlan = plan)
                       : null,
                 ),
-              ],
-              if (_catalog!.channels.isEmpty) ...[
                 const SizedBox(height: 16),
+              ],
+              if (catalog.channels.isEmpty)
                 Text(
-                  'পেমেন্ট নম্বর এখনো কনফিগার করা হয়নি। সহায়তার জন্য যোগাযোগ করুন।',
-                  style: _style(color: ColorPalette.red600),
+                  s.subNoChannels,
+                  style: _style(color: ColorPalette.danger),
                   textAlign: TextAlign.center,
                 ),
-              ],
             ],
           ],
         ),
       ),
       bottomNavigationBar: SafeArea(
         top: false,
-        child: Container(
-          color: Colors.white,
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-          child: ElevatedButton(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+              HkSpace.screenMargin, 8, HkSpace.screenMargin, 8),
+          child: SubscriptionInvestButton(
+            label: pending != null ? s.subPendingButton : s.subInvest,
             onPressed: _canPurchase ? _openPayment : null,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: ColorPalette.appBarStart,
-              disabledBackgroundColor: ColorPalette.gray200,
-              foregroundColor: Colors.black,
-              disabledForegroundColor: ColorPalette.gray400,
-              minimumSize: const Size(double.infinity, 54),
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  _catalog?.pendingRequest != null
-                      ? 'রিকোয়েস্ট যাচাই চলছে'
-                      : 'সাবস্ক্রিপশনে বিনিয়োগ করুন',
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The bottom button: primary blue, 48dp, label centred and a chevron at the
+/// right edge; gray until a plan is chosen.
+class SubscriptionInvestButton extends StatelessWidget {
+  const SubscriptionInvestButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    return SizedBox(
+      height: HkSize.button,
+      width: double.infinity,
+      child: FilledButton(
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          backgroundColor: ColorPalette.primary,
+          disabledBackgroundColor: ColorPalette.gray200,
+          foregroundColor: ColorPalette.surface,
+          disabledForegroundColor: ColorPalette.gray400,
+          elevation: enabled ? 2 : 0,
+          shadowColor: ColorPalette.primary.withValues(alpha: 0.4),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(HkRadius.button),
+          ),
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
                   style: _style(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: _canPurchase ? Colors.black : ColorPalette.gray400,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color:
+                        enabled ? ColorPalette.surface : ColorPalette.gray400,
                   ),
                 ),
-                const SizedBox(width: 6),
-                const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-              ],
+              ),
             ),
-          ),
+            const Align(
+              alignment: Alignment.centerRight,
+              child: Icon(Icons.chevron_right_rounded, size: 24),
+            ),
+          ],
         ),
       ),
     );
@@ -211,217 +237,27 @@ class _Greeting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.maybeOf(context);
     return Column(
       children: [
-        const Text('👏', style: TextStyle(fontSize: 38)),
-        Text(
-          'অভিনন্দন!',
-          style: _style(fontSize: 25, fontWeight: FontWeight.w700),
+        const SizedBox(
+          height: 40,
+          child: Center(
+            child: Text('👏', style: TextStyle(fontSize: 30)),
+          ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Text(
-          'আপনি আপনার ব্যবসা ও জীবন উন্নত করার সঠিক সিদ্ধান্ত নিচ্ছেন।',
-          style: _style(fontSize: 16, color: ColorPalette.gray700),
+          s.subGreetingTitle,
+          style: _style(fontSize: 20, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          s.subGreetingBody,
+          style: _style(fontSize: 16, fontWeight: FontWeight.w400),
           textAlign: TextAlign.center,
         ),
       ],
-    );
-  }
-}
-
-class _TestimonialBanner extends StatelessWidget {
-  const _TestimonialBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 162,
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFD233),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 16, 4, 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppStrings.of(context).support24Hours,
-                          style: _style(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.black,
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          '- এম ডি রবিউল, শ্রীপুর, গাজীপুর',
-                          style: _style(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Container(
-                    height: double.infinity,
-                    color: const Color(0xFFF1C532),
-                    alignment: Alignment.bottomCenter,
-                    child: const Icon(
-                      Icons.person_rounded,
-                      size: 92,
-                      color: Color(0xFF363636),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Positioned(
-            bottom: 8,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _Dot(),
-                _Dot(active: true),
-                _Dot(),
-                _Dot(),
-                _Dot(),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Dot extends StatelessWidget {
-  const _Dot({this.active = false});
-
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 7,
-      height: 7,
-      margin: const EdgeInsets.symmetric(horizontal: 2),
-      decoration: BoxDecoration(
-        color: active ? Colors.white : Colors.white54,
-        shape: BoxShape.circle,
-      ),
-    );
-  }
-}
-
-class _PlanCard extends StatelessWidget {
-  const _PlanCard({
-    required this.plan,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final SubscriptionPlan plan;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? ColorPalette.appBarStart : ColorPalette.gray200,
-            width: selected ? 2 : 1,
-          ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          plan.titleBn,
-                          style:
-                              _style(fontSize: 18, fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                      if ((plan.badgeBn ?? '').isNotEmpty) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: ColorPalette.green600,
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          child: Text(
-                            plan.badgeBn!,
-                            style: _style(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    plan.descriptionBn,
-                    style: _style(color: ColorPalette.gray600),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                if (plan.originalPriceBdt != null)
-                  Text(
-                    formatTaka(plan.originalPriceBdt!),
-                    style: _style(
-                      fontSize: 13,
-                      color: ColorPalette.red500,
-                    ).copyWith(decoration: TextDecoration.lineThrough),
-                  ),
-                Text(
-                  formatTaka(plan.priceBdt),
-                  style: _style(fontSize: 20, fontWeight: FontWeight.w700),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -433,23 +269,24 @@ class _PendingRequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.maybeOf(context);
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(HkSpace.cardPadding),
       decoration: BoxDecoration(
         color: ColorPalette.yellow50,
-        border: Border.all(color: ColorPalette.appBarStart),
-        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: ColorPalette.warningAmber),
+        borderRadius: BorderRadius.circular(HkRadius.card),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'আপনার পেমেন্ট রিকোয়েস্ট যাচাই চলছে',
+            s.subPendingTitle,
             style: _style(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
           Text(
-            '${request.planTitleBn} - ট্রানজেকশন আইডি: ${request.transactionId}',
+            s.subPendingDetail(request.planTitleBn, request.transactionId),
             style: _style(fontSize: 13, color: ColorPalette.gray700),
           ),
         ],
@@ -474,7 +311,10 @@ class _EmptyState extends StatelessWidget {
           const SizedBox(height: 12),
           TextButton(
             onPressed: onRefresh,
-            child: const Text('আবার চেষ্টা করুন'),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(HkSize.minTap, HkSize.minTap),
+            ),
+            child: Text(AppStrings.maybeOf(context).subRetry),
           ),
         ],
       ),

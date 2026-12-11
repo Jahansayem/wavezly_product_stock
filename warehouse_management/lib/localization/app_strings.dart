@@ -1199,6 +1199,89 @@ class AppStrings {
   String get trainingCallBody => _text(
       'আমাদের সাপোর্ট টিমকে ফোন করুন, আমরা ধাপে ধাপে দেখিয়ে দেব:',
       'Call our support team and we will walk you through it:');
+
+  // ---- Subscription: plans, payment, hint box ------------------------------
+  String get subGreetingTitle => _text('অভিনন্দন!', 'Congratulations!');
+  String get subGreetingBody => _text(
+      'আপনার ব্যবসার হিসাব গুছিয়ে রাখার সঠিক সিদ্ধান্ত নিচ্ছেন।',
+      'You are making the right choice for your business records.');
+  String get subPackagesTitle => _text('আমাদের প্যাকেজসমূহ', 'Our packages');
+  String get subInvest =>
+      _text('সাবস্ক্রিপশনে বিনিয়োগ করুন', 'Invest in a subscription');
+  String get subPendingButton =>
+      _text('রিকোয়েস্ট যাচাই চলছে', 'Request under review');
+  String get subPendingTitle => _text('আপনার পেমেন্ট রিকোয়েস্ট যাচাই চলছে',
+      'Your payment request is being checked');
+  String subPendingDetail(String plan, String trxId) =>
+      _text('$plan - ট্রানজেকশন আইডি: $trxId', '$plan - Transaction ID: $trxId');
+  String get subLoadError => _text('সাবস্ক্রিপশন তথ্য লোড করা যাচ্ছে না।',
+      'Could not load subscription details.');
+  String get subNoPlans => _text('এই মুহূর্তে কোনো প্যাকেজ পাওয়া যাচ্ছে না।',
+      'No packages are available right now.');
+  String get subNoChannels => _text(
+      'পেমেন্ট নম্বর এখনো কনফিগার করা হয়নি। সহায়তার জন্য যোগাযোগ করুন।',
+      'Payment numbers are not set up yet. Please contact support.');
+  String get subRetry => _text('আবার চেষ্টা করুন', 'Try again');
+  String get subLimitedTime => _text('সীমিত সময়ের জন্য', 'For a limited time');
+  String get subBenefit1Title =>
+      _text('বাকির হিসাব এক ক্লিকে', 'Dues in one tap');
+  String get subBenefit1Body => _text('কে কত দেবে, সব সময় হাতের কাছে',
+      'Who owes what, always at hand');
+  String get subBenefit2Title =>
+      _text('মোবাইল + কম্পিউটার একসাথে', 'Phone and computer together');
+  String get subBenefit2Body => _text('একই হিসাব দুই জায়গাতেই দেখুন',
+      'The same books on both');
+  String get subBenefit3Title =>
+      _text('ইন্টারনেট ছাড়াও চলে', 'Works without internet');
+  String get subBenefit3Body => _text('নেট এলে নিজে থেকেই সিঙ্ক হয়',
+      'Syncs by itself when you are back online');
+  String get subBenefit4Title =>
+      _text('নিরাপদ ব্যাকআপ', 'Safe backup');
+  String get subBenefit4Body => _text('ফোন হারালেও হিসাব হারাবে না',
+      'Lose the phone, keep the books');
+  String get subBenefit5Title =>
+      _text('২৪ ঘণ্টা সাপোর্ট', '24-hour support');
+  String get subBenefit5Body => _text('যেকোনো সমস্যায় আমরা পাশে আছি',
+      'We are here whenever you need us');
+
+  String get subPayTitle => _text('পেমেন্ট', 'Payment');
+  String get subPayFor => _text('আপনি কিনছেন', 'You are buying');
+  String get subPayMobileTitle =>
+      _text('মোবাইল ব্যাংকিং', 'Mobile banking');
+  String get subPayMobileNote => _text(
+      'Send Money করে ট্রানজেকশন আইডি দিন। যাচাইয়ের পর প্যাকেজ চালু হবে।',
+      'Send Money, then enter the transaction ID. The package starts once it is checked.');
+  String get subPayManualTitle =>
+      _text('ম্যানুয়াল পেমেন্ট', 'Manual payment');
+  String get subPayManualNote => _text(
+      'হোয়াটসঅ্যাপে আমাদের সাথে কথা বলে পেমেন্ট করুন',
+      'Pay by chatting with us on WhatsApp');
+  String get subPayWhatsApp => _text('হোয়াটসঅ্যাপ', 'WhatsApp');
+  String subPayWhatsAppText(String plan, String amount) => _text(
+      'আমি হালখাতার $plan ($amount) কিনতে চাই।',
+      'I want to buy the Halkhata $plan ($amount).');
+  String subPaySendMoneyTo(String number) =>
+      _text('$number নম্বরে Send Money করুন', 'Send Money to $number');
+  String get subPayAmount => _text('টাকার পরিমাণ', 'Amount');
+  String get subPayCopy => _text('নম্বর কপি করুন', 'Copy number');
+  String get subPayCopied => _text('নম্বর কপি করা হয়েছে', 'Number copied');
+  String get subPayTrxId => _text('ট্রানজেকশন আইডি', 'Transaction ID');
+  String get subPayTrxHint => _text('যেমন: 9CF2A7D8XY', 'e.g. 9CF2A7D8XY');
+  String get subPaySubmit =>
+      _text('পেমেন্ট রিকোয়েস্ট পাঠান', 'Send payment request');
+  String get subPayNeedTrx =>
+      _text('ট্রানজেকশন আইডি দিন।', 'Enter the transaction ID.');
+  String get subPayFailed => _text(
+      'রিকোয়েস্ট পাঠানো যায়নি। ট্রানজেকশন আইডি যাচাই করে আবার চেষ্টা করুন।',
+      'Could not send the request. Check the transaction ID and try again.');
+  String get subPaySent =>
+      _text('রিকোয়েস্ট পাঠানো হয়েছে', 'Request sent');
+  String get subPayFootnote => _text(
+      'আপনার পেমেন্ট যাচাই হওয়ার পর সাবস্ক্রিপশন চালু হবে।',
+      'Your subscription starts once the payment is checked.');
+  String get subHintPrefix =>
+      _text('সাবস্ক্রিপশন কিনতে', 'To buy a subscription');
+  String get subHintLink => _text('এখানে ক্লিক করুন', 'tap here');
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {
