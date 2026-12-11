@@ -1087,6 +1087,94 @@ class AppStrings {
       'ভিডিও দেখতে ইন্টারনেট সংযোগ প্রয়োজন', 'Video needs an internet connection');
   String get trainingVideoOpenFailed =>
       _text('ভিডিওটি খোলা যায়নি', 'Could not open the video');
+  // Guided tours (গাইডলাইন)
+  String get tourPracticeBanner =>
+      _text('অনুশীলন মোড — কিছু সেভ হবে না', 'Practice mode — nothing is saved');
+  String get tourExitTitle => _text('ট্রেনিং বন্ধ করবেন?', 'Stop the training?');
+  String get tourExitBody => _text(
+      'বন্ধ করলে আপনি ট্রেনিং পেজে ফিরে যাবেন।',
+      'You will go back to the training page.');
+  String get tourExitStay => _text('চালিয়ে যান', 'Continue');
+  String get tourExitLeave => _text('বন্ধ করুন', 'Stop');
+  String get tourCancel => _text('বাতিল করুন', 'Cancel');
+  String get tourLearnMore => _text('আরও শিখুন', 'Learn more');
+  String get tourFinish => _text('শেষ করুন', 'Finish');
+  String get tourNothingSaved => _text(
+      'এটি অনুশীলন ছিল, কিছুই সেভ হয়নি।', 'This was practice; nothing was saved.');
+  String get tourReceiptTotal => _text('মোট', 'Total');
+
+  String get tourProductTitle => _text('পণ্য যোগ করে কিভাবে?', 'How to add a product');
+  String get tourProductDesc => _text(
+      'ধাপে ধাপে দেখে নিন কিভাবে নতুন পণ্য যোগ করবেন',
+      'See step by step how to add a new product');
+  String get tourProductStart => _text('পণ্য যোগ দেখি', 'Show me');
+  String get tourProductStep1 =>
+      _text('নতুন পণ্য যোগ করতে এই বাটনে চাপ দিন', 'Tap this button to add a product');
+  String get tourProductStep2 =>
+      _text('এখানে চাপ দিয়ে পণ্যের নাম লিখুন', 'Tap here and type the product name');
+  String get tourProductStep3 => _text(
+      'পণ্যটি কত দামে বিক্রি করবেন, এখানে দিন', 'Enter the selling price here');
+  String get tourProductStep4 =>
+      _text('এখন দোকানে কতগুলো আছে, তা দিন', 'Enter how many you have now');
+  String get tourProductStep5 =>
+      _text('পণ্যটি কত দামে কিনেছেন, এখানে দিন', 'Enter the buying price here');
+  String get tourProductStep6 =>
+      _text('সেভ করতে এই বাটনে চাপ দিন', 'Tap this button to save');
+  String get tourProductDone =>
+      _text('প্রোডাক্ট যোগ করা হয়েছে (অনুশীলন)', 'Product added (practice)');
+  String get tourSampleProductName => _text('চা পাতা', 'Tea leaves');
+
+  String get tourSellTitle => _text('কীভাবে পণ্য বিক্রি করবেন', 'How to sell');
+  String get tourSellDesc => _text(
+      'একটি বিক্রি শুরু থেকে শেষ পর্যন্ত করে দেখুন', 'Make a sale from start to finish');
+  String get tourSellStart => _text('পণ্য বিক্রি করি', "Let's sell");
+  String get tourSellStep1 =>
+      _text('যে পণ্য বিক্রি করবেন, তাতে চাপ দিন', 'Tap the product you are selling');
+  String get tourSellStep2 =>
+      _text('নিচে চাপ দিয়ে কার্টে এগিয়ে যান', 'Tap below to go to the cart');
+  String get tourSellStep3 =>
+      _text('কতগুলো বিক্রি করছেন, এখানে দিন', 'Enter the quantity here');
+  String get tourSellStep4 =>
+      _text('পেমেন্টের জন্য এগিয়ে যান', 'Go on to payment');
+  String get tourSellStep5 =>
+      _text('টাকা কিভাবে পেলেন বেছে নিন: নগদ', 'Choose how you were paid: cash');
+  String get tourSellStep6 =>
+      _text('বিক্রি নিশ্চিত করতে এখানে চাপ দিন', 'Tap here to confirm the sale');
+  String get tourSellDone =>
+      _text('বিক্রি সম্পন্ন হয়েছে (অনুশীলন)', 'Sale completed (practice)');
+  String get tourSampleSellProduct => _text('নমুনা পণ্য', 'Sample product');
+
+  String get tourDueTitle =>
+      _text('বাকির খাতা কিভাবে কাজ করে?', 'How the due ledger works');
+  String get tourDueDesc => _text(
+      'কাস্টমারকে বাকি দেওয়া আর তার হিসাব রাখা শিখে নিন',
+      'Learn to give credit and keep track of it');
+  String get tourDueStart => _text('বাকিতে লেনদেন', 'Credit sale');
+  String get tourDueStep1 => _text(
+      'মোট কত পাবেন আর কত দেবেন, এখানে দেখুন',
+      'See here how much you will get and give');
+  String get tourDueStep2 => _text(
+      'যে কাস্টমারকে বাকি দেবেন, তাকে বেছে নিন', 'Choose the customer');
+  String get tourDueStep3 =>
+      _text('বাকি দিতে এই বাটনে চাপ দিন', 'Tap this button to give credit');
+  String get tourDueStep4 => _text('বাকির পরিমাণ লিখুন', 'Enter the amount');
+  String get tourDueStep5 => _text('সেভ করতে এখানে চাপ দিন', 'Tap here to save');
+  String get tourDueDone =>
+      _text('বাকি যোগ করা হয়েছে (অনুশীলন)', 'Credit added (practice)');
+  String get tourSampleCustomer => _text('রহিম স্টোর', 'Rahim Store');
+
+  String get tourReportTitle =>
+      _text('পণ্যের লাভ-ক্ষতি দেখতে চান?', 'Want to see your profit?');
+  String get tourReportDesc => _text(
+      'ব্যবসার রিপোর্টে কোথায় কী আছে দেখে নিন', 'See what the business report shows');
+  String get tourReportStart => _text('ব্যবসার রিপোর্ট', 'Business report');
+  String get tourReportStep1 =>
+      _text('আপনার অন্যান্য আয় ও ব্যয় এখানে দেখুন', 'Your other income and expenses');
+  String get tourReportStep2 =>
+      _text('সব বিক্রির রিপোর্ট এখানে দেখুন', 'The report of all your sales');
+  String get tourReportStep3 =>
+      _text('বিক্রি করা পণ্যের লাভ এখানে দেখুন', 'The profit on products sold');
+
   String get trainingCallTitle => _text(
       'অ্যাপ কিভাবে ব্যবহার করতে হবে বুঝতে পারছেন না?',
       'Not sure how to use the app?');

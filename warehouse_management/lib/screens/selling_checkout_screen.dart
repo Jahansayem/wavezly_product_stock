@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:wavezly/app/app_theme.dart';
 import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:wavezly/features/tour/tour_step.dart';
+import 'package:wavezly/features/tour/tour_target.dart';
 import 'package:wavezly/functions/toast.dart';
 import 'package:wavezly/models/customer.dart';
 import 'package:wavezly/models/selling_cart_item.dart';
@@ -475,7 +477,10 @@ class _SellingCheckoutScreenState extends State<SellingCheckoutScreen> {
         Row(
           children: [
             Expanded(
-              child: _buildPaymentOption('cash', 'নগদ', Icons.payments),
+              child: TourTarget(
+                id: TourIds.sellCash,
+                child: _buildPaymentOption('cash', 'নগদ', Icons.payments),
+              ),
             ),
             SizedBox(width: 8),
             Expanded(
@@ -773,22 +778,25 @@ class _SellingCheckoutScreenState extends State<SellingCheckoutScreen> {
         ],
       ),
       child: SafeArea(
-        child: ElevatedButton(
-          onPressed: _handleConfirm,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: ColorPalette.tealAccent,
-            foregroundColor: Colors.white,
-            minimumSize: Size(double.infinity, 48),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+        child: TourTarget(
+          id: TourIds.sellConfirm,
+          child: ElevatedButton(
+            onPressed: _handleConfirm,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: ColorPalette.tealAccent,
+              foregroundColor: Colors.white,
+              minimumSize: Size(double.infinity, 48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              elevation: 4,
             ),
-            elevation: 4,
-          ),
-          child: Text(
-            'নিশ্চিত করুন',
-            style: GoogleFonts.notoSansBengali(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
+            child: Text(
+              'নিশ্চিত করুন',
+              style: GoogleFonts.notoSansBengali(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ),

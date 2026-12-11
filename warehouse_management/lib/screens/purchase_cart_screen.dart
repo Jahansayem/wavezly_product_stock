@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:wavezly/app/app_theme.dart';
 import 'package:wavezly/widgets/hk/hk.dart';
+import 'package:wavezly/features/tour/tour_step.dart';
+import 'package:wavezly/features/tour/tour_target.dart';
 import 'package:wavezly/functions/oversell_dialog.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:wavezly/models/buying_cart_item.dart';
@@ -292,6 +294,7 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
 
                         return PurchaseCartItemCard(
                           item: item,
+                          qtyTourId: index == 0 ? TourIds.sellQuantity : null,
                           qtyController: controllers.qtyController,
                           priceController: controllers.priceController,
                           onBarcodePressed: () async {
@@ -747,32 +750,35 @@ class _PurchaseCartScreenState extends State<PurchaseCartScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _navigateToCheckout,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: ColorPalette.tealAccent,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 2,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'এগিয়ে যান',
-                      style: GoogleFonts.anekBangla(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
+            TourTarget(
+              id: TourIds.sellContinue,
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _navigateToCheckout,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: ColorPalette.tealAccent,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.white),
-                  ],
+                    elevation: 2,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'এগিয়ে যান',
+                        style: GoogleFonts.anekBangla(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.white),
+                    ],
+                  ),
                 ),
               ),
             ),

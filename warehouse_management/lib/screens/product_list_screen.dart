@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:wavezly/app/app_theme.dart';
 import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/localization/app_strings.dart';
+import 'package:wavezly/features/tour/practice_mode.dart';
+import 'package:wavezly/features/tour/tour_controller.dart';
+import 'package:wavezly/features/tour/tour_step.dart';
+import 'package:wavezly/features/tour/tour_target.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/product.dart';
 import '../services/pdf_export_service.dart';
@@ -16,15 +20,19 @@ import 'add_product_screen.dart' show AddProductScreen, AddProductResult;
 import 'barcode_scanner_screen.dart';
 
 class ProductListScreen extends StatefulWidget {
-  const ProductListScreen({Key? key}) : super(key: key);
+  const ProductListScreen({Key? key, this.productService}) : super(key: key);
+
+  /// Defaults to a new [ProductService] (tests pass a fake).
+  final ProductService? productService;
 
   @override
   State<ProductListScreen> createState() => _ProductListScreenState();
 }
 
 class _ProductListScreenState extends State<ProductListScreen> {
-  final ProductService _productService = ProductService();
-  final PdfExportService _pdfExportService = PdfExportService();
+  late final ProductService _productService =
+      widget.productService ?? ProductService();
+  late final PdfExportService _pdfExportService = PdfExportService();
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounceTimer;
   String _searchQuery = '';
@@ -267,10 +275,13 @@ class _ProductListScreenState extends State<ProductListScreen> {
       ),
       bottomNavigationBar: HkBottomActionBar(
         children: [
-          HkPrimaryButton(
-            icon: Icons.add,
-            label: strings.addProduct,
-            onPressed: _openAddProduct,
+          TourTarget(
+            id: TourIds.productAdd,
+            child: HkPrimaryButton(
+              icon: Icons.add,
+              label: strings.addProduct,
+              onPressed: _openAddProduct,
+            ),
           ),
         ],
       ),
@@ -393,8 +404,18 @@ class _ProductListScreenState extends State<ProductListScreen> {
     }
   }
 
+  /// [_handleAddProductResult], for tests.
+  @visibleForTesting
+  Future<void> handleAddResultForTest(AddProductResult result) =>
+      _handleAddProductResult(result);
+
   Future<void> _handleAddProductResult(AddProductResult result) async {
     final strings = AppStrings.of(context);
+    // অ্যাপ ট্রেইনিং practice tour: show the result, save nothing.
+    if (PracticeMode.isActive) {
+      await TourController.instance.practiceCompleted(strings.tourProductDone);
+      return;
+    }
     try {
       // Map AddProductResult to Product model
       final product = Product(

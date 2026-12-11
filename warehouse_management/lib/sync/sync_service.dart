@@ -1,3 +1,4 @@
+import 'package:wavezly/features/tour/practice_mode.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
@@ -708,6 +709,7 @@ class SyncService {
     required String recordId,
     Map<String, dynamic>? data,
   }) async {
+    PracticeMode.ensureCanWrite('queueOperation');
     final userId = data?['user_id'] as String? ?? _currentUserId;
     if (userId == null || userId.isEmpty) {
       throw Exception('No authenticated user for sync queue.');

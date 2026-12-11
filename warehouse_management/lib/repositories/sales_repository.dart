@@ -1,3 +1,4 @@
+import 'package:wavezly/features/tour/practice_mode.dart';
 import 'package:uuid/uuid.dart';
 import '../models/sale.dart';
 import '../models/sale_item.dart';
@@ -76,6 +77,7 @@ class SalesRepository {
     List<WarrantyDraft> warranties = const [],
     String? warrantyCustomerId,
   }) async {
+    PracticeMode.ensureCanWrite('processSale');
     try {
       await BillingAccessService.instance.ensureCanWrite();
       final userId = _userId;
@@ -188,6 +190,7 @@ class SalesRepository {
     DateTime? saleDate,
     String? photoUrl,
   }) async {
+    PracticeMode.ensureCanWrite('processQuickCashSale');
     try {
       await BillingAccessService.instance.ensureCanWrite();
       final userId = _userId;

@@ -18,6 +18,11 @@ import 'package:wavezly/models/selling_cart_item.dart';
 import 'package:wavezly/screens/barcode_scanner_screen.dart';
 import 'package:wavezly/screens/purchase_cart_screen.dart';
 import 'package:wavezly/services/auth_service.dart';
+import 'package:wavezly/features/tour/practice_mode.dart';
+import 'package:wavezly/features/tour/tour_controller.dart';
+import 'package:wavezly/features/tour/tour_dialogs.dart';
+import 'package:wavezly/features/tour/tour_step.dart';
+import 'package:wavezly/features/tour/tour_target.dart';
 import 'package:wavezly/services/customer_service.dart';
 import 'package:wavezly/services/printer_settings.dart';
 import 'package:wavezly/services/product_service.dart';
@@ -1605,6 +1610,8 @@ class _ProductListViewState extends State<_ProductListView>
   void initState() {
     super.initState();
     _searchController.addListener(_onSearchChanged);
+    // A practice tour adds a sample product when the shop has none.
+    TourController.instance.addListener(_onTourChanged);
 
     // Initialize stable product stream once - LOCAL ONLY (no sync trigger)
     _productsStream = _productService.getAllProductsLocalOnly();
@@ -1655,8 +1662,13 @@ class _ProductListViewState extends State<_ProductListView>
     });
   }
 
+  void _onTourChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    TourController.instance.removeListener(_onTourChanged);
     _searchController.dispose();
     _debounce?.cancel();
     _flyingAnimationController.dispose();
@@ -1908,6 +1920,29 @@ class _ProductListViewState extends State<_ProductListView>
     );
 
     if (result == null) return; // User cancelled
+
+    // অ্যাপ ট্রেইনিং practice tour: show a receipt preview instead of
+    // recording the sale (no processSale, stock change, SMS or print).
+    if (PracticeMode.isActive) {
+      if (!mounted) return;
+      final strings = AppStrings.maybeOf(context);
+      setState(() {
+        _selectedProductIds.clear();
+        _cartItems.clear();
+        _updateCartTotal();
+      });
+      await TourController.instance.practiceCompleted(
+        strings.tourSellDone,
+        details: PracticeReceiptPreview(
+          lines: [
+            for (final item in result.items)
+              (item.productName, item.quantity, item.salePrice),
+          ],
+          total: result.totalAmount,
+        ),
+      );
+      return;
+    }
 
     setState(() => _isProcessing = true);
 
@@ -2192,7 +2227,21 @@ class _ProductListViewState extends State<_ProductListView>
     );
   }
 
-  Widget _buildProductListView(List<Product> products) {
+  Widget _buildProductListView(List<Product> listed) {
+    var products = listed;
+    // অ্যাপ ট্রেইনিং: a shop with no products still gets one to practise
+    // on. It exists only in this list and is never saved.
+    if (products.isEmpty && PracticeMode.isActive) {
+      products = [
+        Product(
+          id: TourIds.practiceSampleId,
+          name: AppStrings.maybeOf(context).tourSampleSellProduct,
+          salePrice: 100,
+          cost: 80,
+          quantity: 10,
+        ),
+      ];
+    }
     if (products.isEmpty) {
       return Center(
         child: Column(
@@ -2217,7 +2266,10 @@ class _ProductListViewState extends State<_ProductListView>
           HkSpace.screenMargin, 0, HkSpace.screenMargin, HkSpace.gap,),
       itemCount: products.length,
       itemBuilder: (context, index) {
-        return _buildProductCard(products[index]);
+        final card = _buildProductCard(products[index]);
+        return index == 0
+            ? TourTarget(id: TourIds.sellFirstProduct, child: card)
+            : card;
       },
     );
   }
@@ -2386,67 +2438,70 @@ class _ProductListViewState extends State<_ProductListView>
             ),
           ),
           const SizedBox(width: HkSpace.gap),
-          Semantics(
-            button: true,
-            label: strings.sellOpenCart,
-            child: Material(
-              key: _cartButtonKey,
-              color: ColorPalette.surface,
-              borderRadius: BorderRadius.circular(HkRadius.button),
-              child: InkWell(
-                onTap: _isProcessing ? null : _handleCheckout,
+          TourTarget(
+            id: TourIds.sellCartBar,
+            child: Semantics(
+              button: true,
+              label: strings.sellOpenCart,
+              child: Material(
+                key: _cartButtonKey,
+                color: ColorPalette.surface,
                 borderRadius: BorderRadius.circular(HkRadius.button),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                      minHeight: HkSize.button, minWidth: 88,),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: _isProcessing
-                        ? const Center(
-                            widthFactor: 1,
-                            child: SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor:
-                                    AlwaysStoppedAnimation<Color>(primary),
+                child: InkWell(
+                  onTap: _isProcessing ? null : _handleCheckout,
+                  borderRadius: BorderRadius.circular(HkRadius.button),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                        minHeight: HkSize.button, minWidth: 88,),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: _isProcessing
+                          ? const Center(
+                              widthFactor: 1,
+                              child: SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor:
+                                      AlwaysStoppedAnimation<Color>(primary),
+                                ),
                               ),
-                            ),
-                          )
-                        : Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                key: _cartBadgeKey,
-                                child: AnimatedBuilder(
-                                  animation: _badgeScale,
-                                  builder: (context, child) {
-                                    return Transform.scale(
-                                      scale: _badgeScale.value,
-                                      child: child,
-                                    );
-                                  },
-                                  child: Text(
-                                    NumberFormatter.formatIntToBengali(
-                                        _cartItemCount,),
-                                    style: HkText.stat.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      color: AppTheme.textPrimary,
+                            )
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  key: _cartBadgeKey,
+                                  child: AnimatedBuilder(
+                                    animation: _badgeScale,
+                                    builder: (context, child) {
+                                      return Transform.scale(
+                                        scale: _badgeScale.value,
+                                        child: child,
+                                      );
+                                    },
+                                    child: Text(
+                                      NumberFormatter.formatIntToBengali(
+                                          _cartItemCount,),
+                                      style: HkText.stat.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        color: AppTheme.textPrimary,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 12),
-                              const Icon(Icons.chevron_right,
-                                  size: 24, color: AppTheme.textPrimary,),
-                            ],
-                          ),
+                                const SizedBox(width: 12),
+                                const Icon(Icons.chevron_right,
+                                    size: 24, color: AppTheme.textPrimary,),
+                              ],
+                            ),
+                    ),
                   ),
                 ),
               ),
-            ),
+          ),
           ),
         ],
       ),

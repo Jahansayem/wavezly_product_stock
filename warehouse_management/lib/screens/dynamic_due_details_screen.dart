@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/features/tour/practice_mode.dart';
+import 'package:wavezly/features/tour/tour_controller.dart';
+import 'package:wavezly/features/tour/tour_step.dart';
+import 'package:wavezly/features/tour/tour_target.dart';
 import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/app/app_theme.dart';
 import 'package:wavezly/widgets/hk/hk.dart';
@@ -26,7 +30,11 @@ class DynamicDueDetailsScreen extends StatefulWidget {
   const DynamicDueDetailsScreen({
     super.key,
     required this.customer,
+    this.customerService,
   });
+
+  /// Defaults to a new [CustomerService] (tests pass a fake).
+  final CustomerService? customerService;
 
   @override
   State<DynamicDueDetailsScreen> createState() =>
@@ -34,10 +42,12 @@ class DynamicDueDetailsScreen extends StatefulWidget {
 }
 
 class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
-  final CustomerService _customerService = CustomerService();
-  final PdfExportService _pdfExportService = PdfExportService();
-  final SmsService _smsService = SmsService();
-  final UserService _userService = UserService();
+  late final CustomerService _customerService =
+      widget.customerService ?? CustomerService();
+  late final PdfExportService _pdfExportService = PdfExportService();
+  // Created on first use (SMS only).
+  late final SmsService _smsService = SmsService();
+  late final UserService _userService = UserService();
   final TextEditingController _amountController = TextEditingController();
   final TextEditingController _noteController = TextEditingController();
 
@@ -150,6 +160,7 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
         createdAt: DateTime.now(),
       );
 
+      PracticeMode.ensureCanWrite('addTransaction');
       await _customerService.addTransaction(transaction);
 
       if (mounted) {
@@ -195,6 +206,13 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
   }
 
   Future<void> _processTransactionResult(DueTransactionResult result) async {
+    // অ্যাপ ট্রেইনিং practice tour: nothing is saved and no SMS is sent.
+    if (PracticeMode.isActive) {
+      await TourController.instance.practiceCompleted(
+        AppStrings.maybeOf(context).tourDueDone,
+      );
+      return;
+    }
     try {
       // Map UI type to database type
       // DueTxnType.give → 'GIVEN' (we give money to customer)
@@ -1476,41 +1494,44 @@ class _DynamicDueDetailsScreenState extends State<DynamicDueDetailsScreen> {
         child: Row(
           children: [
             Expanded(
-              child: GestureDetector(
-                onTap: _handleGivePressed,
-                child: Container(
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: ColorPalette.red500,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: isDark
-                        ? []
-                        : [
-                            BoxShadow(
-                              offset: const Offset(0, 10),
-                              blurRadius: 15,
-                              color: ColorPalette.red500.withOpacity(0.3),
-                            ),
-                          ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.remove_circle,
-                        color: _white,
-                        size: 24,
-                      ),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'GIVE (দিচ্ছি)',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
+              child: TourTarget(
+                id: TourIds.dueGive,
+                child: GestureDetector(
+                  onTap: _handleGivePressed,
+                  child: Container(
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: ColorPalette.red500,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: isDark
+                          ? []
+                          : [
+                              BoxShadow(
+                                offset: const Offset(0, 10),
+                                blurRadius: 15,
+                                color: ColorPalette.red500.withOpacity(0.3),
+                              ),
+                            ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.remove_circle,
                           color: _white,
+                          size: 24,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 8),
+                        const Text(
+                          'GIVE (দিচ্ছি)',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: _white,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

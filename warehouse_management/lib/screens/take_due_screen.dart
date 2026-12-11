@@ -10,6 +10,7 @@ import 'package:wavezly/models/customer_transaction.dart';
 import 'package:wavezly/services/customer_service.dart';
 import 'package:wavezly/services/sms_service.dart';
 import 'package:wavezly/services/user_service.dart';
+import 'package:wavezly/features/tour/practice_mode.dart';
 import 'package:wavezly/functions/toast.dart';
 
 enum DueTxnType { take, give }
@@ -225,6 +226,7 @@ class _TakeDueScreenState extends State<TakeDueScreen> {
         balance: null,
       );
 
+      PracticeMode.ensureCanWrite('addTransaction');
       await _customerService.addTransaction(transaction);
 
       // Reload customer to get updated balance before sending SMS

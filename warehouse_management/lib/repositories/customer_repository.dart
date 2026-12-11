@@ -1,3 +1,4 @@
+import 'package:wavezly/features/tour/practice_mode.dart';
 import 'package:uuid/uuid.dart';
 import '../models/customer.dart';
 import '../utils/due_totals.dart';
@@ -81,6 +82,7 @@ class CustomerRepository {
 
   // WRITE: Save locally + queue for sync
   Future<Customer> createCustomer(Customer customer) async {
+    PracticeMode.ensureCanWrite('createCustomer');
     try {
       await BillingAccessService.instance.ensureCanWrite();
       final userId = _userId;
@@ -192,6 +194,7 @@ class CustomerRepository {
   /// GIVEN = we gave to customer (increases their balance/our receivable)
   /// RECEIVED = customer paid us (decreases their balance/our receivable)
   Future<void> addTransaction(CustomerTransaction transaction) async {
+    PracticeMode.ensureCanWrite('addTransaction');
     try {
       await BillingAccessService.instance.ensureCanWrite();
       // Validate required fields

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/features/tour/tour_step.dart';
+import 'package:wavezly/features/tour/tour_target.dart';
 import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:wavezly/models/cashbox_transaction.dart';
@@ -185,15 +187,21 @@ class _ReportsPageState extends State<ReportsPage> {
                 ),
                 child: Column(
                   children: [
-                    _SalesReportSection(summary: _summary),
+                    TourTarget(
+                      id: TourIds.reportSales,
+                      child: _SalesReportSection(summary: _summary),
+                    ),
                     const SizedBox(height: 16),
-                    _OtherIncomeExpense(
-                      income: _summary.otherIncome,
-                      expense: _summary.otherExpense,
-                      onAddIncome: () =>
-                          _openCashboxEntry(TransactionType.cashIn),
-                      onAddExpense: () =>
-                          _openCashboxEntry(TransactionType.cashOut),
+                    TourTarget(
+                      id: TourIds.reportIncomeExpense,
+                      child: _OtherIncomeExpense(
+                        income: _summary.otherIncome,
+                        expense: _summary.otherExpense,
+                        onAddIncome: () =>
+                            _openCashboxEntry(TransactionType.cashIn),
+                        onAddExpense: () =>
+                            _openCashboxEntry(TransactionType.cashOut),
+                      ),
                     ),
                   ],
                 ),
@@ -441,7 +449,10 @@ class _SalesReportSectionState extends State<_SalesReportSection> {
                           ),
                         ),
                         const SizedBox(height: HkSpace.gap),
-                        _ProfitCard(summary: summary),
+                        TourTarget(
+                          id: TourIds.reportProfit,
+                          child: _ProfitCard(summary: summary),
+                        ),
                       ],
                     ),
                   ),

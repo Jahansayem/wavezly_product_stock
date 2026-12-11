@@ -9,6 +9,9 @@ import 'package:wavezly/models/product.dart';
 import 'package:wavezly/screens/barcode_scanner_screen.dart' show BarcodeScannerScreen, BarcodeScannerMode;
 import 'package:wavezly/widgets/product_image_picker.dart';
 import 'package:wavezly/services/product_service.dart';
+import 'package:wavezly/features/tour/practice_mode.dart';
+import 'package:wavezly/features/tour/tour_step.dart';
+import 'package:wavezly/features/tour/tour_target.dart';
 
 // ============================================================================
 // ENUMS
@@ -462,6 +465,8 @@ class _ProductFormBodyState extends State<ProductFormBody> {
             label: strings.productNameLabel,
             required: true,
             controller: _nameController,
+            tourId: TourIds.productName,
+            tourSample: strings.tourSampleProductName,
             placeholder: strings.productNameHint,
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
@@ -475,6 +480,8 @@ class _ProductFormBodyState extends State<ProductFormBody> {
             label: strings.salePriceLabel,
             required: true,
             controller: _salePriceController,
+            tourId: TourIds.productSalePrice,
+            tourSample: '120',
             placeholder: strings.salePriceHint,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d.]'))],
@@ -492,6 +499,8 @@ class _ProductFormBodyState extends State<ProductFormBody> {
                 : strings.stockInHandLabel,
             required: false,
             controller: _stockQtyController,
+            tourId: TourIds.productStock,
+            tourSample: '10',
             placeholder: strings.stockQtyHint,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -515,6 +524,8 @@ class _ProductFormBodyState extends State<ProductFormBody> {
             label: strings.purchasePriceLabel,
             required: false,
             controller: _purchasePriceController,
+            tourId: TourIds.productBuyPrice,
+            tourSample: '100',
             placeholder: strings.purchasePriceInputHint,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d.]'))],
@@ -821,11 +832,14 @@ class _ProductFormBodyState extends State<ProductFormBody> {
     final strings = AppStrings.of(context);
     return HkBottomActionBar(
       children: [
-        HkPrimaryButton(
-          label: widget.mode == ProductFormMode.edit
-              ? strings.productUpdateButton
-              : strings.productSaveButton,
-          onPressed: _handleSave,
+        TourTarget(
+          id: TourIds.productSave,
+          child: HkPrimaryButton(
+            label: widget.mode == ProductFormMode.edit
+                ? strings.productUpdateButton
+                : strings.productSaveButton,
+            onPressed: _handleSave,
+          ),
         ),
       ],
     );
@@ -846,6 +860,8 @@ class _ProductFormBodyState extends State<ProductFormBody> {
     int maxLines = 1,
     Color labelColor = textDark,
     Widget? suffixIcon,
+    String? tourId,
+    String? tourSample,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -864,48 +880,58 @@ class _ProductFormBodyState extends State<ProductFormBody> {
           ),
         ),
         const SizedBox(height: 4),
-        TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          inputFormatters: inputFormatters,
-          validator: validator,
-          maxLines: maxLines,
-          style: HkText.stat,
-          decoration: InputDecoration(
-            hintText: placeholder,
-            hintStyle: HkText.stat.copyWith(color: AppTheme.textSecondary),
-            filled: true,
-            fillColor: cardBg,
-            suffixIcon: suffixIcon,
-            constraints: const BoxConstraints(minHeight: HkSize.button),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: borderColor),
+        _tourField(
+          tourId,
+          tourSample == null ? null : () => controller.text = tourSample,
+          TextFormField(
+            controller: controller,
+            keyboardType: keyboardType,
+            inputFormatters: inputFormatters,
+            validator: validator,
+            maxLines: maxLines,
+            style: HkText.stat,
+            decoration: InputDecoration(
+              hintText: placeholder,
+              hintStyle: HkText.stat.copyWith(color: AppTheme.textSecondary),
+              filled: true,
+              fillColor: cardBg,
+              suffixIcon: suffixIcon,
+              constraints: const BoxConstraints(minHeight: HkSize.button),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: borderColor),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: borderColor),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: primary, width: 2),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: Colors.red),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: Colors.red, width: 2),
+              ),
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: borderColor),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: primary, width: 2),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Colors.red),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Colors.red, width: 2),
-            ),
+            cursorColor: primary,
           ),
-          cursorColor: primary,
         ),
       ],
     );
   }
+
+  /// Wraps [field] as tour target [tourId] (when given).
+  Widget _tourField(String? tourId, VoidCallback? autoFill, Widget field) =>
+      tourId == null
+          ? field
+          : TourTarget(id: tourId, autoFill: autoFill, child: field);
 
   Widget _buildBarcodeSuccessUI() {
     return Container(
@@ -1117,7 +1143,10 @@ class _ProductFormBodyState extends State<ProductFormBody> {
       try {
         // Add category via service
         final categoryName = controller.text.trim();
-        await _productService.addProductGroup(categoryName);
+        // A practice tour never saves; the category is only selected.
+        if (!PracticeMode.isActive) {
+          await _productService.addProductGroup(categoryName);
+        }
 
         // Set as selected category
         setState(() => _selectedCategory = categoryName);

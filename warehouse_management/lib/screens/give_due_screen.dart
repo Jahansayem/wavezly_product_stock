@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:wavezly/app/app_theme.dart';
 import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:flutter/services.dart';
+import 'package:wavezly/features/tour/tour_step.dart';
+import 'package:wavezly/features/tour/tour_target.dart';
 import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/utils/color_palette.dart';
 
@@ -236,27 +238,31 @@ class _GiveDueScreenState extends State<GiveDueScreen> {
                                   border: Border.all(color: _teal100, width: 1),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: TextField(
-                                  controller: _amountController,
-                                  keyboardType: TextInputType.number,
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                                  ],
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w500,
-                                    color: _gray700,
-                                  ),
-                                  decoration: const InputDecoration(
-                                    hintText: '০',
-                                    hintStyle: TextStyle(
-                                      color: Color(0xFFD1D5DB),
+                                child: TourTarget(
+                                  id: TourIds.dueAmount,
+                                  autoFill: () => _amountController.text = '500',
+                                  child: TextField(
+                                    controller: _amountController,
+                                    keyboardType: TextInputType.number,
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                                    ],
+                                    style: const TextStyle(
                                       fontSize: 20,
+                                      fontWeight: FontWeight.w500,
+                                      color: _gray700,
                                     ),
-                                    border: InputBorder.none,
-                                    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                                    focusedBorder: InputBorder.none,
-                                    enabledBorder: InputBorder.none,
+                                    decoration: const InputDecoration(
+                                      hintText: '০',
+                                      hintStyle: TextStyle(
+                                        color: Color(0xFFD1D5DB),
+                                        fontSize: 20,
+                                      ),
+                                      border: InputBorder.none,
+                                      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                                      focusedBorder: InputBorder.none,
+                                      enabledBorder: InputBorder.none,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -445,22 +451,25 @@ class _GiveDueScreenState extends State<GiveDueScreen> {
               SizedBox(
                 width: double.infinity,
                 height: 56,
-                child: ElevatedButton(
-                  onPressed: _onSubmit,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _primaryTeal,
-                    foregroundColor: Colors.white,
-                    elevation: 8,
-                    shadowColor: _primaryTeal.withOpacity(0.3),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                child: TourTarget(
+                  id: TourIds.dueSave,
+                  child: ElevatedButton(
+                    onPressed: _onSubmit,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _primaryTeal,
+                      foregroundColor: Colors.white,
+                      elevation: 8,
+                      shadowColor: _primaryTeal.withOpacity(0.3),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                  ),
-                  child: const Text(
-                    'আপডেট',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                    child: const Text(
+                      'আপডেট',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),

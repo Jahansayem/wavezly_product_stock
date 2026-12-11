@@ -5,6 +5,10 @@ import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:wavezly/features/tour/tour_step.dart';
+import 'package:wavezly/features/tour/tour_target.dart';
+import 'package:wavezly/features/tour/practice_mode.dart';
+import 'package:wavezly/features/tour/tour_controller.dart';
 import 'package:wavezly/models/customer.dart';
 import 'package:wavezly/services/customer_service.dart';
 import 'package:wavezly/services/pdf_export_service.dart';
@@ -39,10 +43,17 @@ class _CustomersPageState extends State<CustomersPage> {
     super.initState();
     // Initialize single customers stream (reused across all StreamBuilders)
     _customersStream = _customerService.getAllCustomers();
+    // A practice tour shows a sample customer at the top of the list.
+    TourController.instance.addListener(_onTourChanged);
+  }
+
+  void _onTourChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    TourController.instance.removeListener(_onTourChanged);
     _searchController.dispose();
     super.dispose();
   }
@@ -211,11 +222,14 @@ class _CustomersPageState extends State<CustomersPage> {
               ? _computeSummary(snapshot.data!)
               : {'toReceive': 0.0, 'toGive': 0.0, 'netTotal': 0.0};
 
-          return BakirSummaryCard(
-            toReceive: summary['toReceive']!,
-            toGive: summary['toGive']!,
-            netTotal: summary['netTotal']!,
-            onHistoryTap: _showHistorySheet,
+          return TourTarget(
+            id: TourIds.dueSummary,
+            child: BakirSummaryCard(
+              toReceive: summary['toReceive']!,
+              toGive: summary['toGive']!,
+              netTotal: summary['netTotal']!,
+              onHistoryTap: _showHistorySheet,
+            ),
           );
         },
       ),
@@ -272,6 +286,14 @@ class _CustomersPageState extends State<CustomersPage> {
     );
   }
 
+  /// The practice-only customer shown during the বাকির খাতা tour.
+  Customer _practiceCustomer() => Customer(
+        id: TourIds.practiceSampleId,
+        name: AppStrings.maybeOf(context).tourSampleCustomer,
+        phone: '',
+        customerType: 'customer',
+      );
+
   // Customer list
   Widget _buildCustomerList() {
     return StreamBuilder<List<Customer>>(
@@ -287,11 +309,17 @@ class _CustomersPageState extends State<CustomersPage> {
           );
         }
 
-        if (!snapshot.hasData || snapshot.data!.isEmpty) {
+        // অ্যাপ ট্রেইনিং: a practice customer on top of the list. It exists
+        // only on screen and is never saved.
+        final practice = PracticeMode.isActive;
+        if (!practice && (!snapshot.hasData || snapshot.data!.isEmpty)) {
           return SliverToBoxAdapter(child: _buildEmptyState());
         }
 
-        final filteredCustomers = _applyFilters(snapshot.data!);
+        final filteredCustomers = [
+          if (practice) _practiceCustomer(),
+          ..._applyFilters(snapshot.data ?? const []),
+        ];
 
         if (filteredCustomers.isEmpty) {
           return SliverToBoxAdapter(
@@ -304,7 +332,7 @@ class _CustomersPageState extends State<CustomersPage> {
         return SliverList(
           delegate: SliverChildBuilderDelegate(
             (context, index) {
-              return BakirCustomerListItem(
+              final item = BakirCustomerListItem(
                 customer: filteredCustomers[index],
                 onTap: () {
                   Navigator.push(
@@ -317,6 +345,9 @@ class _CustomersPageState extends State<CustomersPage> {
                   );
                 },
               );
+              return filteredCustomers[index].id == TourIds.practiceSampleId
+                  ? TourTarget(id: TourIds.dueSampleCustomer, child: item)
+                  : item;
             },
             childCount: filteredCustomers.length,
           ),

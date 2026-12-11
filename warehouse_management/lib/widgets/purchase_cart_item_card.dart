@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wavezly/features/tour/tour_target.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:wavezly/models/buying_cart_item.dart';
@@ -14,6 +15,9 @@ class PurchaseCartItemCard extends StatelessWidget {
   final VoidCallback onEditPressed;
   final VoidCallback onRemove;
 
+  /// Marks the quantity field as this tour target (অ্যাপ ট্রেইনিং).
+  final String? qtyTourId;
+
   const PurchaseCartItemCard({
     Key? key,
     required this.item,
@@ -23,6 +27,7 @@ class PurchaseCartItemCard extends StatelessWidget {
     required this.onExpiryPressed,
     required this.onEditPressed,
     required this.onRemove,
+    this.qtyTourId,
   }) : super(key: key);
 
   String get _totalFormatted {
@@ -31,6 +36,14 @@ class PurchaseCartItemCard extends StatelessWidget {
     double total = qty * price;
     return formatTaka(total);
   }
+
+  Widget _qtyTarget(Widget field) => qtyTourId == null
+      ? field
+      : TourTarget(
+          id: qtyTourId!,
+          autoFill: () => qtyController.text = '1',
+          child: field,
+        );
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +148,8 @@ class PurchaseCartItemCard extends StatelessWidget {
                     children: [
                       // Quantity input
                       Expanded(
-                        child: TextField(
+                        child: _qtyTarget(
+                          TextField(
                           controller: qtyController,
                           keyboardType: TextInputType.number,
                           textAlign: TextAlign.center,
@@ -164,6 +178,7 @@ class PurchaseCartItemCard extends StatelessWidget {
                             fillColor: Colors.white,
                             isDense: true,
                           ),
+                        ),
                         ),
                       ),
                       const SizedBox(width: 8),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:wavezly/app/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:wavezly/features/tour/tour_layer.dart';
 import 'package:wavezly/localization/app_locale_controller.dart';
 import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/screens/splash/shopstock_splash.dart';
@@ -76,7 +77,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           // their own header instead of an AppBar.
           builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
             value: AppTheme.statusBarStyle,
-            child: child ?? const SizedBox.shrink(),
+            // Guided tours (অ্যাপ ট্রেইনিং) draw above every route.
+            child: TourHost(child: child ?? const SizedBox.shrink()),
           ),
           home: const ShopStockSplash(),
         );

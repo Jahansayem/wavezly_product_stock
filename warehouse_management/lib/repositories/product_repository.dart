@@ -1,3 +1,4 @@
+import 'package:wavezly/features/tour/practice_mode.dart';
 import 'dart:io';
 import 'package:uuid/uuid.dart';
 import '../models/product.dart';
@@ -66,6 +67,7 @@ class ProductRepository {
 
   // WRITE: Save locally + queue for sync
   Future<void> addProduct(Product product, {File? imageFile}) async {
+    PracticeMode.ensureCanWrite('addProduct');
     try {
       await BillingAccessService.instance.ensureCanWrite();
       final userId = _userId;
@@ -398,6 +400,7 @@ class ProductRepository {
   }
 
   Future<void> addProductGroup(String groupName) async {
+    PracticeMode.ensureCanWrite('addProductGroup');
     try {
       final userId = _userId;
       final id = const Uuid().v4();
@@ -537,6 +540,7 @@ class ProductRepository {
     String? saleId,
     String? saleNumber,
   }) async {
+    PracticeMode.ensureCanWrite('applyLocalStockDeductions');
     final userId = _userId;
     final changes =
         await _productDao.applyLocalStockDeductions(userId, deductions);
