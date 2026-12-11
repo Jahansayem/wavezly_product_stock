@@ -1282,6 +1282,8 @@ class AppStrings {
   String get subHintPrefix =>
       _text('সাবস্ক্রিপশন কিনতে', 'To buy a subscription');
   String get subHintLink => _text('এখানে ক্লিক করুন', 'tap here');
+  String homeOfferNowOnly(String price) =>
+      _text('এখন মাত্র $price', 'Now only $price');
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

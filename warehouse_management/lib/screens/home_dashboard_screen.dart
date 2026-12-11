@@ -29,7 +29,9 @@ import 'package:wavezly/screens/stock_book_screen_v2.dart';
 import 'package:wavezly/screens/subscription_screen.dart';
 import 'package:wavezly/screens/user_list_screen_v1.dart';
 import 'package:wavezly/screens/warranty/warranty_list_screen.dart';
+import 'package:wavezly/models/subscription_purchase.dart';
 import 'package:wavezly/services/popup_coordinator.dart';
+import 'package:wavezly/services/subscription_purchase_service.dart';
 import 'package:wavezly/services/app_lock_service.dart';
 import 'package:wavezly/services/dashboard_service.dart';
 import 'package:wavezly/services/onboarding_progress_service.dart';
@@ -1190,13 +1192,55 @@ class _PromoCarouselState extends State<_PromoCarousel> {
 }
 
 /// The OFFER banner, as one promo slide (flat brand amber).
-class _OfferSlide extends StatelessWidget {
+///
+/// The discount and price come from the featured lifetime plan, so the
+/// banner matches what the subscription screen sells; offline (or with no
+/// such plan) it shows the fixed text.
+class _OfferSlide extends StatefulWidget {
   const _OfferSlide({required this.onTap});
 
   final VoidCallback onTap;
 
+  /// Loaded once per app run.
+  static Future<SubscriptionPlan?>? _offer;
+
+  static Future<SubscriptionPlan?> _loadOffer() async {
+    try {
+      final catalog = await SubscriptionPurchaseService().loadCatalog();
+      for (final plan in catalog.plans) {
+        if (plan.isFeatured &&
+            plan.originalPriceBdt != null &&
+            plan.originalPriceBdt! > plan.priceBdt) {
+          return plan;
+        }
+      }
+    } catch (_) {
+      // Offline or signed out: keep the fixed text.
+    }
+    return null;
+  }
+
+  @override
+  State<_OfferSlide> createState() => _OfferSlideState();
+}
+
+class _OfferSlideState extends State<_OfferSlide> {
+  SubscriptionPlan? _plan;
+
+  @override
+  void initState() {
+    super.initState();
+    (_OfferSlide._offer ??= _OfferSlide._loadOffer()).then((plan) {
+      if (mounted && plan != null) setState(() => _plan = plan);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final onTap = widget.onTap;
+    final plan = _plan;
+    final num discount =
+        plan == null ? 2025 : plan.originalPriceBdt! - plan.priceBdt;
     final dark = ColorPalette.gray900;
     return Material(
       color: ColorPalette.appBarStart,
@@ -1249,7 +1293,7 @@ class _OfferSlide extends StatelessWidget {
                       textBaseline: TextBaseline.alphabetic,
                       children: [
                         Text(
-                          formatTaka(2025),
+                          formatTaka(discount),
                           style: HkText.title.copyWith(height: 1.3),
                         ),
                         const SizedBox(width: 8),
@@ -1264,7 +1308,10 @@ class _OfferSlide extends StatelessWidget {
                       ],
                     ),
                     Text(
-                      'সাথে থাকছে নিশ্চিত উপহার',
+                      plan == null
+                          ? 'সাথে থাকছে নিশ্চিত উপহার'
+                          : AppStrings.maybeOf(context)
+                              .homeOfferNowOnly(formatTaka(plan.priceBdt)),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: HkText.body.copyWith(
