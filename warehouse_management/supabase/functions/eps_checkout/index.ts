@@ -57,12 +57,12 @@ function json(body: unknown, status = 200): Response {
 function config(): EpsConfig | null {
   const c = {
     base: (Deno.env.get("EPS_BASE_URL") ?? "https://sandboxpgapi.eps.com.bd")
-      .replace(/\/+$/, ""),
-    userName: Deno.env.get("EPS_USERNAME") ?? "",
-    password: Deno.env.get("EPS_PASSWORD") ?? "",
-    hashKey: Deno.env.get("EPS_HASH_KEY") ?? "",
-    merchantId: Deno.env.get("EPS_MERCHANT_ID") ?? "",
-    storeId: Deno.env.get("EPS_STORE_ID") ?? "",
+      .trim().replace(/\/+$/, ""),
+    userName: (Deno.env.get("EPS_USERNAME") ?? "").trim(),
+    password: (Deno.env.get("EPS_PASSWORD") ?? "").trim(),
+    hashKey: (Deno.env.get("EPS_HASH_KEY") ?? "").trim(),
+    merchantId: (Deno.env.get("EPS_MERCHANT_ID") ?? "").trim(),
+    storeId: (Deno.env.get("EPS_STORE_ID") ?? "").trim(),
   };
   return c.userName && c.password && c.hashKey && c.merchantId && c.storeId
     ? c
@@ -96,9 +96,21 @@ async function getToken(c: EpsConfig): Promise<string> {
     },
     body: JSON.stringify({ userName: c.userName, password: c.password }),
   });
-  const body = await res.json().catch(() => null);
+  const text = await res.text();
+  let body: Record<string, unknown> | null = null;
+  try {
+    body = JSON.parse(text);
+  } catch (_) {
+    body = null;
+  }
   if (!res.ok || !body?.token) {
-    throw new Error(`EPS token failed: ${body?.errorMessage ?? res.status}`);
+    // Never log the credentials; EPS's reply carries no secrets.
+    console.error(
+      `EPS GetToken ${res.status} at ${c.base}: ${text.slice(0, 300)}`,
+    );
+    throw new Error(
+      `EPS token failed: ${body?.errorMessage ?? body?.ErrorMessage ?? res.status}`,
+    );
   }
   return body.token as string;
 }
@@ -362,7 +374,20 @@ serve(async (req) => {
 
     const back = `${supabaseUrl}/functions/v1/eps_checkout?mtid=${mtid}&result=`;
     const phone = String(profile?.phone ?? caller.phone ?? "").replace(/^\+?88/, "");
-    const epsToken = await getToken(c);
+    let epsToken: string;
+    try {
+      epsToken = await getToken(c);
+    } catch (error) {
+      await admin
+        .from("subscription_payment_requests")
+        .update({
+          status: "rejected",
+          reviewed_at: new Date().toISOString(),
+          rejection_reason: String((error as Error)?.message ?? error),
+        })
+        .eq("id", request.id);
+      throw error;
+    }
     const res = await fetch(`${c.base}/v1/EPSEngine/InitializeEPS`, {
       method: "POST",
       headers: {
@@ -396,9 +421,16 @@ serve(async (req) => {
         ValueA: ownerId,
       }),
     });
-    const init = await res.json().catch(() => null);
+    const initText = await res.text();
+    let init: Record<string, unknown> | null = null;
+    try {
+      init = JSON.parse(initText);
+    } catch (_) {
+      init = null;
+    }
     const redirect = init?.RedirectURL ?? init?.redirectURL;
     if (!res.ok || !redirect) {
+      console.error(`EPS InitializeEPS ${res.status}: ${initText.slice(0, 300)}`);
       await admin
         .from("subscription_payment_requests")
         .update({
@@ -417,6 +449,7 @@ serve(async (req) => {
 
     return json({ success: true, redirect_url: redirect, merchant_transaction_id: mtid });
   } catch (error) {
+    console.error(`eps_checkout: ${String((error as Error)?.message ?? error)}`);
     return json({ success: false, error: String((error as Error)?.message ?? error) }, 500);
   }
 });
