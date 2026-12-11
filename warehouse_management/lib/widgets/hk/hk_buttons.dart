@@ -48,7 +48,8 @@ class HkPrimaryButton extends StatelessWidget {
       fixedSize: const Size.fromHeight(HkSize.button),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(HkRadius.button),),
+        borderRadius: BorderRadius.circular(HkRadius.button),
+      ),
       textStyle: textStyle ?? HkText.button.copyWith(fontSize: 16),
       elevation: 0,
     );
@@ -79,6 +80,7 @@ class HkOutlinedButton extends StatelessWidget {
     this.trailingIcon,
     this.variant = HkButtonVariant.primary,
     this.textStyle,
+    this.dense = false,
   });
 
   final String label;
@@ -92,23 +94,32 @@ class HkOutlinedButton extends StatelessWidget {
   /// Overrides the label style (default [HkText.button] at 16sp).
   final TextStyle? textStyle;
 
+  /// Draws the button [HkSize.denseButton] tall; the tap area stays
+  /// [HkSize.minTap].
+  final bool dense;
+
   @override
   Widget build(BuildContext context) {
+    final drawnHeight = dense ? HkSize.denseButton : HkSize.button;
     final style = OutlinedButton.styleFrom(
       backgroundColor: ColorPalette.surface,
       foregroundColor: variant.color,
       side: BorderSide(color: variant.color),
-      minimumSize: const Size.fromHeight(HkSize.button),
-      fixedSize: const Size.fromHeight(HkSize.button),
+      minimumSize: Size.fromHeight(drawnHeight),
+      fixedSize: Size.fromHeight(drawnHeight),
+      tapTargetSize: MaterialTapTargetSize.padded,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(HkRadius.button),),
+        borderRadius: BorderRadius.circular(HkRadius.button),
+      ),
       textStyle: textStyle ?? HkText.button.copyWith(fontSize: 16),
     );
     final text = _label(label, trailingIcon);
+    // Dense: no fixed height, so the padded tap target (48dp) wraps the
+    // 32dp drawn button.
     return SizedBox(
       width: double.infinity,
-      height: HkSize.button,
+      height: dense ? null : HkSize.button,
       child: icon == null
           ? OutlinedButton(onPressed: onPressed, style: style, child: text)
           : OutlinedButton.icon(

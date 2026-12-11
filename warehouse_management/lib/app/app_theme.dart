@@ -335,6 +335,10 @@ abstract final class HkSize {
   static const double appBar = 64;
   static const double homeAppBar = 69;
   static const double button = 48;
+
+  /// Drawn height of a small inline button (e.g. "এডিট করুন"); its tap
+  /// area is still [minTap].
+  static const double denseButton = 32;
   static const double searchField = 50;
   static const double chip = 30;
   static const double chipTap = 48;

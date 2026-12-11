@@ -21,14 +21,39 @@ import 'package:wavezly/utils/number_formatter.dart';
 
 /// হালখাতা app settings: QR, categories, decimals, currency, app lock, shop
 /// switch, backup, Excel download, recycle bin and app reset.
-class AppSettingsScreen extends StatefulWidget {
+class AppSettingsScreen extends StatelessWidget {
   const AppSettingsScreen({super.key});
 
   @override
-  State<AppSettingsScreen> createState() => _AppSettingsScreenState();
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: HkAppBar(title: AppStrings.of(context).halkhataAppSettings),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+              HkSpace.screenMargin, 16, HkSpace.screenMargin, 24),
+          children: const [AppSettingsItems()],
+        ),
+      ),
+    );
+  }
 }
 
-class _AppSettingsScreenState extends State<AppSettingsScreen> {
+/// The app settings sections, with their actions. Shown by
+/// [AppSettingsScreen] and inline, [dense], in the Settings page when its
+/// "হালখাতা অ্যাপ সেটিংস" row is expanded.
+class AppSettingsItems extends StatefulWidget {
+  const AppSettingsItems({super.key, this.dense = false});
+
+  /// Compact rows without subtitles, for the inline panel.
+  final bool dense;
+
+  @override
+  State<AppSettingsItems> createState() => _AppSettingsItemsState();
+}
+
+class _AppSettingsItemsState extends State<AppSettingsItems> {
   final SyncService _syncService = SyncService();
   final DashboardService _dashboardService = DashboardService();
   final AppLockService _appLock = AppLockService.instance;
@@ -317,100 +342,109 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     final strings = _strings;
     final shopName = BusinessProfileService.instance.activeShopName;
 
-    return Scaffold(
-      appBar: HkAppBar(title: strings.halkhataAppSettings),
-      body: SafeArea(
-        top: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-              HkSpace.screenMargin, 16, HkSpace.screenMargin, 24),
-          children: [
-            _Section(title: strings.settingsGeneralSection, children: [
-              _SettingsRow(
-                icon: Icons.qr_code_2_rounded,
-                label: strings.bkashNagadQr,
-                subtitle: strings.bkashNagadQrSubtitle,
-                onTap: _openPaymentQr,
+    return _DenseScope(
+      dense: widget.dense,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Section(title: strings.settingsGeneralSection, children: [
+            _SettingsRow(
+              icon: Icons.qr_code_2_rounded,
+              label: strings.bkashNagadQr,
+              subtitle: strings.bkashNagadQrSubtitle,
+              onTap: _openPaymentQr,
+            ),
+            _SettingsRow(
+              icon: Icons.grid_view_rounded,
+              label: strings.customCategory,
+              subtitle: strings.customCategorySubtitle,
+              onTap: _openCustomCategory,
+            ),
+            ValueListenableBuilder<int>(
+              // TODO(F-later): amounts use formatTaka and ignore this setting.
+              valueListenable: CurrencySettings.decimals,
+              builder: (_, places, __) => _SettingsRow(
+                icon: Icons.tag_rounded,
+                label: strings.decimalPoint,
+                trailingText: strings.decimalPlacesLabel(places),
+                onTap: _chooseDecimals,
               ),
-              _SettingsRow(
-                icon: Icons.grid_view_rounded,
-                label: strings.customCategory,
-                subtitle: strings.customCategorySubtitle,
-                onTap: _openCustomCategory,
+            ),
+            _SettingsRow(
+              icon: Icons.currency_exchange_rounded,
+              label: strings.currency,
+              subtitle: strings.currencyReadOnly,
+              trailingText:
+                  '${CurrencySettings.currencyCode} | ${CurrencySettings.currencySymbol}',
+            ),
+          ]),
+          _Section(title: strings.settingsSecuritySection, children: [
+            _SettingsRow(
+              icon: Icons.lock_outline_rounded,
+              label: strings.appLock,
+              subtitle: strings.appLockSubtitle,
+              onTap: () => _toggleAppLock(!_isAppLockEnabled),
+              trailing: Switch.adaptive(
+                value: _isAppLockEnabled,
+                activeThumbColor: ColorPalette.blue600,
+                onChanged: _toggleAppLock,
               ),
-              ValueListenableBuilder<int>(
-                // TODO(F-later): amounts use formatTaka and ignore this setting.
-                valueListenable: CurrencySettings.decimals,
-                builder: (_, places, __) => _SettingsRow(
-                  icon: Icons.tag_rounded,
-                  label: strings.decimalPoint,
-                  trailingText: strings.decimalPlacesLabel(places),
-                  onTap: _chooseDecimals,
-                ),
-              ),
-              _SettingsRow(
-                icon: Icons.currency_exchange_rounded,
-                label: strings.currency,
-                subtitle: strings.currencyReadOnly,
-                trailingText:
-                    '${CurrencySettings.currencyCode} | ${CurrencySettings.currencySymbol}',
-              ),
-            ]),
-            _Section(title: strings.settingsSecuritySection, children: [
-              _SettingsRow(
-                icon: Icons.lock_outline_rounded,
-                label: strings.appLock,
-                subtitle: strings.appLockSubtitle,
-                onTap: () => _toggleAppLock(!_isAppLockEnabled),
-                trailing: Switch.adaptive(
-                  value: _isAppLockEnabled,
-                  activeThumbColor: ColorPalette.blue600,
-                  onChanged: _toggleAppLock,
-                ),
-              ),
-              _SettingsRow(
-                icon: Icons.storefront_rounded,
-                label: strings.switchShop,
-                subtitle: shopName,
-                onTap: _openShopSwitcher,
-              ),
-            ]),
-            _Section(title: strings.settingsDataSection, children: [
-              _SettingsRow(
-                icon: Icons.cloud_upload_rounded,
-                label: strings.dataBackup,
-                subtitle: strings.dataBackupSubtitle,
-                onTap: _backupData,
-                trailing: _isBackingUp ? const _Spinner() : null,
-              ),
-              _SettingsRow(
-                icon: Icons.file_download_outlined,
-                label: strings.dataDownload,
-                subtitle: strings.dataDownloadSubtitle,
-                onTap: _downloadData,
-                trailing: _isExporting ? const _Spinner() : null,
-              ),
-              _SettingsRow(
-                icon: Icons.delete_outline_rounded,
-                label: strings.recycleBin,
-                subtitle: strings.recycleBinSubtitle,
-                onTap: _openRecycleBin,
-              ),
-            ]),
-            _Section(title: strings.settingsDangerSection, children: [
-              _SettingsRow(
-                icon: Icons.restart_alt_rounded,
-                label: strings.appReset,
-                subtitle: strings.appResetSubtitle,
-                onTap: _resetApp,
-                destructive: true,
-              ),
-            ]),
-          ],
-        ),
+            ),
+            _SettingsRow(
+              icon: Icons.storefront_rounded,
+              label: strings.switchShop,
+              subtitle: shopName,
+              onTap: _openShopSwitcher,
+            ),
+          ]),
+          _Section(title: strings.settingsDataSection, children: [
+            _SettingsRow(
+              icon: Icons.cloud_upload_rounded,
+              label: strings.dataBackup,
+              subtitle: strings.dataBackupSubtitle,
+              onTap: _backupData,
+              trailing: _isBackingUp ? const _Spinner() : null,
+            ),
+            _SettingsRow(
+              icon: Icons.file_download_outlined,
+              label: strings.dataDownload,
+              subtitle: strings.dataDownloadSubtitle,
+              onTap: _downloadData,
+              trailing: _isExporting ? const _Spinner() : null,
+            ),
+            _SettingsRow(
+              icon: Icons.delete_outline_rounded,
+              label: strings.recycleBin,
+              subtitle: strings.recycleBinSubtitle,
+              onTap: _openRecycleBin,
+            ),
+          ]),
+          _Section(title: strings.settingsDangerSection, children: [
+            _SettingsRow(
+              icon: Icons.restart_alt_rounded,
+              label: strings.appReset,
+              subtitle: strings.appResetSubtitle,
+              onTap: _resetApp,
+              destructive: true,
+            ),
+          ]),
+        ],
       ),
     );
   }
+}
+
+/// Tells [_Section] and [_SettingsRow] to draw compactly.
+class _DenseScope extends InheritedWidget {
+  const _DenseScope({required this.dense, required super.child});
+
+  final bool dense;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_DenseScope>()?.dense ?? false;
+
+  @override
+  bool updateShouldNotify(_DenseScope oldWidget) => dense != oldWidget.dense;
 }
 
 /// Typed confirmation for অ্যাপ রিসেট: the button only enables once the
@@ -504,8 +538,9 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dense = _DenseScope.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: EdgeInsets.only(bottom: dense ? 8 : 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -529,7 +564,7 @@ class _Section extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: dense ? 4 : 10),
           ...children,
         ],
       ),
@@ -558,6 +593,7 @@ class _SettingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dense = _DenseScope.of(context);
     final accent = destructive ? ColorPalette.red600 : ColorPalette.blue600;
     final Widget trailingWidget;
     if (trailing != null) {
@@ -579,6 +615,38 @@ class _SettingsRow extends StatelessWidget {
       );
     } else {
       trailingWidget = const SizedBox.shrink();
+    }
+
+    if (dense) {
+      // Inline panel: flat 48dp rows, 24dp icon, no subtitle.
+      return InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(HkRadius.card),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: HkSize.minTap),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              children: [
+                Icon(icon, size: 22, color: accent),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: HkText.body.copyWith(
+                      color: destructive
+                          ? ColorPalette.red600
+                          : ColorPalette.gray700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                trailingWidget,
+              ],
+            ),
+          ),
+        ),
+      );
     }
 
     return Padding(

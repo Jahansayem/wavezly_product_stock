@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 
 class AppStrings {
   AppStrings(this.locale);
@@ -44,10 +45,20 @@ class AppStrings {
         'প্রোফাইল তথ্য এখনো প্রস্তুত নয়।',
         'Profile information is not ready yet.',
       );
-  String get profileStatus => _text('প্রোফাইল স্ট্যাটাস:', 'Profile status:');
+  String get profileStatus => _text('প্রোফাইল স্টেটাস:', 'Profile status:');
   String get completeProfileForCard => _text(
-        'ফ্রি বিজনেস কার্ড পেতে প্রোফাইল তথ্য ১০০% সম্পূর্ণ করুন',
+        'ফ্রি বিজনেস কার্ড পেতে প্রোফাইল তথ্য ১০০% কমপ্লিট করুন',
         'Complete your profile to 100% to get a free business card.',
+      );
+
+  /// Credit rows of the Settings subscription card.
+  String smsCount(int n) => _text(
+        '${NumberFormatter.formatIntToBengali(n)} এস এম এস',
+        '$n SMS',
+      );
+  String minutesCount(int n) => _text(
+        '${NumberFormatter.formatIntToBengali(n)} মিনিট',
+        '$n min',
       );
 
   String get subscription => _text('সাবস্ক্রিপশন', 'Subscription');

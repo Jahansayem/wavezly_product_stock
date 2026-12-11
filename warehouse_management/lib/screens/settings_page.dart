@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:wavezly/app/app_theme.dart';
 import 'package:wavezly/widgets/hk/hk.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wavezly/features/auth/screens/login_screen.dart';
 import 'package:wavezly/functions/confirm_dialog.dart';
@@ -17,6 +18,7 @@ import 'package:wavezly/screens/app_training_screen.dart';
 import 'package:wavezly/screens/cash_counter_screen.dart';
 import 'package:wavezly/screens/debug/hk_icon_gallery_screen.dart';
 import 'package:wavezly/screens/help_support_screen.dart';
+import 'package:wavezly/screens/marketing/marketing_screen.dart';
 import 'package:wavezly/screens/profile_edit_screen.dart';
 import 'package:wavezly/screens/settings/app_settings_screen.dart';
 import 'package:wavezly/screens/settings/business_card_screen.dart';
@@ -25,8 +27,11 @@ import 'package:wavezly/screens/subscription_screen.dart';
 import 'package:wavezly/services/auth_service.dart';
 import 'package:wavezly/services/billing_access_service.dart';
 import 'package:wavezly/services/business_profile_service.dart';
+import 'package:wavezly/services/currency_settings.dart';
+import 'package:wavezly/services/sms_marketing_service.dart';
 import 'package:wavezly/services/user_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/utils/profile_display.dart';
 import 'package:wavezly/utils/support_launcher.dart';
 
@@ -46,6 +51,13 @@ class _SettingsPageState extends State<SettingsPage> {
   UserProfile? _currentUser;
   String? _shopName;
   BillingEntitlement? _entitlement;
+
+  /// SMS / minute credits; null when the backend could not be read, and
+  /// then the credit rows are hidden.
+  SmsBalance? _smsBalance;
+
+  /// Expanded ⌄ rows, by label.
+  final Set<String> _expanded = <String>{};
   bool _isProfileLoading = true;
   bool _isLoggingOut = false;
 
@@ -171,8 +183,57 @@ class _SettingsPageState extends State<SettingsPage> {
         _SettingsAction(
           label: _strings.halkhataAppSettings,
           icon: Icons.phone_android_rounded,
-          iconColor: ColorPalette.blue600,
-          onTap: _openAppSettings,
+          iconColor: ColorPalette.primary,
+          kind: _RowKind.expand,
+          expanded: const AppSettingsItems(dense: true),
+        ),
+        _SettingsAction(
+          label: _strings.subscription,
+          icon: Icons.workspace_premium_rounded,
+          iconColor: ColorPalette.appBarEnd,
+          onTap: _openSubscription,
+        ),
+        _SettingsAction(
+          label: _strings.webApp,
+          icon: Icons.language_rounded,
+          iconColor: ColorPalette.primary,
+          kind: _RowKind.expand,
+          expanded: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+            child: Text(
+              _strings.comingSoonBody(_strings.webApp),
+              style: HkText.body.copyWith(color: ColorPalette.gray500),
+            ),
+          ),
+        ),
+        _SettingsAction(
+          label: _strings.appTraining,
+          icon: Icons.play_circle_outline_rounded,
+          iconColor: ColorPalette.primary,
+          onTap: _openAppTraining,
+        ),
+        _SettingsAction(
+          label: _strings.language,
+          icon: Icons.translate_rounded,
+          iconColor: ColorPalette.primary,
+          onTap: _showLanguageSelector,
+          kind: _RowKind.value,
+          trailingText:
+              _strings.currentLanguageLabel(_localeController.languageCode),
+        ),
+        _SettingsAction(
+          label: _strings.currency,
+          icon: Icons.currency_exchange_rounded,
+          iconColor: ColorPalette.primary,
+          kind: _RowKind.value,
+          trailingText:
+              '${CurrencySettings.currencyCode} | ${CurrencySettings.currencySymbol}',
+        ),
+        _SettingsAction(
+          label: _strings.businessCard,
+          icon: Icons.badge_outlined,
+          iconColor: ColorPalette.primary,
+          onTap: _openBusinessCard,
         ),
         _SettingsAction(
           label: _strings.cashCounter,
@@ -181,51 +242,9 @@ class _SettingsPageState extends State<SettingsPage> {
           onTap: _openCashCounter,
         ),
         _SettingsAction(
-          label: _strings.subscription,
-          icon: Icons.workspace_premium_rounded,
-          iconColor: ColorPalette.warningAmber,
-          onTap: _openSubscription,
-        ),
-        _SettingsAction(
-          label: _strings.webApp,
-          icon: Icons.language_rounded,
-          iconColor: ColorPalette.blue600,
-          onTap: () => _showComingSoon(_strings.webApp),
-          trailing: const Icon(
-            Icons.keyboard_arrow_down_rounded,
-            color: ColorPalette.gray500,
-          ),
-        ),
-        _SettingsAction(
-          label: _strings.appTraining,
-          icon: Icons.play_circle_outline_rounded,
-          iconColor: ColorPalette.blue600,
-          onTap: _openAppTraining,
-        ),
-        _SettingsAction(
-          label: _strings.language,
-          icon: Icons.translate_rounded,
-          iconColor: ColorPalette.blue600,
-          onTap: _showLanguageSelector,
-          trailingText:
-              _strings.currentLanguageLabel(_localeController.languageCode),
-        ),
-        _SettingsAction(
-          label: _strings.currency,
-          icon: Icons.currency_exchange_rounded,
-          iconColor: ColorPalette.blue600,
-          trailingText: 'BDT | ৳',
-        ),
-        _SettingsAction(
-          label: _strings.businessCard,
-          icon: Icons.badge_outlined,
-          iconColor: ColorPalette.blue600,
-          onTap: _openBusinessCard,
-        ),
-        _SettingsAction(
           label: _strings.addShortcut,
           icon: Icons.add_box_outlined,
-          iconColor: ColorPalette.blue600,
+          iconColor: ColorPalette.primary,
           onTap: () => _showComingSoon(_strings.addShortcut),
         ),
       ];
@@ -234,25 +253,25 @@ class _SettingsPageState extends State<SettingsPage> {
         _SettingsAction(
           label: _helpSupportLabel,
           icon: Icons.support_agent_rounded,
-          iconColor: ColorPalette.blue600,
+          iconColor: ColorPalette.primary,
           onTap: _openHelpSupport,
         ),
         _SettingsAction(
           label: _strings.featureRequest,
           icon: Icons.lightbulb_outline_rounded,
-          iconColor: ColorPalette.blue600,
+          iconColor: ColorPalette.primary,
           onTap: () => _showComingSoon(_strings.featureRequest),
         ),
         _SettingsAction(
           label: _strings.growthPartner,
           icon: Icons.groups_2_outlined,
-          iconColor: ColorPalette.blue600,
+          iconColor: ColorPalette.primary,
           onTap: () => _showComingSoon(_strings.growthPartner),
         ),
         _SettingsAction(
           label: _strings.facebookCommunity,
           icon: Icons.facebook_rounded,
-          iconColor: ColorPalette.blue600,
+          iconColor: ColorPalette.primary,
           onTap: () => _showComingSoon(_strings.facebookCommunity),
         ),
       ];
@@ -334,10 +353,10 @@ class _SettingsPageState extends State<SettingsPage> {
           width: 64,
           height: 64,
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white,
-            border: Border.all(color: ColorPalette.gray200, width: 2),
+            color: ColorPalette.canvas,
+            borderRadius: BorderRadius.circular(HkRadius.card),
           ),
+          clipBehavior: Clip.antiAlias,
           alignment: Alignment.center,
           child: _isProfileLoading
               ? const SizedBox(
@@ -346,19 +365,17 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: CircularProgressIndicator(strokeWidth: 2.4),
                 )
               : _avatarUrl != null
-                  ? ClipOval(
-                      child: CachedNetworkImage(
-                        imageUrl: _avatarUrl!,
-                        width: 60,
-                        height: 60,
-                        fit: BoxFit.cover,
-                        placeholder: (context, _) => _buildAvatarFallback(),
-                        errorWidget: (context, _, __) => _buildAvatarFallback(),
-                      ),
+                  ? CachedNetworkImage(
+                      imageUrl: _avatarUrl!,
+                      width: 64,
+                      height: 64,
+                      fit: BoxFit.cover,
+                      placeholder: (context, _) => _buildAvatarFallback(),
+                      errorWidget: (context, _, __) => _buildAvatarFallback(),
                     )
                   : _buildAvatarFallback(),
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -367,20 +384,17 @@ class _SettingsPageState extends State<SettingsPage> {
                 _displayName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: _headingStyle(
+                style: HkText.body.copyWith(
                   fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: ColorPalette.gray800,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 _displayRole,
-                style: _bodyStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                style: HkText.body.copyWith(
+                  fontSize: 12,
                   color: ColorPalette.gray500,
-                  letterSpacing: 1.0,
                 ),
               ),
               const SizedBox(height: 2),
@@ -388,28 +402,19 @@ class _SettingsPageState extends State<SettingsPage> {
                 _displayPhone,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: _bodyStyle(color: infoColor),
+                style: HkText.body.copyWith(fontSize: 16, color: infoColor),
               ),
             ],
           ),
         ),
-        const SizedBox(width: 10),
-        OutlinedButton(
-          onPressed: _openProfileEdit,
-          style: OutlinedButton.styleFrom(
-            side: const BorderSide(color: ColorPalette.blue600),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-          child: Text(
-            _strings.edit,
-            style: _bodyStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: ColorPalette.blue600,
-            ),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 108,
+          child: HkOutlinedButton(
+            label: _strings.edit,
+            onPressed: _openProfileEdit,
+            dense: true,
+            textStyle: HkText.button.copyWith(fontSize: 14),
           ),
         ),
       ],
@@ -418,165 +423,245 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildLocalizedProfileStatusCard() {
     final completion = _profileCompletion;
-    final percentLabel = '${(completion * 100).round()}%';
-    final progressColor =
-        completion >= 1 ? ColorPalette.emerald600 : ColorPalette.red500;
+    final percent = (completion * 100).round();
+    final percentLabel = _strings.isEnglish
+        ? '$percent %'
+        : '${NumberFormatter.formatIntToBengali(percent)} %';
+    final percentColor =
+        completion >= 1 ? ColorPalette.success : ColorPalette.danger;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(HkRadius.pill),
+          child: LinearProgressIndicator(
+            value: completion,
+            minHeight: 6,
+            backgroundColor: ColorPalette.gray200,
+            valueColor:
+                const AlwaysStoppedAnimation<Color>(ColorPalette.appBarEnd),
+          ),
+        ),
+        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
               child: Text(
                 _strings.profileStatus,
-                style: _bodyStyle(fontWeight: FontWeight.w700),
+                style: HkText.body.copyWith(fontSize: 16),
               ),
             ),
             Text(
               percentLabel,
-              style: _bodyStyle(
-                fontWeight: FontWeight.w800,
-                color: progressColor,
+              style: HkText.body.copyWith(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: percentColor,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: LinearProgressIndicator(
-            value: completion,
-            minHeight: 6,
-            backgroundColor: ColorPalette.gray200,
-            valueColor: AlwaysStoppedAnimation<Color>(progressColor),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          _strings.completeProfileForCard,
-          style: _bodyStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: ColorPalette.blue600,
+        const SizedBox(height: 4),
+        InkWell(
+          onTap: _openProfileEdit,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Text(
+              _strings.completeProfileForCard,
+              style: HkText.body.copyWith(
+                fontSize: 13,
+                color: ColorPalette.primary,
+              ),
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildLocalizedSubscriptionCard() {
-    final summary = _billingAccessService.buildSubscriptionSummary(_strings) ??
-        _strings.subscriptionPending;
-    final detail = _billingAccessService.buildStatusDetail(_strings) ??
-        _strings.subscriptionDetail;
-    final accentColor = _entitlement?.readOnly == true
-        ? ColorPalette.red500
-        : ColorPalette.warningAmber;
-    final borderColor = _entitlement?.readOnly == true
-        ? const Color(0xFFFECACA)
-        : const Color(0xFFFDE68A);
+  /// The date access ends, or null when the backend has none.
+  DateTime? get _subscriptionEndDate {
+    final e = _entitlement;
+    if (e == null) return null;
+    if (e.isTrialing && e.trialEndsAt != null) return e.trialEndsAt;
+    if (e.isGrace && e.graceEndsAt != null) return e.graceEndsAt;
+    return e.subscriptionEndsAt ?? e.trialEndsAt ?? e.graceEndsAt;
+  }
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
+  String _formatEndDate(DateTime date) {
+    final local = date.toLocal();
+    return _strings.isEnglish
+        ? DateFormat('d MMMM yyyy', 'en').format(local)
+        : NumberFormatter.formatBanglaDateFull(local);
+  }
+
+  Widget _buildLocalizedSubscriptionCard() {
+    final endDate = _subscriptionEndDate;
+    final headline = endDate != null
+        ? _formatEndDate(endDate)
+        : _billingAccessService.buildSubscriptionSummary(_strings) ??
+            _strings.subscriptionPending;
+    final readOnly = _entitlement?.readOnly == true;
+    final balance = _smsBalance;
+    final supportContact = (_entitlement?.supportContact ?? '').trim();
+
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: ColorPalette.surface,
+        borderRadius: BorderRadius.circular(HkRadius.card),
+        boxShadow: ColorPalette.cardShadow,
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: Color(0xFFFFFBEB),
-            ),
-            alignment: Alignment.center,
-            child: Icon(
-              Icons.workspace_premium_rounded,
-              color: accentColor,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: _openSubscription,
+          borderRadius: BorderRadius.circular(HkRadius.card),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(HkSpace.cardPadding),
+            child: Row(
               children: [
-                Text(
-                  _strings.subscription,
-                  style: _bodyStyle(fontSize: 12, color: ColorPalette.gray500),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  summary,
-                  style: _headingStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: ColorPalette.gray800,
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: ColorPalette.yellow50,
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    Icons.workspace_premium_rounded,
+                    color:
+                        readOnly ? ColorPalette.danger : ColorPalette.appBarEnd,
+                    size: 28,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  detail,
-                  style: _bodyStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: ColorPalette.gray600,
-                  ),
-                ),
-                if ((_entitlement?.supportContact ?? '').trim().isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  GestureDetector(
-                    onTap: _openBillingSupport,
-                    child: Text(
-                      _entitlement!.supportContact!,
-                      style: _bodyStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: ColorPalette.blue600,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _strings.subscription,
+                        style: HkText.body.copyWith(
+                          fontSize: 16,
+                          color: ColorPalette.gray500,
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 4),
+                      Text(
+                        headline,
+                        style: HkText.body.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: readOnly
+                              ? ColorPalette.danger
+                              : AppTheme.textPrimary,
+                        ),
+                      ),
+                      if (supportContact.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        GestureDetector(
+                          onTap: _openBillingSupport,
+                          child: Text(
+                            supportContact,
+                            style: HkText.body.copyWith(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: ColorPalette.primary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                ],
+                ),
+                if (balance != null)
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildCreditRow(
+                        icon: Icons.call_outlined,
+                        label: _strings.minutesCount(balance.minutes),
+                        onTap: _openMarketing,
+                      ),
+                      _buildCreditRow(
+                        icon: Icons.sms_outlined,
+                        label: _strings.smsCount(balance.sms),
+                        onTap: _openMarketing,
+                      ),
+                    ],
+                  ),
               ],
             ),
           ),
-        ],
+        ),
+      ),
+    );
+  }
+
+  /// One credit line of the subscription card: 24dp icon circle, count, ›.
+  /// 44dp tall so the pair keeps a usable tap area.
+  Widget _buildCreditRow({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(HkRadius.chip),
+      child: SizedBox(
+        height: 44,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 24,
+              height: 24,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: ColorPalette.yellow50,
+              ),
+              alignment: Alignment.center,
+              child: Icon(icon, size: 14, color: ColorPalette.appBarEnd),
+            ),
+            const SizedBox(width: 8),
+            Text(label, style: HkText.body.copyWith(fontSize: 16)),
+            const SizedBox(width: 8),
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 20,
+              color: ColorPalette.gray500,
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildLocalizedSwitchShopButton() {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton(
-        onPressed: _openShopSwitcher,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: ColorPalette.appBarStart,
-          foregroundColor: Colors.black,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        child: Text(
-          _strings.switchShop,
-          style: _bodyStyle(
-            fontWeight: FontWeight.w700,
-            color: Colors.black,
+    return Container(
+      height: HkSize.button,
+      decoration: BoxDecoration(
+        gradient: ColorPalette.appBarGradient,
+        borderRadius: BorderRadius.circular(HkRadius.button),
+        boxShadow: ColorPalette.cardShadow,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: _openShopSwitcher,
+          borderRadius: BorderRadius.circular(HkRadius.button),
+          child: Center(
+            child: Text(
+              _strings.switchShop,
+              style: HkText.button.copyWith(
+                fontSize: 16,
+                color: AppTheme.textPrimary,
+              ),
+            ),
           ),
         ),
       ),
@@ -625,6 +710,25 @@ class _SettingsPageState extends State<SettingsPage> {
     _billingAccessService.entitlementNotifier
         .addListener(_handleEntitlementChange);
     _loadProfile();
+    _loadCredits();
+  }
+
+  Future<void> _loadCredits() async {
+    try {
+      final balance = await SmsMarketingService().getBalance();
+      if (!mounted) return;
+      setState(() => _smsBalance = balance);
+    } catch (_) {
+      // Offline or not allowed: keep the credit rows hidden.
+    }
+  }
+
+  Future<void> _openMarketing() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const MarketingScreen()),
+    );
+    if (mounted) await _loadCredits();
   }
 
   @override
@@ -843,14 +947,6 @@ class _SettingsPageState extends State<SettingsPage> {
     await _billingAccessService.refresh();
   }
 
-  Future<void> _openAppSettings() async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const AppSettingsScreen()),
-    );
-    if (mounted) setState(() {});
-  }
-
   Future<void> _openShopSwitcher() async {
     await Navigator.push(
       context,
@@ -876,18 +972,16 @@ class _SettingsPageState extends State<SettingsPage> {
             top: false,
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(
-                  HkSpace.screenMargin, 16, HkSpace.screenMargin, 24),
+                  HkSpace.screenMargin, 12, HkSpace.screenMargin, 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildLocalizedProfileSection(),
                   const SizedBox(height: 16),
-                  _buildSectionDivider(),
-                  const SizedBox(height: 16),
                   _buildLocalizedProfileStatusCard(),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
                   _buildLocalizedSubscriptionCard(),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
                   _buildLocalizedSwitchShopButton(),
                   const SizedBox(height: 20),
                   _buildSettingsGroup(
@@ -969,28 +1063,17 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  Widget _buildSectionDivider() {
-    return Container(
-      height: 4,
-      width: double.infinity,
-      color: Colors.white,
-    );
-  }
-
   Widget _buildAvatarFallback() {
     return Text(
       _avatarText,
-      style: _headingStyle(
+      style: HkText.title.copyWith(
         fontSize: 26,
-        fontWeight: FontWeight.w700,
         color: ColorPalette.gray700,
       ),
     );
   }
 
   Widget _buildSettingsGroup(String title, List<_SettingsAction> actions) {
-    final tiles = actions.map(_buildSettingsTile).toList(growable: false);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -998,11 +1081,7 @@ class _SettingsPageState extends State<SettingsPage> {
           children: [
             Text(
               title,
-              style: _bodyStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: ColorPalette.gray500,
-              ),
+              style: HkText.body.copyWith(color: ColorPalette.gray500),
             ),
             const SizedBox(width: 10),
             const Expanded(
@@ -1014,86 +1093,104 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ],
         ),
-        const SizedBox(height: 10),
-        ...tiles,
+        const SizedBox(height: 12),
+        for (final action in actions) _buildSettingsTile(action),
       ],
     );
   }
 
+  /// 44dp row: white, radius 8, light shadow, 24dp icon. ⌄ rows expand in
+  /// place, → rows open a screen, value rows show their value.
   Widget _buildSettingsTile(_SettingsAction action) {
-    final enabled = action.onTap != null;
-    final labelColor = enabled ? ColorPalette.gray700 : ColorPalette.gray600;
+    final isOpen = _expanded.contains(action.label);
+    final VoidCallback? onTap = action.kind == _RowKind.expand
+        ? () => setState(() {
+              if (!_expanded.remove(action.label)) {
+                _expanded.add(action.label);
+              }
+            })
+        : action.onTap;
 
-    Widget trailingWidget;
-    if (action.trailingText != null) {
-      trailingWidget = Text(
-        action.trailingText!,
-        style: _bodyStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: ColorPalette.gray400,
+    final Widget trailing = switch (action.kind) {
+      _RowKind.value => Text(
+          action.trailingText ?? '',
+          style: HkText.body.copyWith(color: ColorPalette.gray500),
         ),
-      );
-    } else if (action.trailing != null) {
-      trailingWidget = action.trailing!;
-    } else {
-      trailingWidget = const Icon(
-        Icons.arrow_forward_ios_rounded,
-        size: 14,
-        color: ColorPalette.gray400,
-      );
-    }
+      _RowKind.expand => AnimatedRotation(
+          turns: isOpen ? 0.5 : 0,
+          duration: const Duration(milliseconds: 200),
+          child: const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            size: 24,
+            color: AppTheme.textPrimary,
+          ),
+        ),
+      _RowKind.screen => const Icon(
+          Icons.arrow_forward_rounded,
+          size: 24,
+          color: AppTheme.textPrimary,
+        ),
+    };
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          onTap: action.onTap,
-          borderRadius: BorderRadius.circular(14),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: ColorPalette.gray200),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.03),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    color: action.iconColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    action.icon,
-                    size: 18,
-                    color: action.iconColor,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    action.label,
-                    style: _bodyStyle(
-                      fontWeight: FontWeight.w700,
-                      color: labelColor,
+      padding: const EdgeInsets.only(bottom: HkSpace.gap),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: ColorPalette.surface,
+          borderRadius: BorderRadius.circular(HkRadius.card),
+          boxShadow: ColorPalette.cardShadow,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            children: [
+              InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(HkRadius.card),
+                child: SizedBox(
+                  height: 44,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Row(
+                      children: [
+                        Icon(action.icon, size: 24, color: action.iconColor),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            action.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: HkText.body.copyWith(fontSize: 16),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        trailing,
+                      ],
                     ),
                   ),
                 ),
-                trailingWidget,
-              ],
-            ),
+              ),
+              if (action.expanded != null)
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 200),
+                  alignment: Alignment.topCenter,
+                  child: isOpen
+                      ? Padding(
+                          padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+                          child: Column(
+                            children: [
+                              const Divider(
+                                height: 1,
+                                color: ColorPalette.gray200,
+                              ),
+                              const SizedBox(height: 8),
+                              action.expanded!,
+                            ],
+                          ),
+                        )
+                      : const SizedBox(width: double.infinity),
+                ),
+            ],
           ),
         ),
       ),
@@ -1101,21 +1198,37 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 }
 
+/// How a settings row behaves, which sets its trailing mark.
+enum _RowKind {
+  /// Opens a screen: →.
+  screen,
+
+  /// Expands in place: ⌄.
+  expand,
+
+  /// Shows a value at the right.
+  value,
+}
+
 class _SettingsAction {
   final String label;
   final IconData icon;
   final Color iconColor;
   final VoidCallback? onTap;
+  final _RowKind kind;
   final String? trailingText;
-  final Widget? trailing;
+
+  /// Content shown under the row when a [_RowKind.expand] row is open.
+  final Widget? expanded;
 
   const _SettingsAction({
     required this.label,
     required this.icon,
     required this.iconColor,
     this.onTap,
+    this.kind = _RowKind.screen,
     this.trailingText,
-    this.trailing,
+    this.expanded,
   });
 }
 
