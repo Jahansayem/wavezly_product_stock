@@ -26,7 +26,9 @@ class PaymentMethodTile extends StatelessWidget {
         key: key,
         label: channel.labelBn,
         color: colorFor(channel.method),
-        icon: Icons.phone_android_rounded,
+        icon: channel.method == 'eps'
+            ? Icons.credit_card_rounded
+            : Icons.phone_android_rounded,
         onTap: onTap,
       );
 
@@ -53,12 +55,14 @@ class PaymentMethodTile extends StatelessWidget {
   static const Color nagadOrange = Color(0xFFEC1C24);
   static const Color rocketPurple = Color(0xFF8C3494);
   static const Color whatsAppGreen = Color(0xFF25D366);
+  static const Color epsGreen = Color(0xFF0B9444);
 
   /// The mark colour for a channel's `method`.
   static Color colorFor(String method) => switch (method.toLowerCase()) {
         'bkash' => bkashPink,
         'nagad' => nagadOrange,
         'rocket' => rocketPurple,
+        'eps' => epsGreen,
         _ => ColorPalette.primary,
       };
 

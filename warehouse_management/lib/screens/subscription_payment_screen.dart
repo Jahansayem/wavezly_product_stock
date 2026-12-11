@@ -8,6 +8,7 @@ import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/utils/support_launcher.dart';
 import 'package:wavezly/widgets/hk/hk.dart';
+import 'package:wavezly/widgets/subscription/eps_checkout_sheet.dart';
 import 'package:wavezly/widgets/subscription/payment_method_tile.dart';
 import 'package:wavezly/widgets/subscription/payment_request_sheet.dart';
 
@@ -32,7 +33,8 @@ typedef PaymentRequestSubmitter = Future<void> Function(
   String transactionId,
 );
 
-/// "পেমেন্ট": the item being bought, then one tile per mobile-banking
+/// "পেমেন্ট": the item being bought, an EPS online-payment tile (plans
+/// only, when an active `eps` channel exists), one tile per mobile-banking
 /// channel (tap: Send Money + transaction id sheet) and a WhatsApp tile for
 /// manual payment. Pops with `true` once a request is submitted.
 class SubscriptionPaymentScreen extends StatefulWidget {
@@ -42,6 +44,7 @@ class SubscriptionPaymentScreen extends StatefulWidget {
     required SubscriptionPlan plan,
     required this.channels,
     required SubscriptionPurchaseGateway gateway,
+    this.openUrl,
   })  : item = PurchasableItem(
           id: plan.id,
           titleBn: plan.titleBn,
@@ -53,7 +56,11 @@ class SubscriptionPaymentScreen extends StatefulWidget {
               channel: channel,
               transactionId: transactionId,
             )),
-        footnote = null;
+        footnote = null,
+        epsGateway = gateway is EpsCheckoutGateway
+            ? gateway as EpsCheckoutGateway
+            : null,
+        epsPlan = plan;
 
   /// Pays for any other item, such as an SMS pack.
   const SubscriptionPaymentScreen.generic({
@@ -62,7 +69,9 @@ class SubscriptionPaymentScreen extends StatefulWidget {
     required this.channels,
     required this.onSubmit,
     required this.footnote,
-  });
+  })  : epsGateway = null,
+        epsPlan = null,
+        openUrl = null;
 
   final PurchasableItem item;
   final List<SubscriptionPaymentChannel> channels;
@@ -72,12 +81,21 @@ class SubscriptionPaymentScreen extends StatefulWidget {
   /// (null: the subscription default).
   final String? footnote;
 
+  /// Online EPS checkout, for subscription plans only (null: hidden).
+  final EpsCheckoutGateway? epsGateway;
+  final SubscriptionPlan? epsPlan;
+
+  /// Opens the EPS page (null: the browser). For tests.
+  final Future<bool> Function(Uri url)? openUrl;
+
   @override
   State<SubscriptionPaymentScreen> createState() =>
       _SubscriptionPaymentScreenState();
 }
 
 class _SubscriptionPaymentScreenState extends State<SubscriptionPaymentScreen> {
+  bool _startingEps = false;
+
   Future<void> _openChannel(SubscriptionPaymentChannel channel) async {
     final s = AppStrings.maybeOf(context);
     final sent = await PaymentRequestSheet.show(
@@ -101,6 +119,52 @@ class _SubscriptionPaymentScreenState extends State<SubscriptionPaymentScreen> {
     Navigator.pop(context, true);
   }
 
+  Future<void> _startEps() async {
+    final gateway = widget.epsGateway;
+    final plan = widget.epsPlan;
+    if (gateway == null || plan == null || _startingEps) return;
+    final s = AppStrings.maybeOf(context);
+    setState(() => _startingEps = true);
+    EpsCheckoutStart start;
+    try {
+      start = await gateway.startEpsCheckout(plan);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _startingEps = false);
+        _toast(s.subEpsStartFailed, ColorPalette.danger);
+      }
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _startingEps = false);
+    final status = await EpsCheckoutSheet.show(
+      context,
+      gateway: gateway,
+      start: start,
+      openUrl: widget.openUrl,
+    );
+    if (!mounted) return;
+    if (status == 'approved') {
+      _toast(s.subEpsApproved, ColorPalette.success);
+      Navigator.pop(context, true);
+    } else if (status == 'rejected') {
+      _toast(s.subEpsRejected, ColorPalette.danger);
+    }
+  }
+
+  void _toast(String text, Color color) {
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: color,
+        content: Text(
+          text,
+          style: GoogleFonts.notoSansBengali(color: ColorPalette.surface),
+        ),
+      ),
+    );
+  }
+
   void _openWhatsApp() {
     final s = AppStrings.maybeOf(context);
     SupportLauncher.openSupportChat(
@@ -117,6 +181,11 @@ class _SubscriptionPaymentScreenState extends State<SubscriptionPaymentScreen> {
     final s = AppStrings.maybeOf(context);
     final scaler = MediaQuery.textScalerOf(context);
     final tileHeight = HkSize.grow(scaler, 110, 22);
+    final mobileChannels =
+        widget.channels.where((c) => c.method != 'eps').toList();
+    final epsChannel = widget.epsGateway == null || widget.epsPlan == null
+        ? null
+        : widget.channels.where((c) => c.method == 'eps').firstOrNull;
     return Scaffold(
       backgroundColor: ColorPalette.surface,
       appBar: HkAppBar(title: s.subPayTitle),
@@ -126,24 +195,49 @@ class _SubscriptionPaymentScreenState extends State<SubscriptionPaymentScreen> {
           Text(s.subPayFor, style: _style(color: ColorPalette.gray600)),
           const SizedBox(height: 6),
           _SelectedItemCard(item: widget.item),
-          const SizedBox(height: 24),
-          Text(s.subPayMobileTitle, style: _style(fontSize: 20)),
-          const SizedBox(height: 4),
-          Text(
-            s.subPayMobileNote,
-            style: _style(color: ColorPalette.gray700),
-          ),
-          const SizedBox(height: 12),
-          _TileGrid(
-            height: tileHeight,
-            children: [
-              for (final channel in widget.channels)
-                PaymentMethodTile.channel(
-                  channel: channel,
-                  onTap: () => _openChannel(channel),
+          if (epsChannel != null) ...[
+            const SizedBox(height: 24),
+            Text(s.subEpsTitle, style: _style(fontSize: 20)),
+            const SizedBox(height: 4),
+            Text(s.subEpsNote, style: _style(color: ColorPalette.gray700)),
+            const SizedBox(height: 12),
+            _TileGrid(
+              height: tileHeight,
+              children: [
+                Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    PaymentMethodTile.channel(
+                      channel: epsChannel,
+                      onTap: _startEps,
+                    ),
+                    if (_startingEps)
+                      const Center(child: CircularProgressIndicator()),
+                  ],
                 ),
-            ],
-          ),
+              ],
+            ),
+          ],
+          if (mobileChannels.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            Text(s.subPayMobileTitle, style: _style(fontSize: 20)),
+            const SizedBox(height: 4),
+            Text(
+              s.subPayMobileNote,
+              style: _style(color: ColorPalette.gray700),
+            ),
+            const SizedBox(height: 12),
+            _TileGrid(
+              height: tileHeight,
+              children: [
+                for (final channel in mobileChannels)
+                  PaymentMethodTile.channel(
+                    channel: channel,
+                    onTap: () => _openChannel(channel),
+                  ),
+              ],
+            ),
+          ],
           const SizedBox(height: 24),
           Text(s.subPayManualTitle, style: _style(fontSize: 20)),
           const SizedBox(height: 4),

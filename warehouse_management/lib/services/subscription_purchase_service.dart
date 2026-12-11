@@ -12,7 +12,28 @@ abstract class SubscriptionPurchaseGateway {
   });
 }
 
-class SubscriptionPurchaseService implements SubscriptionPurchaseGateway {
+/// Online payment through the EPS gateway (the eps_checkout function).
+abstract class EpsCheckoutGateway {
+  /// Starts a payment for [plan]; returns the EPS page to open.
+  Future<EpsCheckoutStart> startEpsCheckout(SubscriptionPlan plan);
+
+  /// The request's status after EPS re-checks it: pending, approved or
+  /// rejected.
+  Future<String> epsCheckoutStatus(String merchantTransactionId);
+}
+
+class EpsCheckoutStart {
+  const EpsCheckoutStart({
+    required this.redirectUrl,
+    required this.merchantTransactionId,
+  });
+
+  final Uri redirectUrl;
+  final String merchantTransactionId;
+}
+
+class SubscriptionPurchaseService
+    implements SubscriptionPurchaseGateway, EpsCheckoutGateway {
   SubscriptionPurchaseService({SupabaseClient? client})
       : _client = client ?? SupabaseConfig.client;
 
@@ -38,9 +59,14 @@ class SubscriptionPurchaseService implements SubscriptionPurchaseGateway {
           .eq('effective_owner_id', ownerId)
           .eq('status', 'pending')
           .order('created_at', ascending: false)
-          .limit(1)
-          .maybeSingle(),
+          .limit(5),
     ]);
+    // An unfinished EPS payment must not block a new purchase; only a
+    // manual request waiting for review does.
+    final pending = (responses[2] as List<dynamic>)
+        .cast<Map<String, dynamic>>()
+        .where((row) => row['provider'] != 'eps')
+        .firstOrNull;
 
     return SubscriptionCatalog(
       plans: (responses[0] as List<dynamic>)
@@ -53,11 +79,8 @@ class SubscriptionPurchaseService implements SubscriptionPurchaseGateway {
             ),
           )
           .toList(growable: false),
-      pendingRequest: responses[2] == null
-          ? null
-          : SubscriptionPaymentRequest.fromJson(
-              responses[2] as Map<String, dynamic>,
-            ),
+      pendingRequest:
+          pending == null ? null : SubscriptionPaymentRequest.fromJson(pending),
     );
   }
 
@@ -89,6 +112,42 @@ class SubscriptionPurchaseService implements SubscriptionPurchaseGateway {
         .single();
 
     return SubscriptionPaymentRequest.fromJson(response);
+  }
+
+  @override
+  Future<EpsCheckoutStart> startEpsCheckout(SubscriptionPlan plan) async {
+    final response = await _client.functions.invoke(
+      'eps_checkout',
+      body: {'action': 'init', 'plan_id': plan.id, 'platform': 'android'},
+    );
+    final data = response.data;
+    final url = data is Map ? data['redirect_url'] as String? : null;
+    final mtid =
+        data is Map ? data['merchant_transaction_id'] as String? : null;
+    if (url == null || mtid == null) {
+      throw Exception(data is Map ? data['error'] : 'EPS checkout failed');
+    }
+    return EpsCheckoutStart(
+      redirectUrl: Uri.parse(url),
+      merchantTransactionId: mtid,
+    );
+  }
+
+  @override
+  Future<String> epsCheckoutStatus(String merchantTransactionId) async {
+    final response = await _client.functions.invoke(
+      'eps_checkout',
+      body: {
+        'action': 'status',
+        'merchant_transaction_id': merchantTransactionId,
+      },
+    );
+    final data = response.data;
+    final status = data is Map ? data['status'] as String? : null;
+    if (status == null) {
+      throw Exception(data is Map ? data['error'] : 'EPS status failed');
+    }
+    return status;
   }
 
   Future<String> _effectiveOwnerId() async {

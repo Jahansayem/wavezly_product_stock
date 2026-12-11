@@ -1282,6 +1282,30 @@ class AppStrings {
   String get subHintPrefix =>
       _text('সাবস্ক্রিপশন কিনতে', 'To buy a subscription');
   String get subHintLink => _text('এখানে ক্লিক করুন', 'tap here');
+  String get subEpsTitle => _text('অনলাইন পেমেন্ট', 'Online payment');
+  String get subEpsNote => _text(
+      'বিকাশ, নগদ, রকেট, কার্ড বা ইন্টারনেট ব্যাংকিং। পেমেন্ট সফল হলেই প্যাকেজ চালু হবে।',
+      'bKash, Nagad, Rocket, card or internet banking. The package starts as soon as the payment succeeds.');
+  String get subEpsStarting =>
+      _text('পেমেন্ট পেজ খোলা হচ্ছে…', 'Opening the payment page…');
+  String get subEpsStartFailed => _text(
+      'পেমেন্ট শুরু করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।',
+      'Could not start the payment. Please try again shortly.');
+  String get subEpsWaitTitle =>
+      _text('পেমেন্ট শেষ করুন', 'Finish the payment');
+  String get subEpsWaitBody => _text(
+      'ব্রাউজারে পেমেন্ট শেষ করে অ্যাপে ফিরে আসুন। আমরা নিজে থেকেই যাচাই করব।',
+      'Finish paying in the browser, then come back. We check it automatically.');
+  String get subEpsCheck => _text('পেমেন্ট যাচাই করুন', 'Check payment');
+  String get subEpsReopen => _text('পেমেন্ট পেজ আবার খুলুন', 'Open the payment page again');
+  String get subEpsStillPending => _text(
+      'পেমেন্ট এখনো সম্পন্ন হয়নি।', 'The payment is not complete yet.');
+  String get subEpsRejected => _text(
+      'পেমেন্ট হয়নি। আবার চেষ্টা করুন বা অন্য মাধ্যম বেছে নিন।',
+      'The payment did not go through. Try again or pick another method.');
+  String get subEpsApproved => _text(
+      'পেমেন্ট সফল! আপনার সাবস্ক্রিপশন চালু হয়েছে।',
+      'Payment successful! Your subscription is active.');
   String homeOfferNowOnly(String price) =>
       _text('এখন মাত্র $price', 'Now only $price');
 }

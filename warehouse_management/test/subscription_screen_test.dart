@@ -12,6 +12,7 @@ final _s = AppStrings(const Locale('en'));
 
 void main() {
   _genericTest();
+  _epsTests();
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
@@ -139,6 +140,105 @@ void _genericTest() {
     await tester.tap(find.text(_s.subPaySubmit));
     await tester.pumpAndSettle();
     expect(sent, 'channel-1/ABC123');
+  });
+}
+
+class _EpsGateway extends _FakeGateway implements EpsCheckoutGateway {
+  _EpsGateway() : super(catalog: _catalog());
+
+  String status = 'pending';
+  int checks = 0;
+
+  @override
+  Future<EpsCheckoutStart> startEpsCheckout(SubscriptionPlan plan) async =>
+      EpsCheckoutStart(
+        redirectUrl: Uri.parse('https://sandbox.example/pay?id=1'),
+        merchantTransactionId: '17650000000001',
+      );
+
+  @override
+  Future<String> epsCheckoutStatus(String id) async {
+    checks++;
+    return status;
+  }
+}
+
+const _epsChannel = SubscriptionPaymentChannel(
+  id: 'eps-1',
+  method: 'eps',
+  labelBn: 'কার্ড / মোবাইল ব্যাংকিং',
+  accountNumber: 'EPS',
+);
+
+void _epsTests() {
+  testWidgets('EPS: opens the gateway page, checks, pops on success',
+      (tester) async {
+    _phone(tester);
+    final gateway = _EpsGateway();
+    final opened = <Uri>[];
+    bool? popped;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [AppStrings.delegate],
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async {
+              popped = await Navigator.push<bool>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => SubscriptionPaymentScreen(
+                    plan: _catalog().plans.first,
+                    channels: [_epsChannel, ..._catalog().channels],
+                    gateway: gateway,
+                    openUrl: (url) async {
+                      opened.add(url);
+                      return true;
+                    },
+                  ),
+                ),
+              );
+            },
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text(_s.subEpsTitle), findsOneWidget);
+
+    await tester.tap(find.text('কার্ড / মোবাইল ব্যাংকিং'));
+    await tester.pumpAndSettle();
+    expect(opened.single.host, 'sandbox.example');
+
+    await tester.tap(find.text(_s.subEpsCheck));
+    await tester.pumpAndSettle();
+    expect(find.text(_s.subEpsStillPending), findsOneWidget);
+
+    gateway.status = 'approved';
+    await tester.tap(find.text(_s.subEpsCheck));
+    await tester.pumpAndSettle();
+    expect(popped, isTrue);
+    expect(gateway.checks, 2);
+  });
+
+  testWidgets('EPS tile is hidden for the SMS pack', (tester) async {
+    _phone(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [AppStrings.delegate],
+        home: SubscriptionPaymentScreen.generic(
+          item:
+              const PurchasableItem(id: 'p', titleBn: 'SMS 500', priceBdt: 250),
+          channels: [_epsChannel, ..._catalog().channels],
+          footnote: 'x',
+          onSubmit: (_, __) async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(_s.subEpsTitle), findsNothing);
+    expect(find.text('বিকাশ'), findsOneWidget);
   });
 }
 
