@@ -226,6 +226,13 @@ enum HkIcons {
   ),
 
   // অনলাইন শপ
+  storeMessage(
+    'store_message',
+    Icons.message_outlined,
+    HkIconKind.tile,
+    'মেসেজ',
+    'Store messages: a phone with a chat bubble.',
+  ),
   storeSettings(
     'store_settings',
     Icons.settings_outlined,
@@ -353,6 +360,13 @@ enum HkIcons {
     HkIconKind.tile,
     'অন্যান্য সার্ভিস',
     'Any other service: a generic service tile.',
+  ),
+  consultExpert(
+    'consult_expert',
+    Icons.lightbulb_outline,
+    HkIconKind.tile,
+    'পরামর্শ নিন',
+    'Expert advice: a light bulb with small rays.',
   ),
 
   // বটম নেভিগেশন

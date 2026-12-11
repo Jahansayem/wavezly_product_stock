@@ -52,7 +52,7 @@ generic chat bubble with a headset, not the WhatsApp logo.
 - Use the exact file names below (lower-case, underscores), and deliver them
   into `assets/icons/hk/`.
 
-## File list (65 icons)
+## File list (67 icons)
 
 ### খাতা সমূহ (home, 4 tiles)
 
@@ -106,10 +106,11 @@ generic chat bubble with a headset, not the WhatsApp logo.
 | `expense_transport.svg` | পরিবহন | Transport: a small delivery van or rickshaw van. |
 | `expense_default.svg` | অন্যান্য খরচ | Any other expense: a generic tag or folder. |
 
-### Online-shop tools (13)
+### Online-shop tools (14)
 
 | File | Used for | Description |
 |---|---|---|
+| `store_message.svg` | মেসেজ | Store messages: a phone with a chat bubble. |
 | `store_settings.svg` | স্টোর সেটিংস | Store settings: a shopfront with a gear. |
 | `online_products.svg` | অনলাইন প্রোডাক্ট | Online products: a box on a phone screen. |
 | `order_list.svg` | অর্ডার লিস্ট | Orders: a clipboard with order lines. |
@@ -133,6 +134,7 @@ generic chat bubble with a headset, not the WhatsApp logo.
 | `service_recharge.svg` | রিচার্জ ও বিল পেমেন্ট | Recharge and bills: a phone and a lightning bolt. |
 | `service_doctor.svg` | ডাক্তার এপয়েন্টমেন্ট | Doctor appointment: a stethoscope with a calendar. |
 | `service_default.svg` | অন্যান্য সার্ভিস | Any other service: a generic service tile. |
+| `consult_expert.svg` | পরামর্শ নিন | Expert advice: a light bulb with small rays. |
 
 ### Bottom navigation (single colour, outline + filled)
 

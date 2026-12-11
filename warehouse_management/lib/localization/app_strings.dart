@@ -902,6 +902,78 @@ class AppStrings {
       'Barcode linked to this product');
   String get productSaveButton => _text('সেভ করুন', 'Save');
   String get productUpdateButton => _text('আপডেট করুন', 'Update');
+
+  // অনলাইন শপ tab (F15)
+  String get shopBannerTitle =>
+      _text('আপনার দোকান এখন অনলাইনে', 'Your shop is now online');
+  String get shopBannerBody => _text(
+        'লিংক শেয়ার করুন, ঘরে বসেই অর্ডার নিন',
+        'Share your link and take orders from home',
+      );
+  String get shopLive => _text('লাইভ', 'Live');
+  String get shopOffline => _text('অফলাইন', 'Offline');
+  String get shopActiveOrders => _text('অ্যাকটিভ অর্ডার', 'Active orders');
+  String get shopOnlineProducts => _text('অনলাইন প্রোডাক্ট', 'Online products');
+  String get shopEarnings => _text('আয় করেছেন', 'Earned');
+  String get shopVisits => _text('ওয়েবসাইট ভিজিট', 'Website visits');
+  String get shopWebsite => _text('ওয়েবসাইট', 'Website');
+  String get shopCopyLink => _text('লিংক কপি', 'Copy link');
+  String get shopQrCode => _text('QR কোড', 'QR code');
+  String get shopMessage => _text('মেসেজ', 'Messages');
+  String get shopOrderList => _text('অর্ডার লিস্ট', 'Order list');
+  String get shopThemes => _text('থিমস', 'Themes');
+  String get shopCustomDomain => _text('নিজস্ব ডোমেইন', 'Custom domain');
+  String get shopDelivery => _text('ডেলিভারি মাধ্যম', 'Delivery partners');
+  String get shopAppBuild => _text('অ্যাপ বিল্ড করুন', 'Build an app');
+  String get shopFeatured => _text('ফিচারড পণ্য', 'Featured products');
+  String get shopMarketing => _text('মার্কেটিং & SEO', 'Marketing & SEO');
+  String get shopPolicy => _text('শপ পলিসি', 'Shop policy');
+  String get shopFraudCheck => _text('ফ্রড চেক', 'Fraud check');
+  String get shopPromoCode => _text('প্রোমো কোড', 'Promo code');
+  String get shopCustomization => _text('কাস্টমাইজেশন', 'Customisation');
+  String get shopComingSoon => _text('শীঘ্রই আসছে', 'Coming soon');
+  String get shopWebsiteOpenFailed =>
+      _text('ওয়েবসাইট খোলা যায়নি', 'Could not open the website');
+  String get shopLinkCopied => _text('লিংক কপি হয়েছে', 'Link copied');
+  String get shopDefaultName => _text('আমার দোকান', 'My shop');
+  String shopShareText(String name, String url) => _text(
+        '$name এর অনলাইন শপ ভিজিট করুন:\n$url',
+        'Visit the online shop of $name:\n$url',
+      );
+  String get shopQrTitle => _text('স্টোরের QR কোড', 'Store QR code');
+  String get shopQrBody => _text(
+        'স্ক্যান করলেই কাস্টমার আপনার অনলাইন শপে চলে যাবে',
+        'Customers who scan it go straight to your online shop',
+      );
+  String get shopShare => _text('শেয়ার করুন', 'Share');
+
+  // বাড়তি আয় tab (F15)
+  String get extraHeroTitle => _text(
+        'আপনার দোকান থেকে বাড়তি আয় করুন',
+        'Earn extra income from your shop',
+      );
+  String get extraHeroBody => _text(
+        'সহজ ডিজিটাল সেবার মাধ্যমে প্রতিদিন অতিরিক্ত কমিশন ও মুনাফা অর্জন করুন।',
+        'Earn extra commission and profit every day through simple digital services.',
+      );
+  String get extraConsultTitle =>
+      _text('পরামর্শ নিন, ব্যবসা বাড়ান দ্বিগুণ', 'Get advice, double your business');
+  String get extraConsultBody => _text(
+        'আমাদের বিজনেস এক্সপার্টদের থেকে পরামর্শ নিন',
+        'Get advice from our business experts',
+      );
+  String get extraContact => _text('যোগাযোগ করুন', 'Contact us');
+  String get extraContactSheetTitle =>
+      _text('বিজনেস এক্সপার্টের সাথে যোগাযোগ', 'Contact a business expert');
+  String get extraWhatsapp =>
+      _text('WhatsApp-এ মেসেজ করুন', 'Message on WhatsApp');
+  String get extraWhatsappHint => _text(
+        'সাধারণত কয়েক মিনিটের মধ্যে উত্তর দেওয়া হয়',
+        'We usually reply within a few minutes',
+      );
+  String get extraCall => _text('কল করুন', 'Call');
+  String get extraLinkFailed =>
+      _text('লিংকটি খোলা যায়নি', 'Could not open the link');
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

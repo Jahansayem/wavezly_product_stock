@@ -2,6 +2,7 @@
 library;
 
 export 'hk_app_bar.dart';
+export 'hk_banner_slot.dart';
 export 'hk_bottom_action_bar.dart';
 export 'hk_bottom_nav.dart';
 export 'hk_buttons.dart';

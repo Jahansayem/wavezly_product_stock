@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:wavezly/app/app_theme.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:wavezly/app/app_theme.dart';
 import 'package:wavezly/config/online_shop_config.dart';
 import 'package:wavezly/config/supabase_config.dart';
 import 'package:wavezly/functions/toast.dart';
-import 'package:wavezly/screens/online_shop/order_list_screen.dart';
+import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/models/online_store.dart';
 import 'package:wavezly/screens/marketing/marketing_screen.dart';
 import 'package:wavezly/screens/online_shop/online_products_screen.dart';
+import 'package:wavezly/screens/online_shop/order_list_screen.dart';
 import 'package:wavezly/screens/online_shop/store_settings_screen.dart';
 import 'package:wavezly/services/app_lock_service.dart';
 import 'package:wavezly/services/dashboard_service.dart';
@@ -19,8 +19,11 @@ import 'package:wavezly/services/online_store_service.dart';
 import 'package:wavezly/services/product_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/number_formatter.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
+import 'package:wavezly/widgets/hk/hk_icon.dart';
 
-/// অনলাইন শপ tab: the store hero, the shop's figures and the store tools.
+/// অনলাইন শপ tab (report §3.12): banner with the store URL and status,
+/// plain 2×2 figures, three link actions and 2-column tool tiles.
 ///
 /// Orders, earnings and visits have no backend yet and show zero. Online
 /// products are the products marked "অনলাইনে বিক্রি".
@@ -35,13 +38,20 @@ class OnlineShopDashboard extends StatefulWidget {
     this.initialShopName,
   });
 
+  /// Optional banner art; the placeholder is drawn until it is bundled.
+  static const String bannerAsset = 'assets/banners/online_shop.png';
+
+  // Drawn sizes measured on the reference (dp).
+  static const double bannerHeight = 118;
+  static const double actionRowHeight = 65;
+  static const double toolTileHeight = 86;
+  static const double toolIconSize = 40;
+
   @override
   State<OnlineShopDashboard> createState() => _OnlineShopDashboardState();
 }
 
 class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
-  static const Color _primary = ColorPalette.blue600;
-
   final ProductService _productService = ProductService();
   final DashboardService _dashboardService = DashboardService();
   final OnlineStoreService _storeService = OnlineStoreService();
@@ -56,6 +66,8 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
   static const int _activeOrders = 0;
   static const double _earnings = 0;
   static const int _visits = 0;
+
+  AppStrings get _s => AppStrings.maybeOf(context);
 
   String? get _userId => SupabaseConfig.client.auth.currentUser?.id;
   String get _storeHost => _store != null
@@ -104,6 +116,7 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
   // ---------------------------------------------------------------------------
 
   Future<void> _openWebsite() async {
+    final failed = _s.shopWebsiteOpenFailed;
     final ok = await AppLockService.instance.runWithoutLock(() async {
       try {
         return await launchUrl(
@@ -114,29 +127,29 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
         return false;
       }
     });
-    if (!ok) showTextToast('ওয়েবসাইট খোলা যায়নি');
+    if (!ok) showTextToast(failed);
   }
 
   Future<void> _copyLink() async {
+    final copied = _s.shopLinkCopied;
     await Clipboard.setData(ClipboardData(text: _storeUrl));
-    showTextToast('লিংক কপি হয়েছে');
+    showTextToast(copied);
   }
 
   Future<void> _shareLink() async {
-    final name = _shopName ?? 'আমার দোকান';
+    final text = _s.shopShareText(_shopName ?? _s.shopDefaultName, _storeUrl);
     await AppLockService.instance.runWithoutLock(
-      () => SharePlus.instance.share(
-        ShareParams(text: '$name এর অনলাইন শপ ভিজিট করুন:\n$_storeUrl'),
-      ),
+      () => SharePlus.instance.share(ShareParams(text: text)),
     );
   }
 
   void _showQr() {
+    final s = _s;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: ColorPalette.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (sheetContext) => SafeArea(
         child: Padding(
@@ -153,52 +166,42 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
-                'স্টোরের QR কোড',
-                style: GoogleFonts.anekBangla(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              Text(s.shopQrTitle, style: HkText.title.copyWith(fontSize: 18)),
               const SizedBox(height: 4),
               Text(
-                'স্ক্যান করলেই কাস্টমার আপনার অনলাইন শপে চলে যাবে',
+                s.shopQrBody,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.anekBangla(
-                  fontSize: 13,
-                  color: ColorPalette.gray500,
-                ),
+                style: HkText.body
+                    .copyWith(fontSize: 13, color: ColorPalette.gray500),
               ),
               const SizedBox(height: 16),
               QrImageView(
                 data: _storeUrl,
                 size: 220,
-                backgroundColor: Colors.white,
+                backgroundColor: ColorPalette.surface,
               ),
               const SizedBox(height: 8),
               Text(
                 _storeHost,
-                style: GoogleFonts.anekBangla(fontSize: 14, color: _primary),
+                style: HkText.body.copyWith(color: ColorPalette.primary),
               ),
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
+                height: HkSize.button,
                 child: FilledButton.icon(
                   style: FilledButton.styleFrom(
-                    backgroundColor: _primary,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    backgroundColor: ColorPalette.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(HkRadius.button),
+                    ),
                   ),
                   onPressed: () {
                     Navigator.pop(sheetContext);
                     _shareLink();
                   },
                   icon: const Icon(Icons.share),
-                  label: Text(
-                    'শেয়ার করুন',
-                    style: GoogleFonts.anekBangla(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  label: Text(s.shopShare, style: HkText.button),
                 ),
               ),
             ],
@@ -212,7 +215,7 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
   // Tools
   // ---------------------------------------------------------------------------
 
-  void _comingSoon() => showTextToast('শীঘ্রই আসছে');
+  void _comingSoon() => showTextToast(_s.shopComingSoon);
 
   Future<void> _push(Widget screen) async {
     await Navigator.push(
@@ -222,44 +225,37 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
     if (mounted) _load();
   }
 
-  List<_ToolData> get _tools => [
+  List<_ToolData> _tools(AppStrings s) => [
+        _ToolData(HkIcons.storeMessage, s.shopMessage, _shareLink),
         _ToolData(
-          Icons.settings_outlined,
-          'স্টোর সেটিংস',
+          HkIcons.storeSettings,
+          s.storeSettings,
           () => _push(StoreSettingsScreen(initialShopName: _shopName)),
         ),
         _ToolData(
-          Icons.inventory_2_outlined,
-          'অনলাইন প্রোডাক্ট',
+          HkIcons.onlineProducts,
+          s.shopOnlineProducts,
           () => _push(const OnlineProductsScreen()),
         ),
         _ToolData(
-          Icons.receipt_long_outlined,
-          'অর্ডার লিস্ট',
+          HkIcons.orderList,
+          s.shopOrderList,
           () => _push(const OrderListScreen()),
         ),
-        _ToolData(Icons.palette_outlined, 'থিমস', _comingSoon),
-        _ToolData(Icons.language, 'নিজস্ব ডোমেইন', _comingSoon),
+        _ToolData(HkIcons.themes, s.shopThemes, _comingSoon),
+        _ToolData(HkIcons.customDomain, s.shopCustomDomain, _comingSoon),
+        _ToolData(HkIcons.deliveryPartners, s.shopDelivery, _comingSoon),
+        _ToolData(HkIcons.appBuild, s.shopAppBuild, _comingSoon),
+        _ToolData(HkIcons.featuredProducts, s.shopFeatured, _comingSoon),
         _ToolData(
-          Icons.local_shipping_outlined,
-          'ডেলিভারি মাধ্যম',
-          _comingSoon,
-        ),
-        _ToolData(
-          Icons.phone_android,
-          'অ্যাপ বিল্ড করুন',
-          _comingSoon,
-        ),
-        _ToolData(Icons.star_outline, 'ফিচারড পণ্য', _comingSoon),
-        _ToolData(
-          Icons.campaign_outlined,
-          'মার্কেটিং & SEO',
+          HkIcons.marketingSeo,
+          s.shopMarketing,
           () => _push(const MarketingScreen()),
         ),
-        _ToolData(Icons.policy_outlined, 'শপ পলিসি', _comingSoon),
-        _ToolData(Icons.verified_user_outlined, 'ফ্রড চেক', _comingSoon),
-        _ToolData(Icons.local_offer_outlined, 'প্রোমো কোড', _comingSoon),
-        _ToolData(Icons.tune, 'কাস্টমাইজেশন', _comingSoon),
+        _ToolData(HkIcons.shopPolicy, s.shopPolicy, _comingSoon),
+        _ToolData(HkIcons.fraudCheck, s.shopFraudCheck, _comingSoon),
+        _ToolData(HkIcons.promoCode, s.shopPromoCode, _comingSoon),
+        _ToolData(HkIcons.customization, s.shopCustomization, _comingSoon),
       ];
 
   // ---------------------------------------------------------------------------
@@ -268,99 +264,107 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.maybeOf(context);
+    final tools = _tools(s);
     return Scaffold(
       // The shared tab header comes from MainNavigation.
+      backgroundColor: ColorPalette.canvas,
       body: RefreshIndicator(
-        color: _primary,
+        color: ColorPalette.primary,
         onRefresh: _load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(
-              horizontal: HkSpace.screenMargin, vertical: 16),
+          padding: const EdgeInsets.fromLTRB(
+            HkSpace.screenMargin,
+            HkSpace.screenMargin,
+            HkSpace.screenMargin,
+            HkSpace.screenMargin,
+          ),
           children: [
-            _buildHero(),
+            _buildBanner(s),
             const SizedBox(height: 16),
-            _buildStats(),
-            const SizedBox(height: 16),
-            _buildTools(),
-            const SizedBox(height: 8),
+            const _Rule(),
+            _buildStats(s),
+            const _Rule(),
+            _buildActions(s),
+            const _Rule(),
+            const SizedBox(height: 10),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: tools.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 4,
+                crossAxisSpacing: 4,
+                mainAxisExtent: OnlineShopDashboard.toolTileHeight,
+              ),
+              itemBuilder: (_, i) => _ToolTile(data: tools[i]),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHero() {
-    return _Card(
+  Widget _buildBanner(AppStrings s) {
+    return HkBannerSlot(
+      height: OnlineShopDashboard.bannerHeight,
+      asset: OnlineShopDashboard.bannerAsset,
+      semanticLabel: s.shopBannerTitle,
+      placeholder: _ShopBannerPlaceholder(
+        title: s.shopBannerTitle,
+        body: s.shopBannerBody,
+      ),
+      overlay: Align(
+        alignment: Alignment.bottomLeft,
+        child: _StoreLinkStrip(
+          host: _storeHost,
+          isLive: _isLive,
+          liveLabel: s.shopLive,
+          offlineLabel: s.shopOffline,
+          onTap: _copyLink,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStats(AppStrings s) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(6, 12, 6, 12),
       child: Column(
         children: [
           Row(
             children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: ColorPalette.blue100,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.storefront, color: _primary, size: 30),
-              ),
-              const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _shopName ?? 'আমার দোকান',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.anekBangla(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: ColorPalette.gray900,
-                      ),
-                    ),
-                    Text(
-                      _storeHost,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.anekBangla(
-                        fontSize: 14,
-                        color: _primary,
-                      ),
-                    ),
-                  ],
+                child: _StatCell(
+                  label: s.shopActiveOrders,
+                  value: NumberFormatter.formatIntToBengali(_activeOrders),
                 ),
               ),
-              const SizedBox(width: 8),
-              _StatusChip(isLive: _isLive),
+              Expanded(
+                child: _StatCell(
+                  label: s.shopOnlineProducts,
+                  value: NumberFormatter.formatIntToBengali(_onlineProducts),
+                  onTap: () => _push(const OnlineProductsScreen()),
+                ),
+              ),
             ],
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
-            child: Divider(height: 1, color: ColorPalette.gray200),
-          ),
+          const SizedBox(height: 10),
           Row(
             children: [
-              _HeroAction(
-                icon: Icons.language,
-                label: 'ওয়েবসাইট',
-                onTap: _openWebsite,
+              Expanded(
+                child: _StatCell(
+                  label: s.shopEarnings,
+                  value: formatTaka(_earnings),
+                ),
               ),
-              _HeroAction(
-                icon: Icons.copy_outlined,
-                label: 'লিংক কপি',
-                onTap: _copyLink,
-              ),
-              _HeroAction(
-                icon: Icons.qr_code_2,
-                label: 'QR কোড',
-                onTap: _showQr,
-              ),
-              _HeroAction(
-                icon: Icons.message_outlined,
-                label: 'মেসেজ',
-                onTap: _shareLink,
+              Expanded(
+                child: _StatCell(
+                  label: s.shopVisits,
+                  value: NumberFormatter.formatIntToBengali(_visits),
+                ),
               ),
             ],
           ),
@@ -369,93 +373,25 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
     );
   }
 
-  Widget _buildStats() {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: _StatCard(
-                label: 'অ্যাকটিভ অর্ডার',
-                icon: Icons.shopping_bag_outlined,
-                value: NumberFormatter.formatIntToBengali(_activeOrders),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _StatCard(
-                label: 'অনলাইন প্রোডাক্ট',
-                icon: Icons.inventory_2_outlined,
-                value: NumberFormatter.formatIntToBengali(_onlineProducts),
-                onTap: () => _push(const OnlineProductsScreen()),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _StatCard(
-                label: 'আয় করেছেন',
-                icon: Icons.account_balance_wallet_outlined,
-                value: formatTaka(_earnings),
-                valueColor: _primary,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _StatCard(
-                label: 'ওয়েবসাইট ভিজিট',
-                icon: Icons.visibility_outlined,
-                value: NumberFormatter.formatIntToBengali(_visits),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTools() {
-    final tools = _tools;
-    return _Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildActions(AppStrings s) {
+    return SizedBox(
+      height: OnlineShopDashboard.actionRowHeight,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'স্টোর টুলস',
-                  style: GoogleFonts.anekBangla(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: ColorPalette.gray900,
-                  ),
-                ),
-              ),
-              Text(
-                '${NumberFormatter.formatIntToBengali(tools.length)}টি ফিচার',
-                style: GoogleFonts.anekBangla(
-                  fontSize: 12,
-                  color: ColorPalette.gray500,
-                ),
-              ),
-            ],
+          _LinkAction(
+            icon: Icons.language,
+            label: s.shopWebsite,
+            onTap: _openWebsite,
           ),
-          const SizedBox(height: 16),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: tools.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 0.95,
-            ),
-            itemBuilder: (_, i) => _ToolTile(data: tools[i]),
+          _LinkAction(
+            icon: Icons.copy_outlined,
+            label: s.shopCopyLink,
+            onTap: _copyLink,
+          ),
+          _LinkAction(
+            icon: Icons.qr_code_2,
+            label: s.shopQrCode,
+            onTap: _showQr,
           ),
         ],
       ),
@@ -468,57 +404,162 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
 // =============================================================================
 
 class _ToolData {
-  final IconData icon;
+  final HkIcons icon;
   final String label;
   final VoidCallback onTap;
   const _ToolData(this.icon, this.label, this.onTap);
 }
 
-class _Card extends StatelessWidget {
-  final Widget child;
-  const _Card({required this.child});
+class _Rule extends StatelessWidget {
+  const _Rule();
+
+  @override
+  Widget build(BuildContext context) =>
+      const Divider(height: 1, thickness: 1, color: ColorPalette.gray200);
+}
+
+/// Amber banner with Halkhata's own copy, shown until banner art exists.
+/// The bottom 40dp stay clear for the store link strip.
+class _ShopBannerPlaceholder extends StatelessWidget {
+  const _ShopBannerPlaceholder({required this.title, required this.body});
+
+  final String title;
+  final String body;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: ColorPalette.gray200),
+    return DecoratedBox(
+      decoration: const BoxDecoration(gradient: ColorPalette.appBarGradient),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 40),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: HkText.title.copyWith(fontSize: 18, height: 1.3),
+                  ),
+                  Text(
+                    body,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: HkText.body.copyWith(
+                      fontSize: 12,
+                      height: 1.3,
+                      color: ColorPalette.gray800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            const HkIcon(
+              HkIcons.navShopFilled,
+              size: 48,
+              color: ColorPalette.gray900,
+            ),
+          ],
+        ),
       ),
-      child: child,
     );
   }
 }
 
-class _StatusChip extends StatelessWidget {
+/// The store URL and the লাইভ/অফলাইন pill, on a light strip at the bottom
+/// of the banner. Tapping it copies the link; the tap area is 48dp tall.
+class _StoreLinkStrip extends StatelessWidget {
+  const _StoreLinkStrip({
+    required this.host,
+    required this.isLive,
+    required this.liveLabel,
+    required this.offlineLabel,
+    required this.onTap,
+  });
+
+  final String host;
   final bool isLive;
-  const _StatusChip({required this.isLive});
+  final String liveLabel;
+  final String offlineLabel;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final color = isLive ? ColorPalette.blue600 : ColorPalette.gray500;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(10, 3, 4, 3),
+          decoration: BoxDecoration(
+            color: ColorPalette.surface.withValues(alpha: 0.92),
+            borderRadius: BorderRadius.circular(HkRadius.pill),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  host,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: HkText.body.copyWith(
+                    fontSize: 12,
+                    height: 1.3,
+                    color: ColorPalette.primary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              _StatusPill(
+                isLive: isLive,
+                label: isLive ? liveLabel : offlineLabel,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  final bool isLive;
+  final String label;
+  const _StatusPill({required this.isLive, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isLive ? ColorPalette.success : ColorPalette.gray500;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
       decoration: BoxDecoration(
-        color: isLive ? ColorPalette.blue100 : ColorPalette.gray100,
-        borderRadius: BorderRadius.circular(999),
+        color: isLive
+            ? ColorPalette.success.withValues(alpha: 0.12)
+            : ColorPalette.gray100,
+        borderRadius: BorderRadius.circular(HkRadius.pill),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 8,
-            height: 8,
+            width: 6,
+            height: 6,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 4),
           Text(
-            isLive ? 'লাইভ' : 'অফলাইন',
-            style: GoogleFonts.anekBangla(
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
+            label,
+            style: HkText.body.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              height: 1.4,
               color: color,
             ),
           ),
@@ -528,44 +569,82 @@ class _StatusChip extends StatelessWidget {
   }
 }
 
-class _HeroAction extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
+/// One figure: a 16sp grey label over an 18sp value, no card.
+class _StatCell extends StatelessWidget {
+  const _StatCell({required this.label, required this.value, this.onTap});
 
-  const _HeroAction({
+  final String label;
+  final String value;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(HkRadius.chip),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: HkText.body.copyWith(
+                fontSize: 16,
+                height: 1.6,
+                color: ColorPalette.gray500,
+              ),
+            ),
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: HkText.body.copyWith(fontSize: 18, height: 1.45),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// ওয়েবসাইট / লিংক কপি / QR কোড: a 26dp icon over a 16sp label.
+class _LinkAction extends StatelessWidget {
+  const _LinkAction({
     required this.icon,
     required this.label,
     required this.onTap,
   });
 
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(HkRadius.card),
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: const BoxDecoration(
-                  color: ColorPalette.blue50,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: ColorPalette.blue600, size: 22),
-              ),
-              const SizedBox(height: 6),
+              Icon(icon, size: 26, color: ColorPalette.gray800),
+              const SizedBox(height: 4),
               Text(
                 label,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.anekBangla(
-                  fontSize: 12,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: HkText.body.copyWith(
+                  fontSize: 16,
                   fontWeight: FontWeight.w500,
-                  color: ColorPalette.gray800,
+                  height: 1.3,
                 ),
               ),
             ],
@@ -576,113 +655,53 @@ class _HeroAction extends StatelessWidget {
   }
 }
 
-class _StatCard extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final String value;
-  final Color? valueColor;
-  final VoidCallback? onTap;
-
-  const _StatCard({
-    required this.label,
-    required this.icon,
-    required this.value,
-    this.valueColor,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: ColorPalette.gray200),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: GoogleFonts.anekBangla(
-                        fontSize: 13,
-                        color: ColorPalette.gray600,
-                      ),
-                    ),
-                  ),
-                  Icon(icon, size: 20, color: ColorPalette.blue600),
-                ],
-              ),
-              const SizedBox(height: 8),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  value,
-                  style: GoogleFonts.anekBangla(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                    color: valueColor ?? ColorPalette.gray900,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
+/// White tool tile with a soft shadow: a 40dp icon over a 16sp label.
 class _ToolTile extends StatelessWidget {
   final _ToolData data;
   const _ToolTile({required this.data});
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: ColorPalette.canvas,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: data.onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(data.icon, color: ColorPalette.blue600, size: 22),
+    final radius = BorderRadius.circular(HkRadius.card);
+    return Semantics(
+      button: true,
+      label: data.label,
+      excludeSemantics: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: ColorPalette.surface,
+          borderRadius: radius,
+          boxShadow: ColorPalette.cardShadow,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: data.onTap,
+            borderRadius: radius,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  HkIcon(
+                    data.icon,
+                    size: OnlineShopDashboard.toolIconSize,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    data.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: HkText.body.copyWith(
+                      fontSize: 16,
+                      height: 1.3,
+                      color: ColorPalette.gray700,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
-              Text(
-                data.label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.anekBangla(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: ColorPalette.gray800,
-                  height: 1.2,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

@@ -1,25 +1,37 @@
 import 'package:flutter/material.dart';
-import 'package:wavezly/app/app_theme.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:wavezly/app/app_theme.dart';
+import 'package:wavezly/localization/app_strings.dart';
 import 'package:wavezly/models/partner_service.dart';
 import 'package:wavezly/services/app_lock_service.dart';
 import 'package:wavezly/services/partner_services_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
 import 'package:wavezly/utils/support_launcher.dart';
+import 'package:wavezly/widgets/hk/hk.dart';
+import 'package:wavezly/widgets/hk/hk_icon.dart';
 
-/// বাড়তি আয় tab (Stitch screen "বাড়তি আয় (Extra Income)").
+/// বাড়তি আয় tab (report §3.13).
 ///
-/// From top to bottom: a hero card, the partner service rows, an expert-advice
-/// card and a carousel of success stories. The service rows come from the
-/// Supabase `partner_services` table, so partners are added without an app
-/// release. A row with a url opens it in the in-app browser, and a row without
-/// one shows "শীঘ্রই আসছে".
+/// From top to bottom: a hero banner, the partner services as 2-column
+/// bordered cards, and the yellow "পরামর্শ নিন" banner. There is no source of
+/// real success stories, so that section is not shown (report §5, bug 7).
+/// The services come from the Supabase `partner_services` table, so partners
+/// are added without an app release. A card with a url opens it in the in-app
+/// browser, and a card without one shows "শীঘ্রই আসছে".
 class ExtraIncomeScreen extends StatefulWidget {
   const ExtraIncomeScreen({super.key, this.service});
 
   /// Injected in tests; defaults to the Supabase-backed service.
   final PartnerServicesService? service;
+
+  /// Optional hero art; the placeholder is drawn until it is bundled.
+  static const String heroAsset = 'assets/banners/extra_income.png';
+
+  // Drawn sizes measured on the reference (dp).
+  static const double heroHeight = 175;
+  static const double serviceCardHeight = 156;
+  static const double serviceBorderWidth = 1.5;
+  static const double illustrationSize = 64;
 
   @override
   State<ExtraIncomeScreen> createState() => _ExtraIncomeScreenState();
@@ -59,7 +71,7 @@ class _ExtraIncomeScreenState extends State<ExtraIncomeScreen> {
           backgroundColor: ColorPalette.gray800,
           content: Text(
             message,
-            style: GoogleFonts.notoSansBengali(color: Colors.white),
+            style: HkText.body.copyWith(color: ColorPalette.surface),
           ),
         ),
       );
@@ -67,12 +79,13 @@ class _ExtraIncomeScreenState extends State<ExtraIncomeScreen> {
 
   Future<void> _openService(PartnerService service) async {
     if (service.isComingSoon) {
-      _snack('শীঘ্রই আসছে');
+      _snack(AppStrings.maybeOf(context).shopComingSoon);
       return;
     }
     final uri = Uri.tryParse(service.url!.trim());
+    final failed = AppStrings.maybeOf(context).extraLinkFailed;
     if (uri == null || !uri.hasScheme) {
-      _snack('লিংকটি খোলা যায়নি');
+      _snack(failed);
       return;
     }
     final opened = await AppLockService.instance.runWithoutLock(() async {
@@ -88,13 +101,14 @@ class _ExtraIncomeScreenState extends State<ExtraIncomeScreen> {
       }
       return false;
     });
-    if (!opened && mounted) _snack('লিংকটি খোলা যায়নি');
+    if (!opened && mounted) _snack(failed);
   }
 
   void _showContactSheet() {
+    final s = AppStrings.maybeOf(context);
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: ColorPalette.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -117,19 +131,18 @@ class _ExtraIncomeScreenState extends State<ExtraIncomeScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'বিজনেস এক্সপার্টের সাথে যোগাযোগ',
-                style: GoogleFonts.hindSiliguri(
+                s.extraContactSheetTitle,
+                style: HkText.title.copyWith(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: ColorPalette.gray900,
                 ),
               ),
               const SizedBox(height: 12),
               _ContactOption(
                 icon: Icons.chat_outlined,
                 color: const Color(0xFF25D366),
-                title: 'WhatsApp-এ মেসেজ করুন',
-                subtitle: 'সাধারণত কয়েক মিনিটের মধ্যে উত্তর দেওয়া হয়',
+                title: s.extraWhatsapp,
+                subtitle: s.extraWhatsappHint,
                 onTap: () {
                   Navigator.pop(sheetContext);
                   SupportLauncher.openSupportChat(context);
@@ -139,7 +152,7 @@ class _ExtraIncomeScreenState extends State<ExtraIncomeScreen> {
               _ContactOption(
                 icon: Icons.call_outlined,
                 color: ColorPalette.blue600,
-                title: 'কল করুন',
+                title: s.extraCall,
                 subtitle: SupportLauncher.supportCallNumber,
                 onTap: () {
                   Navigator.pop(sheetContext);
@@ -155,35 +168,61 @@ class _ExtraIncomeScreenState extends State<ExtraIncomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.maybeOf(context);
     final services = _services;
     return Scaffold(
       // The shared tab header comes from MainNavigation.
+      backgroundColor: ColorPalette.canvas,
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(
-              HkSpace.screenMargin, 16, HkSpace.screenMargin, 24),
+            HkSpace.screenMargin,
+            HkSpace.screenMargin,
+            HkSpace.screenMargin,
+            24,
+          ),
           children: [
-            const _HeroCard(),
-            const SizedBox(height: 16),
-            if (services == null)
-              for (var i = 0; i < 4; i++) ...[
-                const _ServiceRowSkeleton(),
-                const SizedBox(height: 12),
-              ]
-            else
-              for (var i = 0; i < services.length; i++) ...[
-                _ServiceRow(
-                  service: services[i],
-                  tint: _tints[i % _tints.length],
-                  onTap: () => _openService(services[i]),
+            HkBannerSlot(
+              height: ExtraIncomeScreen.heroHeight,
+              asset: ExtraIncomeScreen.heroAsset,
+              semanticLabel: s.extraHeroTitle,
+              onTap: _showContactSheet,
+              placeholder: _HeroPlaceholder(
+                title: s.extraHeroTitle,
+                body: s.extraHeroBody,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(_sectionInset),
+              child: GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: services?.length ?? 4,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: _sectionInset,
+                  crossAxisSpacing: _sectionInset,
+                  mainAxisExtent: ExtraIncomeScreen.serviceCardHeight,
                 ),
-                const SizedBox(height: 12),
-              ],
-            const SizedBox(height: 4),
-            _ExpertCard(onContact: _showContactSheet),
-            const SizedBox(height: 20),
+                itemBuilder: (_, i) => services == null
+                    ? const _ServiceCardSkeleton()
+                    : _ServiceCard(
+                        service: services[i],
+                        onTap: () => _openService(services[i]),
+                      ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: _sectionInset),
+              child: _ConsultBanner(
+                title: s.extraConsultTitle,
+                body: s.extraConsultBody,
+                buttonLabel: s.extraContact,
+                onContact: _showContactSheet,
+              ),
+            ),
           ],
         ),
       ),
@@ -191,29 +230,17 @@ class _ExtraIncomeScreenState extends State<ExtraIncomeScreen> {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Shared styling
+/// Side and gap of the service grid and the consult banner, inside the
+/// screen margin (16dp from the screen edge, as measured).
+const double _sectionInset = HkSpace.screenMargin;
 
-BoxDecoration _cardDecoration() => BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: ColorPalette.gray200),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.04),
-          offset: const Offset(0, 2),
-          blurRadius: 4,
-        ),
-      ],
-    );
-
-/// (background, foreground) of a service row's icon tile, cycled by index.
-const List<(Color, Color)> _tints = [
-  (ColorPalette.blue50, ColorPalette.blue600),
-  (Color(0xFFFFDF9E), Color(0xFF785900)),
-  (ColorPalette.orange100, ColorPalette.orange600),
-  (Color(0xFFFFDAD6), Color(0xFF93000A)),
-];
+/// Partner icon keys that have an illustrated Halkhata icon.
+const Map<String, HkIcons> _illustrationsByKey = {
+  'local_shipping': HkIcons.serviceImport,
+  'storefront': HkIcons.serviceDropship,
+  'bolt': HkIcons.serviceRecharge,
+  'medical_services': HkIcons.serviceDoctor,
+};
 
 const Map<String, IconData> _iconsByKey = {
   'local_shipping': Icons.local_shipping_outlined,
@@ -244,156 +271,117 @@ IconData partnerServiceIcon(String key) => _iconsByKey[key] ?? Icons.apps;
 // ---------------------------------------------------------------------------
 // Sections
 
-class _HeroCard extends StatelessWidget {
-  const _HeroCard();
+/// Amber hero with Halkhata's own copy, shown until hero art exists.
+class _HeroPlaceholder extends StatelessWidget {
+  const _HeroPlaceholder({required this.title, required this.body});
+
+  final String title;
+  final String body;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: _cardDecoration(),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'আপনার দোকান থেকে বাড়তি আয় করুন',
-                  style: GoogleFonts.hindSiliguri(
-                    fontSize: 20,
-                    height: 1.3,
-                    fontWeight: FontWeight.w600,
-                    color: ColorPalette.gray900,
+    return DecoratedBox(
+      decoration: const BoxDecoration(gradient: ColorPalette.appBarGradient),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: HkText.title.copyWith(height: 1.3),
                   ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'সহজ ডিজিটাল সেবার মাধ্যমে প্রতিদিন অতিরিক্ত কমিশন ও মুনাফা অর্জন করুন।',
-                  style: GoogleFonts.notoSansBengali(
-                    fontSize: 12,
-                    height: 1.5,
-                    color: ColorPalette.gray600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 16),
-          Container(
-            width: 96,
-            height: 96,
-            decoration: BoxDecoration(
-              color: ColorPalette.blue50,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                const Icon(
-                  Icons.storefront_outlined,
-                  size: 52,
-                  color: ColorPalette.blue600,
-                ),
-                Positioned(
-                  right: 12,
-                  top: 12,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: ColorPalette.appBarStart,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.trending_up,
-                      size: 16,
-                      color: ColorPalette.gray900,
+                  const SizedBox(height: 6),
+                  Text(
+                    body,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: HkText.body.copyWith(
+                      fontSize: 13,
+                      height: 1.4,
+                      color: ColorPalette.gray800,
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+            const SizedBox(width: 12),
+            const HkIcon(
+              HkIcons.navExtraIncomeFilled,
+              size: 72,
+              color: ColorPalette.gray900,
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _ServiceRow extends StatelessWidget {
-  const _ServiceRow({
-    required this.service,
-    required this.tint,
-    required this.onTap,
-  });
+/// White card with a 1.5dp amber border: a 64dp illustration over a
+/// centred label of at most 2 lines.
+class _ServiceCard extends StatelessWidget {
+  const _ServiceCard({required this.service, required this.onTap});
 
   final PartnerService service;
-  final (Color, Color) tint;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Ink(
-          padding: const EdgeInsets.all(14),
-          decoration: _cardDecoration(),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: tint.$1,
-                  borderRadius: BorderRadius.circular(12),
+    final radius = BorderRadius.circular(HkRadius.card);
+    final illustration = _illustrationsByKey[service.icon];
+    return Semantics(
+      button: true,
+      label: service.title,
+      excludeSemantics: true,
+      child: Material(
+        color: ColorPalette.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: const BorderSide(
+            color: ColorPalette.appBarEnd,
+            width: ExtraIncomeScreen.serviceBorderWidth,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SizedBox.square(
+                  dimension: ExtraIncomeScreen.illustrationSize,
+                  child: Center(
+                    child: illustration != null
+                        ? HkIcon(
+                            illustration,
+                            size: ExtraIncomeScreen.illustrationSize,
+                          )
+                        : Icon(
+                            partnerServiceIcon(service.icon),
+                            size: 40,
+                            color: HkIcon.primaryColor,
+                          ),
+                  ),
                 ),
-                child: Icon(
-                  partnerServiceIcon(service.icon),
-                  color: tint.$2,
-                  size: 24,
+                const SizedBox(height: 12),
+                Text(
+                  service.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: HkText.body.copyWith(height: 1.4),
                 ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      service.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.notoSansBengali(
-                        fontSize: 15,
-                        height: 1.35,
-                        fontWeight: FontWeight.w600,
-                        color: ColorPalette.gray900,
-                      ),
-                    ),
-                    if (service.description.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        service.description,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.notoSansBengali(
-                          fontSize: 12,
-                          color: ColorPalette.gray600,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Icon(
-                Icons.chevron_right,
-                size: 20,
-                color: ColorPalette.gray500,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -401,126 +389,112 @@ class _ServiceRow extends StatelessWidget {
   }
 }
 
-class _ServiceRowSkeleton extends StatelessWidget {
-  const _ServiceRowSkeleton();
+class _ServiceCardSkeleton extends StatelessWidget {
+  const _ServiceCardSkeleton();
 
   @override
   Widget build(BuildContext context) {
-    Widget bar(double widthFactor, double height) => FractionallySizedBox(
-          widthFactor: widthFactor,
-          child: Container(
-            height: height,
-            decoration: BoxDecoration(
-              color: ColorPalette.gray100,
-              borderRadius: BorderRadius.circular(4),
-            ),
+    Widget block(double w, double h) => Container(
+          width: w,
+          height: h,
+          decoration: BoxDecoration(
+            color: ColorPalette.gray100,
+            borderRadius: BorderRadius.circular(4),
           ),
         );
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: _cardDecoration(),
-      child: Row(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: ColorPalette.surface,
+        borderRadius: BorderRadius.circular(HkRadius.card),
+        border: Border.all(
+          color: ColorPalette.gray200,
+          width: ExtraIncomeScreen.serviceBorderWidth,
+        ),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: ColorPalette.gray100,
-              borderRadius: BorderRadius.circular(12),
-            ),
+          block(
+            ExtraIncomeScreen.illustrationSize,
+            ExtraIncomeScreen.illustrationSize,
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                bar(0.8, 14),
-                const SizedBox(height: 8),
-                bar(0.55, 10),
-              ],
-            ),
-          ),
+          const SizedBox(height: 12),
+          block(100, 12),
+          const SizedBox(height: 6),
+          block(70, 12),
         ],
       ),
     );
   }
 }
 
-class _ExpertCard extends StatelessWidget {
-  const _ExpertCard({required this.onContact});
+/// Flat yellow "পরামর্শ নিন" banner with a white contact button.
+class _ConsultBanner extends StatelessWidget {
+  const _ConsultBanner({
+    required this.title,
+    required this.body,
+    required this.buttonLabel,
+    required this.onContact,
+  });
 
+  final String title;
+  final String body;
+  final String buttonLabel;
   final VoidCallback onContact;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: _cardDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      decoration: BoxDecoration(
+        color: ColorPalette.appBarStart,
+        borderRadius: BorderRadius.circular(HkRadius.card),
+      ),
+      child: Row(
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: ColorPalette.blue50,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.support_agent,
-                  size: 22,
-                  color: ColorPalette.blue600,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'পরামর্শ নিন, ব্যবসা বাড়ান দ্বিগুণ',
-                      style: GoogleFonts.notoSansBengali(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: ColorPalette.gray900,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'আমাদের বিজনেস এক্সপার্টদের থেকে পরামর্শ নিন',
-                      style: GoogleFonts.notoSansBengali(
-                        fontSize: 14,
-                        color: ColorPalette.gray600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          const HkIcon(
+            HkIcons.consultExpert,
+            size: 56,
+            color: ColorPalette.gray900,
           ),
-          const SizedBox(height: 12),
-          ElevatedButton.icon(
-            onPressed: onContact,
-            icon: const Icon(Icons.call, size: 18),
-            label: Text(
-              'যোগাযোগ করুন',
-              style: GoogleFonts.notoSansBengali(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: ColorPalette.blue600,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: HkText.title.copyWith(fontSize: 18, height: 1.3),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  body,
+                  style: HkText.body.copyWith(
+                    height: 1.4,
+                    color: ColorPalette.gray800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                // 37dp drawn inside a 48dp tap area.
+                SizedBox(
+                  height: HkSize.minTap,
+                  child: TextButton(
+                    onPressed: onContact,
+                    style: TextButton.styleFrom(
+                      backgroundColor: ColorPalette.surface,
+                      foregroundColor: ColorPalette.gray900,
+                      minimumSize: const Size(0, 37),
+                      fixedSize: const Size.fromHeight(37),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      tapTargetSize: MaterialTapTargetSize.padded,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(HkRadius.button),
+                      ),
+                    ),
+                    child: Text(buttonLabel, style: HkText.button),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -558,15 +532,14 @@ class _ContactOption extends StatelessWidget {
         ),
         title: Text(
           title,
-          style: GoogleFonts.notoSansBengali(
+          style: HkText.body.copyWith(
             fontSize: 15,
             fontWeight: FontWeight.w600,
-            color: ColorPalette.gray900,
           ),
         ),
         subtitle: Text(
           subtitle,
-          style: GoogleFonts.notoSansBengali(
+          style: HkText.body.copyWith(
             fontSize: 12,
             color: ColorPalette.gray600,
           ),
