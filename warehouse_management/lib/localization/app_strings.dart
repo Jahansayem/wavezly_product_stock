@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:wavezly/utils/number_formatter.dart';
+import 'package:wavezly/widgets/hk/hk_icons.dart';
 
 class AppStrings {
   AppStrings(this.locale);
@@ -695,6 +696,61 @@ class AppStrings {
   String get hkNext => _text('পরের সময়', 'Next period');
   String get hkWhatsappSupport => _text('হোয়াটসঅ্যাপ সাপোর্ট', 'WhatsApp support');
   String get hkNotifications => _text('নোটিফিকেশন', 'Notifications');
+  /// Screen-reader label of an illustrated [HkIcons] icon.
+  String hkIconLabel(HkIcons icon) => switch (icon) {
+        HkIcons.buy => _text('কেনা', 'Buy'),
+        HkIcons.sell => _text('বেচা', 'Sell'),
+        HkIcons.buyLedger => _text('কেনার খাতা', 'Purchase ledger'),
+        HkIcons.sellLedger => _text('বেচার খাতা', 'Sales ledger'),
+        HkIcons.dueLedger => _text('বাকির খাতা', 'Due ledger'),
+        HkIcons.expenseLedger => _text('খরচের খাতা', 'Expense ledger'),
+        HkIcons.expiredProducts => _text('মেয়াদোত্তীর্ণ পণ্য', 'Expired products'),
+        HkIcons.stock => _text('স্টকের হিসাব', 'Stock'),
+        HkIcons.topup => _text('টপ আপ', 'Top-up'),
+        HkIcons.businessReport => _text('ব্যবসার রিপোর্ট', 'Business report'),
+        HkIcons.cashbox => _text('ক্যাশবক্স', 'Cashbox'),
+        HkIcons.productList => _text('প্রোডাক্ট লিস্ট', 'Product list'),
+        HkIcons.warranty => _text('ওয়ারেন্টি', 'Warranty'),
+        HkIcons.marketing => _text('মার্কেটিং', 'Marketing'),
+        HkIcons.contacts => _text('যোগাযোগ', 'Contacts'),
+        HkIcons.appAccess => _text('অ্যাপ অ্যাক্সেস', 'App access'),
+        HkIcons.printer => _text('প্রিন্টার', 'Printer'),
+        HkIcons.capital => _text('পুঁজি', 'Capital'),
+        HkIcons.appTraining => _text('অ্যাপ ট্রেইনিং', 'App training'),
+        HkIcons.growthPartner => _text('গ্রোথ পার্টনার', 'Growth partner'),
+        HkIcons.recycleBin => _text('রিসাইকেল বিন', 'Recycle bin'),
+        HkIcons.liveChat => _text('লাইভ চ্যাট', 'Live chat'),
+        HkIcons.expenseSalary => _text('বেতন', 'Salary'),
+        HkIcons.expensePurchase => _text('কেনা (খরচ)', 'Purchase (expense)'),
+        HkIcons.expenseBill => _text('বিল', 'Bill'),
+        HkIcons.expenseRent => _text('ভাড়া', 'Rent'),
+        HkIcons.expenseDefault => _text('অন্যান্য খরচ', 'Other expense'),
+        HkIcons.shopSettings => _text('স্টোর সেটিংস', 'Store settings'),
+        HkIcons.onlineProducts => _text('অনলাইন প্রোডাক্ট', 'Online products'),
+        HkIcons.orderList => _text('অর্ডার লিস্ট', 'Order list'),
+        HkIcons.themes => _text('থিমস', 'Themes'),
+        HkIcons.customDomain => _text('নিজস্ব ডোমেইন', 'Custom domain'),
+        HkIcons.delivery => _text('ডেলিভারি মাধ্যম', 'Delivery'),
+        HkIcons.appBuild => _text('অ্যাপ বিল্ড করুন', 'Build an app'),
+        HkIcons.featuredProducts => _text('ফিচারড পণ্য', 'Featured products'),
+        HkIcons.marketingSeo => _text('মার্কেটিং & SEO', 'Marketing & SEO'),
+        HkIcons.shopPolicy => _text('শপ পলিসি', 'Shop policy'),
+        HkIcons.fraudCheck => _text('ফ্রড চেক', 'Fraud check'),
+        HkIcons.promoCode => _text('প্রোমো কোড', 'Promo code'),
+        HkIcons.customization => _text('কাস্টমাইজেশন', 'Customisation'),
+        HkIcons.message => _text('মেসেজ', 'Message'),
+        HkIcons.website => _text('ওয়েবসাইট', 'Website'),
+        HkIcons.linkCopy => _text('লিংক কপি', 'Copy link'),
+        HkIcons.qrCode => _text('QR কোড', 'QR code'),
+        HkIcons.commissionSales => _text('বিনা পুঁজিতে বিক্রি', 'Sell without capital'),
+        HkIcons.rechargeBills => _text('রিচার্জ ও বিল', 'Recharge and bills'),
+        HkIcons.doctor => _text('ডাক্তার', 'Doctor'),
+        HkIcons.consult => _text('পরামর্শ', 'Expert advice'),
+        HkIcons.successStory => _text('সফলতার গল্প', 'Success stories'),
+        HkIcons.emptyState => _text('খালি অবস্থা', 'Empty'),
+        HkIcons.notification => _text('নোটিফিকেশন', 'Notifications'),
+        HkIcons.backup => _text('ডাটা ব্যাকআপ', 'Data backup'),
+      };
   /// Two lines (label, then time), as the home header shows them.
   String hkLastBackup(String time) =>
       _text('সর্বশেষ ব্যাকআপঃ\n$time', 'Last backup:\n$time');

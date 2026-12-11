@@ -226,9 +226,9 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
   }
 
   List<_ToolData> _tools(AppStrings s) => [
-        _ToolData(HkIcons.storeMessage, s.shopMessage, _shareLink),
+        _ToolData(HkIcons.message, s.shopMessage, _shareLink),
         _ToolData(
-          HkIcons.storeSettings,
+          HkIcons.shopSettings,
           s.storeSettings,
           () => _push(StoreSettingsScreen(initialShopName: _shopName)),
         ),
@@ -244,7 +244,7 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
         ),
         _ToolData(HkIcons.themes, s.shopThemes, _comingSoon),
         _ToolData(HkIcons.customDomain, s.shopCustomDomain, _comingSoon),
-        _ToolData(HkIcons.deliveryPartners, s.shopDelivery, _comingSoon),
+        _ToolData(HkIcons.delivery, s.shopDelivery, _comingSoon),
         _ToolData(HkIcons.appBuild, s.shopAppBuild, _comingSoon),
         _ToolData(HkIcons.featuredProducts, s.shopFeatured, _comingSoon),
         _ToolData(
@@ -380,17 +380,17 @@ class _OnlineShopDashboardState extends State<OnlineShopDashboard> {
       child: Row(
         children: [
           _LinkAction(
-            icon: Icons.language,
+            icon: HkIcons.website,
             label: s.shopWebsite,
             onTap: _openWebsite,
           ),
           _LinkAction(
-            icon: Icons.copy_outlined,
+            icon: HkIcons.linkCopy,
             label: s.shopCopyLink,
             onTap: _copyLink,
           ),
           _LinkAction(
-            icon: Icons.qr_code_2,
+            icon: HkIcons.qrCode,
             label: s.shopQrCode,
             onTap: _showQr,
           ),
@@ -460,8 +460,8 @@ class _ShopBannerPlaceholder extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const HkIcon(
-              HkIcons.navShopFilled,
+            const Icon(
+              Icons.storefront,
               size: 48,
               color: ColorPalette.gray900,
             ),
@@ -619,7 +619,7 @@ class _LinkAction extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final HkIcons icon;
   final String label;
   final VoidCallback onTap;
 
@@ -636,7 +636,7 @@ class _LinkAction extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 26, color: ColorPalette.gray800),
+              HkIcon(icon, size: 26),
               const SizedBox(height: 4),
               Text(
                 label,

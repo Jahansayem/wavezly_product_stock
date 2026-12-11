@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/material.dart';
 import 'package:wavezly/app/app_theme.dart';
 import 'package:flutter/services.dart';
@@ -23,6 +24,14 @@ void main() async {
 
   // Phone-portrait only (also locked in AndroidManifest.xml).
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+
+  // Illustrated icons (assets/icons/hk/) are Microsoft Fluent Emoji, MIT.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      const ['Fluent Emoji (Microsoft)'],
+      await rootBundle.loadString('assets/icons/hk/LICENSE.txt'),
+    );
+  });
 
   // Initialize date formatting for intl package
   await initializeDateFormatting('en', null);

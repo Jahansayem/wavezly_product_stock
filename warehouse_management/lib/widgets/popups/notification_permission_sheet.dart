@@ -54,11 +54,7 @@ class NotificationPermissionSheet extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: const HkIcon(
-                  HkIcons.bell,
-                  size: 64,
-                  color: ColorPalette.primary,
-                ),
+                child: const HkIcon(HkIcons.notification, size: 64),
               ),
             ),
             const SizedBox(height: 20),

@@ -12,7 +12,7 @@ void main() {
     expect(expenseIconFor('inventory_2'), HkIcons.expensePurchase);
     expect(expenseIconFor('receipt'), HkIcons.expenseBill);
     expect(expenseIconFor('storefront'), HkIcons.expenseRent);
-    expect(expenseIconFor('local_shipping'), HkIcons.expenseTransport);
+    expect(expenseIconFor('local_shipping'), HkIcons.delivery);
     expect(expenseIconFor('celebration'), HkIcons.expenseDefault);
   });
 

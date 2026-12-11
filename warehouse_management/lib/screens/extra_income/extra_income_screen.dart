@@ -251,10 +251,10 @@ const double _cardGap = HkSpace.screenMargin * 2;
 
 /// Partner icon keys that have an illustrated Halkhata icon.
 const Map<String, HkIcons> _illustrationsByKey = {
-  'local_shipping': HkIcons.serviceImport,
-  'storefront': HkIcons.serviceDropship,
-  'bolt': HkIcons.serviceRecharge,
-  'medical_services': HkIcons.serviceDoctor,
+  'local_shipping': HkIcons.delivery,
+  'storefront': HkIcons.commissionSales,
+  'bolt': HkIcons.rechargeBills,
+  'medical_services': HkIcons.doctor,
 };
 
 const Map<String, IconData> _iconsByKey = {
@@ -327,8 +327,8 @@ class _HeroPlaceholder extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            const HkIcon(
-              HkIcons.navExtraIncomeFilled,
+            const Icon(
+              Icons.payments,
               size: 72,
               color: ColorPalette.gray900,
             ),
@@ -469,11 +469,7 @@ class _ConsultBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const HkIcon(
-            HkIcons.consultExpert,
-            size: 56,
-            color: ColorPalette.gray900,
-          ),
+          const HkIcon(HkIcons.consult, size: 56),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

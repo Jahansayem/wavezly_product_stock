@@ -502,16 +502,16 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
             _section(
                 s.homeBooksSection,
                 [
-                  _tile(HkIcons.purchaseBook, s.purchaseBookTitle,
+                  _tile(HkIcons.buyLedger, s.purchaseBookTitle,
                       () => _push(const PurchaseBookScreen()),
                       permission: AppPermission.purchase),
-                  _tile(HkIcons.salesBook, s.salesBookTitle,
+                  _tile(HkIcons.sellLedger, s.salesBookTitle,
                       () => _push(const SalesBookScreen()),
                       permission: AppPermission.sell),
-                  _tile(HkIcons.dueBook, s.homeDueBook,
+                  _tile(HkIcons.dueLedger, s.homeDueBook,
                       () => _push(const CustomersPage()),
                       permission: AppPermission.dueBook),
-                  _tile(HkIcons.expenseBook, s.homeExpenseBook,
+                  _tile(HkIcons.expenseLedger, s.homeExpenseBook,
                       () => _push(const ExpenseManagementScreenV3()),
                       permission: AppPermission.expense),
                 ],
@@ -520,13 +520,13 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
             _section(
                 s.homeBusinessSection,
                 [
-                  _tile(HkIcons.expiry, s.homeExpiredProducts,
+                  _tile(HkIcons.expiredProducts, s.homeExpiredProducts,
                       () => _push(const ExpiryHandlingScreen()),
                       permission: AppPermission.stock),
-                  _tile(HkIcons.stockBook, s.homeStockBook,
+                  _tile(HkIcons.stock, s.homeStockBook,
                       () => _push(const StockBookScreenV2()),
                       permission: AppPermission.stock),
-                  _tile(HkIcons.topUp, s.homeTopUp,
+                  _tile(HkIcons.topup, s.homeTopUp,
                       () => _showComingSoon(s.homeTopUp)),
                   _tile(HkIcons.businessReport, s.homeBusinessReport,
                       () => _push(const ReportsPage()),
@@ -780,19 +780,19 @@ class _StepSlide extends StatelessWidget {
           s.onboardingSaleAction,
         ),
       OnboardingStep.firstDue => (
-          HkIcons.dueBook,
+          HkIcons.dueLedger,
           s.onboardingDueTitle,
           s.onboardingDueBody,
           s.onboardingDueAction,
         ),
       OnboardingStep.shopProfile => (
-          HkIcons.contacts,
+          HkIcons.shopSettings,
           s.onboardingProfileTitle,
           s.onboardingProfileBody,
           s.onboardingProfileAction,
         ),
       OnboardingStep.backup => (
-          HkIcons.cashbox,
+          HkIcons.backup,
           s.onboardingBackupTitle,
           s.onboardingBackupBody,
           s.onboardingBackupAction,
@@ -1349,8 +1349,7 @@ class _LiveChatCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(HkSpace.cardPadding, 6, 8, 6),
       child: Row(
         children: [
-          const HkIcon(HkIcons.whatsappSupport,
-              size: 40, color: ColorPalette.success),
+          const HkIcon(HkIcons.liveChat, size: 40),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

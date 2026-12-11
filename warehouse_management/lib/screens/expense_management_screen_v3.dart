@@ -26,7 +26,7 @@ HkIcons expenseIconFor(String iconName) {
     case 'storefront':
       return HkIcons.expenseRent;
     case 'local_shipping':
-      return HkIcons.expenseTransport;
+      return HkIcons.delivery;
     default:
       return HkIcons.expenseDefault;
   }
