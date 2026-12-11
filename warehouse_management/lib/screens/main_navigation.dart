@@ -6,6 +6,7 @@ import 'package:wavezly/screens/online_shop/online_shop_dashboard.dart';
 import 'package:wavezly/services/app_lock_service.dart';
 import 'package:wavezly/services/bootstrap_cache.dart';
 import 'package:wavezly/services/dashboard_service.dart';
+import 'package:wavezly/widgets/hk/hk_app_bar.dart';
 import 'package:wavezly/widgets/home/home_header_bar.dart';
 import 'package:wavezly/widgets/main_bottom_nav_bar.dart';
 
@@ -95,10 +96,17 @@ class _MainNavigationState extends State<MainNavigation> {
       },
       child: Scaffold(
         // One header on all three tabs, as in the reference layout.
-        appBar: HomeHeaderBar(
-          key: _headerKey,
-          initialShopName: widget.initialShopName ?? _initialSummary?.shopName,
-          onBackupCompleted: () => setState(() => _homeRefreshToken++),
+        // The header grows with the system font size (see heightFor).
+        appBar: PreferredSize(
+          preferredSize: Size.fromHeight(
+            HkHomeHeader.heightFor(MediaQuery.textScalerOf(context)),
+          ),
+          child: HomeHeaderBar(
+            key: _headerKey,
+            initialShopName:
+                widget.initialShopName ?? _initialSummary?.shopName,
+            onBackupCompleted: () => setState(() => _homeRefreshToken++),
+          ),
         ),
         body: IndexedStack(
           index: _currentIndex,

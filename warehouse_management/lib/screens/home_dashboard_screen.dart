@@ -710,7 +710,7 @@ class _OnboardingCardState extends State<_OnboardingCard> {
         children: [
           Text(
             s.homeOnboardingIntro,
-            maxLines: 2,
+            maxLines: 3,
             overflow: TextOverflow.ellipsis,
             style: HkText.body.copyWith(height: 1.3),
           ),
@@ -718,8 +718,7 @@ class _OnboardingCardState extends State<_OnboardingCard> {
           Text(
             s.homeOnboardingPercent(
                 NumberFormatter.formatIntToBengali(percent)),
-            style: HkText.stat.copyWith(
-                color: ColorPalette.primary),
+            style: HkText.stat.copyWith(color: ColorPalette.primary),
           ),
           const SizedBox(height: 6),
           ClipRRect(
@@ -734,7 +733,9 @@ class _OnboardingCardState extends State<_OnboardingCard> {
           ),
           const SizedBox(height: 10),
           SizedBox(
-            height: 128,
+            // Room for a 2-line body and the padded 48dp button (140dp at
+            // 1.0x, ~90dp of it text): grows with the system font.
+            height: HkSize.grow(MediaQuery.textScalerOf(context), 140, 90),
             child: PageView.builder(
               controller: _controller,
               itemCount: steps.length,
@@ -1169,7 +1170,9 @@ class _PromoCarouselState extends State<_PromoCarousel> {
     return Column(
       children: [
         SizedBox(
-          height: _PromoCarousel.height,
+          // ~60dp of the slide is text: grows with the system font.
+          height: HkSize.grow(
+              MediaQuery.textScalerOf(context), _PromoCarousel.height, 60),
           child: slides.length == 1
               ? slides.single
               : PageView(
@@ -1314,7 +1317,8 @@ class _ActionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: HkTile.height,
+      height: HkTile.heightFor(MediaQuery.textScalerOf(context),
+          iconSize: iconSize),
       child: HkTile(
         style: HkTileStyle.filled,
         iconSize: iconSize,

@@ -130,6 +130,20 @@ class HkHomeHeader extends StatelessWidget implements PreferredSizeWidget {
 
   static const double iconSize = 26;
 
+  /// Header height for [scaler]: the shop-name line plus a 48dp backup row
+  /// (two lines of backup time beside the chip). Grows with the system font
+  /// size so nothing is clipped.
+  static double heightFor(TextScaler scaler) {
+    final name = scaler.scale(20) * _nameHeight;
+    final backupText = 2 * scaler.scale(12) * _backupHeight;
+    final row = backupText > HkSize.minTap ? backupText : HkSize.minTap;
+    final h = name + row + 2;
+    return h > HkSize.homeAppBar ? h : HkSize.homeAppBar;
+  }
+
+  static const double _nameHeight = 1.15;
+  static const double _backupHeight = 1.2;
+
   @override
   Size get preferredSize => const Size.fromHeight(HkSize.homeAppBar);
 
@@ -143,7 +157,7 @@ class HkHomeHeader extends StatelessWidget implements PreferredSizeWidget {
         child: SafeArea(
           bottom: false,
           child: SizedBox(
-            height: HkSize.homeAppBar,
+            height: heightFor(MediaQuery.textScalerOf(context)),
             child: Padding(
               padding: const EdgeInsets.only(left: HkSpace.cardPadding),
               child: Row(
@@ -157,26 +171,34 @@ class HkHomeHeader extends StatelessWidget implements PreferredSizeWidget {
                           shopName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: HkText.title.copyWith(height: 1.2),
+                          style: HkText.title.copyWith(height: _nameHeight),
                         ),
-                        const SizedBox(height: 2),
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                strings.hkLastBackup(lastBackup),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: HkText.body.copyWith(
-                                    fontSize: 12, height: 1.2,),
+                        // 48dp row so the chip keeps a full tap height; the
+                        // backup time wraps under its label, as in the
+                        // reference ("সর্বশেষ ব্যাকআপঃ" / time).
+                        ConstrainedBox(
+                          constraints:
+                              const BoxConstraints(minHeight: HkSize.minTap),
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  strings.hkLastBackup(lastBackup),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: HkText.body.copyWith(
+                                    fontSize: 12,
+                                    height: _backupHeight,
+                                  ),
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            _BackupChip(
-                              label: strings.dataBackup,
-                              onTap: onBackup,
-                            ),
-                          ],
+                              const SizedBox(width: 6),
+                              _BackupChip(
+                                label: strings.dataBackup,
+                                onTap: onBackup,
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -223,7 +245,7 @@ class _BackupChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Drawn ~20dp, but the gesture area is padded vertically to stay usable.
+    // Drawn ~20dp; the tap area is a full 48dp.
     return Semantics(
       button: true,
       label: label,
@@ -231,8 +253,10 @@ class _BackupChip extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Container(
+          constraints: const BoxConstraints(
+              minHeight: HkSize.minTap, minWidth: HkSize.minTap),
+          alignment: Alignment.center,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
             decoration: BoxDecoration(

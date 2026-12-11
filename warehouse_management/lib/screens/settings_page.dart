@@ -473,16 +473,19 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ],
         ),
-        const SizedBox(height: 4),
         InkWell(
           onTap: _openProfileEdit,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Text(
-              _strings.completeProfileForCard,
-              style: HkText.body.copyWith(
-                fontSize: 13,
-                color: ColorPalette.primary,
+          // Text link with a full 48dp tap height.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: HkSize.minTap),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                _strings.completeProfileForCard,
+                style: HkText.body.copyWith(
+                  fontSize: 13,
+                  color: ColorPalette.primary,
+                ),
               ),
             ),
           ),
@@ -614,7 +617,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// One credit line of the subscription card: 24dp icon circle, count, ›.
-  /// 44dp tall so the pair keeps a usable tap area.
+  /// 48dp tall: a full tap area.
   Widget _buildCreditRow({
     required IconData icon,
     required String label,
@@ -624,7 +627,7 @@ class _SettingsPageState extends State<SettingsPage> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(HkRadius.chip),
       child: SizedBox(
-        height: 44,
+        height: HkSize.minTap,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1177,8 +1180,9 @@ class _SettingsPageState extends State<SettingsPage> {
               InkWell(
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(HkRadius.card),
+                // 48dp (the reference draws 44dp): a full tap area.
                 child: SizedBox(
-                  height: 44,
+                  height: HkSize.minTap,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Row(

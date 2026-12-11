@@ -343,6 +343,14 @@ abstract final class HkSize {
   static const double chip = 30;
   static const double chipTap = 48;
   static const double minTap = 48;
+
+  /// [base] grown for the system font size: [textHeight] is the part of
+  /// [base] taken by text (at 1.0x), scaled like 14sp body text. Use it for
+  /// boxes that need a fixed height (PageView, grid rows) but hold text.
+  static double grow(TextScaler scaler, double base, double textHeight) {
+    final k = scaler.scale(14) / 14 - 1;
+    return k > 0 ? base + textHeight * k : base;
+  }
 }
 
 /// Type tokens. Bangla font: Hind Siliguri.

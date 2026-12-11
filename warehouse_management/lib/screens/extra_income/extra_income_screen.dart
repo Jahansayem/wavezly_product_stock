@@ -206,11 +206,17 @@ class _ExtraIncomeScreenState extends State<ExtraIncomeScreen> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: services?.length ?? 4,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   mainAxisSpacing: _cardGap,
                   crossAxisSpacing: _cardGap,
-                  mainAxisExtent: ExtraIncomeScreen.serviceCardHeight,
+                  // Grows with the system font (room for a 3rd title line)
+                  // so the title is never cut.
+                  mainAxisExtent: HkSize.grow(
+                    MediaQuery.textScalerOf(context),
+                    ExtraIncomeScreen.serviceCardHeight,
+                    80,
+                  ),
                 ),
                 itemBuilder: (_, i) => services == null
                     ? const _ServiceCardSkeleton()
@@ -381,10 +387,12 @@ class _ServiceCard extends StatelessWidget {
                           ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                // 8dp: a 3-line title (360dp-wide phones) still fits 156dp.
+                const SizedBox(height: 8),
                 Text(
                   service.title,
-                  maxLines: 2,
+                  // 3 lines so long titles fit at a large system font.
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: HkText.body.copyWith(height: 1.4),

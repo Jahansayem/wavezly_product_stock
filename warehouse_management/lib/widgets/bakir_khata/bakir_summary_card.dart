@@ -77,7 +77,8 @@ class BakirSummaryCard extends StatelessWidget {
               text: prefix,
               children: [
                 TextSpan(
-                  text: formatTaka(netTotal.abs()),
+                  // Non-breaking space: the amount never wraps away from ৳.
+                  text: formatTaka(netTotal.abs()).replaceAll(' ', '\u00A0'),
                   style: TextStyle(color: netColor),
                 ),
               ],

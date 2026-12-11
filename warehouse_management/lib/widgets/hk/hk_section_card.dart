@@ -60,9 +60,11 @@ class HkSectionCard extends StatelessWidget {
             primary: false,
             physics: const NeverScrollableScrollPhysics(),
             padding: const EdgeInsets.symmetric(vertical: 4),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: columns,
-              mainAxisExtent: rowPitch,
+              // rowPitch (77dp) at 1.0x, taller at larger system fonts.
+              mainAxisExtent:
+                  HkTile.heightFor(MediaQuery.textScalerOf(context)),
             ),
             children: tiles,
           ),

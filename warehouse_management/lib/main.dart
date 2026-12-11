@@ -21,6 +21,9 @@ import 'package:wavezly/screens/online_shop/order_detail_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Phone-portrait only (also locked in AndroidManifest.xml).
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+
   // Initialize date formatting for intl package
   await initializeDateFormatting('en', null);
   await initializeDateFormatting('bn', null);

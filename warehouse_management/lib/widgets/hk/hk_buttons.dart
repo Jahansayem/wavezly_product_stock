@@ -132,9 +132,13 @@ class HkOutlinedButton extends StatelessWidget {
   }
 }
 
-/// Label text, followed by [trailingIcon] when one is given.
+/// Label text, followed by [trailingIcon] when one is given. At a large
+/// system font a long label shrinks to fit instead of ending in "…".
 Widget _label(String label, IconData? trailingIcon) {
-  final text = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+  final text = FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(label, maxLines: 1),
+  );
   if (trailingIcon == null) return text;
   return Row(
     mainAxisSize: MainAxisSize.min,

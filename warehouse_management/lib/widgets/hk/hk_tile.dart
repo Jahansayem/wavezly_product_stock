@@ -41,6 +41,20 @@ class HkTile extends StatelessWidget {
   static const double width = 99;
   static const double height = 77;
 
+  /// Tile height for [scaler]: [base] at 1.0x; at a larger system font,
+  /// tall enough for the icon plus two label lines, so labels are never cut.
+  static double heightFor(
+    TextScaler scaler, {
+    double base = height,
+    double iconSize = defaultIconSize,
+  }) {
+    final line = scaler.scale(14) * 1.15;
+    if (line <= 14 * 1.15) return base;
+    // 2+2 padding, icon, 4 gap, 2 label lines, 2 slack.
+    final needed = 4 + iconSize + 4 + 2 * line + 2;
+    return needed > base ? needed : base;
+  }
+
   @override
   Widget build(BuildContext context) {
     final filled = style == HkTileStyle.filled;
@@ -64,7 +78,8 @@ class HkTile extends StatelessWidget {
             onTap: onTap,
             borderRadius: radius,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              // 2dp vertical: icon + two label lines fit the 77dp pitch.
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,

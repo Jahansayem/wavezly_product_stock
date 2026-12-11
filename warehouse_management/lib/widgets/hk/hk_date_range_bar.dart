@@ -6,7 +6,7 @@ import 'package:wavezly/widgets/hk/hk_icon_button.dart';
 
 /// Period summary card: solid primary (#2563EB), radius 8. White date-range
 /// text on top, a yellow [label] (e.g. "মোট বিক্রি"), the white [amount], and
-/// white ‹ › arrows in 48dp tap areas. [badge] sits top-right inside the card
+/// white ‹ › arrows in 48dp tap areas. [badge] sits centred above the dates
 /// (e.g. the cashbox "বর্তমান বছর" pill).
 ///
 /// Pair it with [HkPeriodChips] right below.
@@ -58,57 +58,55 @@ class HkDateRangeBar extends StatelessWidget {
         boxShadow: ColorPalette.cardShadow,
       ),
       padding: const EdgeInsets.symmetric(vertical: HkSpace.gap),
-      child: Stack(
+      child: Row(
         children: [
-          Row(
-            children: [
-              arrow(Icons.chevron_left, strings.hkPrevious, onPrevious),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      dateRangeText,
-                      textAlign: TextAlign.center,
-                      style: HkText.body.copyWith(color: white),
-                    ),
-                    if (label != null) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        label!,
-                        textAlign: TextAlign.center,
-                        style: HkText.stat.copyWith(color: labelColor),
-                      ),
-                    ],
-                    if (amount != null) ...[
-                      const SizedBox(height: 2),
-                      SizedBox(
-                        height: 24,
-                        child: isLoading
-                            ? const Center(
-                                child: SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: white,
-                                  ),
-                                ),
-                              )
-                            : Text(
-                                amount!,
-                                textAlign: TextAlign.center,
-                                style: HkText.stat.copyWith(color: white),
-                              ),
-                      ),
-                    ],
-                  ],
+          arrow(Icons.chevron_left, strings.hkPrevious, onPrevious),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // The badge sits above the dates, so a long range or a
+                // large system font never runs into it.
+                if (badge != null) ...[badge!, const SizedBox(height: 4)],
+                Text(
+                  dateRangeText,
+                  textAlign: TextAlign.center,
+                  style: HkText.body.copyWith(color: white),
                 ),
-              ),
-              arrow(Icons.chevron_right, strings.hkNext, onNext),
-            ],
+                if (label != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    label!,
+                    textAlign: TextAlign.center,
+                    style: HkText.stat.copyWith(color: labelColor),
+                  ),
+                ],
+                if (amount != null) ...[
+                  const SizedBox(height: 2),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 24),
+                    child: isLoading
+                        ? const Center(
+                            child: SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: white,
+                              ),
+                            ),
+                          )
+                        : Text(
+                            amount!,
+                            textAlign: TextAlign.center,
+                            style: HkText.stat.copyWith(color: white),
+                          ),
+                  ),
+                ],
+              ],
+            ),
           ),
-          if (badge != null) Positioned(top: 0, right: 8, child: badge!),
+          arrow(Icons.chevron_right, strings.hkNext, onNext),
         ],
       ),
     );
