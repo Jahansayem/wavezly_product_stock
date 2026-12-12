@@ -9,6 +9,8 @@
 //   EPS_USERNAME, EPS_PASSWORD, EPS_HASH_KEY, EPS_MERCHANT_ID, EPS_STORE_ID
 //   EPS_BASE_URL   default https://sandboxpgapi.eps.com.bd
 //                  (live: https://pgapi.eps.com.bd)
+//   EPS_RETURN_BASE  optional; base of the success/fail/cancel URLs sent to EPS
+//                    (default: SUPABASE_URL/functions/v1/eps_checkout)
 //
 // POST { action: "init", plan_id, platform?: "android" | "ios" | "web" }
 //   -> 200 { success, redirect_url, merchant_transaction_id }
@@ -380,7 +382,11 @@ serve(async (req) => {
       return json({ success: false, error: "Could not create the order" }, 500);
     }
 
-    const back = `${supabaseUrl}/functions/v1/eps_checkout?mtid=${mtid}&result=`;
+    // EPS only accepts return URLs on the merchant's registered domain; EPS_RETURN_BASE
+    // points at a redirect there (newtolet.com/halkhata-eps/ -> this function).
+    const returnBase = (Deno.env.get("EPS_RETURN_BASE") ?? "").trim() ||
+      `${supabaseUrl}/functions/v1/eps_checkout`;
+    const back = `${returnBase}?mtid=${mtid}&result=`;
     const phone = String(profile?.phone ?? caller.phone ?? "").replace(/^\+?88/, "");
     let epsToken: string;
     try {
