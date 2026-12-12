@@ -115,6 +115,14 @@ async function getToken(c: EpsConfig): Promise<string> {
   return body.token as string;
 }
 
+/// The payer's IP as nginx/Cloudflare pass it on (EPS asks for one).
+function clientIp(req: Request): string {
+  const fwd = req.headers.get("cf-connecting-ip") ??
+    req.headers.get("x-forwarded-for")?.split(",")[0] ??
+    req.headers.get("x-real-ip") ?? "";
+  return fwd.trim() || "127.0.0.1";
+}
+
 /// Unique, numeric, at least 10 digits (EPS rule).
 function newMerchantTransactionId(): string {
   const rand = crypto.getRandomValues(new Uint32Array(1))[0] % 100000;
@@ -401,7 +409,11 @@ serve(async (req) => {
         CustomerOrderId: request.id,
         merchantTransactionId: mtid,
         transactionTypeId: TRANSACTION_TYPE[String(body?.platform ?? "android")] ?? 2,
+        financialEntityId: 0,
+        transitionStatusId: 0,
         totalAmount: Number(plan.price_bdt),
+        ipAddress: clientIp(req),
+        version: "1",
         successUrl: `${back}success`,
         failUrl: `${back}fail`,
         cancelUrl: `${back}cancel`,
@@ -418,6 +430,15 @@ serve(async (req) => {
         ProductName: `Halkhata ${plan.code}`,
         ProductProfile: "subscription",
         ProductCategory: "Software",
+        ProductList: [
+          {
+            ProductName: `Halkhata ${plan.code}`,
+            NoOfItem: "1",
+            ProductProfile: "subscription",
+            ProductCategory: "Software",
+            ProductPrice: String(Number(plan.price_bdt)),
+          },
+        ],
         ValueA: ownerId,
       }),
     });
