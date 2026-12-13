@@ -255,6 +255,9 @@ class TrainingBookingService {
   /// The number the team will call (the user's own), or null.
   Future<String?> userPhone() => _userPhone();
 
+  /// Whether the device is online (to tell "offline" from "server error").
+  Future<bool> isOnline() => _isOnline();
+
   /// Bookable slots for the next [days] days, or null when offline or the
   /// server could not be reached.
   Future<List<TrainingSlot>?> availability({int days = 7}) async {

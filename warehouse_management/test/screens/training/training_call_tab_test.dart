@@ -122,4 +122,25 @@ void main() {
     expect(find.text('ইন্টারনেট সংযোগ প্রয়োজন'), findsOneWidget);
     expect(find.text('আবার চেষ্টা করুন'), findsOneWidget);
   });
+
+  testWidgets('a server error is not reported as offline', (tester) async {
+    await pumpHk(
+      tester,
+      TrainingCallTab(
+        service: TrainingBookingService(
+          isOnline: () async => true,
+          fetchAvailability: (_) async => throw Exception('404'),
+          fetchOpenBooking: () async => null,
+          userPhone: () async => null,
+          userId: () => 'user-1',
+          shopId: () => null,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('training-book')));
+    await tester.pumpAndSettle();
+    expect(find.text('স্লট দেখানো যাচ্ছে না'), findsOneWidget);
+    expect(find.text('ইন্টারনেট সংযোগ প্রয়োজন'), findsNothing);
+  });
 }

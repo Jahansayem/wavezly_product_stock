@@ -251,6 +251,11 @@ grant execute on function public.training_slot_availability(int) to authenticate
 grant execute on function public.book_training_slot(uuid, date, text, text, uuid) to authenticated;
 grant execute on function public.cancel_my_training_booking() to authenticated;
 
+-- The admin panel (Laravel, service role) reads and edits both tables.
+grant select, insert, update, delete on public.training_call_slots to service_role;
+grant select, insert, update, delete on public.training_bookings to service_role;
+grant execute on function public.training_slot_availability(int) to service_role;
+
 -- Admin panel (service role) keeps updated_at current.
 create or replace function public.training_touch_updated_at()
 returns trigger

@@ -1239,6 +1239,11 @@ class AppStrings {
       'স্লট দেখতে ও বুক করতে ইন্টারনেট চালু করুন।',
       'Turn on the internet to see and book slots.');
   String get slotRetry => _text('আবার চেষ্টা করুন', 'Try again');
+  String get slotLoadFailedTitle =>
+      _text('স্লট দেখানো যাচ্ছে না', 'Could not load the slots');
+  String get slotLoadFailedBody => _text(
+      'কিছুক্ষণ পরে আবার চেষ্টা করুন, অথবা সরাসরি আমাদের ফোন করুন।',
+      'Please try again in a while, or call us directly.');
   String get slotBookedSnack => _text(
       'স্লট বুক হয়েছে। নির্ধারিত সময়ে আমরা আপনাকে কল করব।',
       'Slot booked. We will call you at that time.');

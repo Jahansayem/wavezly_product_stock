@@ -48,7 +48,7 @@ class TrainingSlotBookingScreen extends StatefulWidget {
       _TrainingSlotBookingScreenState();
 }
 
-enum _Load { loading, ready, offline }
+enum _Load { loading, ready, offline, failed }
 
 class _TrainingSlotBookingScreenState extends State<TrainingSlotBookingScreen> {
   late final TrainingBookingService _service =
@@ -84,7 +84,8 @@ class _TrainingSlotBookingScreenState extends State<TrainingSlotBookingScreen> {
     final slots = await _service.availability();
     if (!mounted) return;
     if (slots == null) {
-      setState(() => _load = _Load.offline);
+      final online = await _service.isOnline();
+      if (mounted) setState(() => _load = online ? _Load.failed : _Load.offline);
       return;
     }
     final days = _daysOf(slots);
@@ -169,6 +170,12 @@ class _TrainingSlotBookingScreenState extends State<TrainingSlotBookingScreen> {
         _Load.offline => _Message(
             title: s.slotOfflineTitle,
             body: s.slotOfflineBody,
+            action: s.slotRetry,
+            onAction: _fetch,
+          ),
+        _Load.failed => _Message(
+            title: s.slotLoadFailedTitle,
+            body: s.slotLoadFailedBody,
             action: s.slotRetry,
             onAction: _fetch,
           ),
