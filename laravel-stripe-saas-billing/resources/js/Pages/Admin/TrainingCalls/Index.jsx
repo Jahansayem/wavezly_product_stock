@@ -351,7 +351,7 @@ function BookingPanel({ booking, adminName, onClose }) {
                 {booking.note && (
                     <div>
                         <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">Shop's note</div>
-                        <blockquote className="mt-1 rounded-md border-l-4 border-gray-300 bg-gray-50 px-3 py-2 italic text-gray-700">
+                        <blockquote className="mt-1 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 italic text-gray-700">
                             {booking.note}
                         </blockquote>
                     </div>
