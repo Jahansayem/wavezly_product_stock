@@ -176,6 +176,15 @@ class SupabaseAdminService
             ->throw();
     }
 
+    /**
+     * A PostgREST client authorised with the service role (bypasses RLS).
+     * Throws SupabaseAdminConfigurationException when not configured.
+     */
+    public function client(): PendingRequest
+    {
+        return $this->request();
+    }
+
     protected function request(): PendingRequest
     {
         $this->ensureConfigured();
