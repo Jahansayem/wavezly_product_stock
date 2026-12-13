@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
-use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\BillingAccountController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\Admin\SubscriptionController;
+use App\Http\Controllers\Admin\TrainingCallController;
+use App\Http\Controllers\Admin\TrainingSlotController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -62,6 +64,19 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('billing-accounts/{billingAccount}/cancel', [BillingAccountController::class, 'cancel'])->name('billing-accounts.cancel');
     Route::post('billing-accounts/{billingAccount}/sync-entitlement', [BillingAccountController::class, 'syncEntitlement'])->name('billing-accounts.sync-entitlement');
     Route::post('billing-accounts/{billingAccount}/record-payment', [BillingAccountController::class, 'recordPayment'])->name('billing-accounts.record-payment');
+
+    // Training calls (app: যোগাযোগ করুন › স্লট বুক করুন)
+    Route::get('training-calls', [TrainingCallController::class, 'index'])->name('training-calls.index');
+    Route::post('training-calls/{booking}/schedule', [TrainingCallController::class, 'schedule'])->name('training-calls.schedule');
+    Route::post('training-calls/{booking}/complete', [TrainingCallController::class, 'complete'])->name('training-calls.complete');
+    Route::post('training-calls/{booking}/cancel', [TrainingCallController::class, 'cancel'])->name('training-calls.cancel');
+
+    // Call slots
+    Route::get('training-slots', [TrainingSlotController::class, 'index'])->name('training-slots.index');
+    Route::post('training-slots', [TrainingSlotController::class, 'store'])->name('training-slots.store');
+    Route::put('training-slots/{slot}', [TrainingSlotController::class, 'update'])->name('training-slots.update');
+    Route::post('training-slots/{slot}/toggle', [TrainingSlotController::class, 'toggle'])->name('training-slots.toggle');
+    Route::delete('training-slots/{slot}', [TrainingSlotController::class, 'destroy'])->name('training-slots.destroy');
 
     // Logs
     Route::get('logs/webhooks', [LogController::class, 'webhooks'])->name('logs.webhooks');
