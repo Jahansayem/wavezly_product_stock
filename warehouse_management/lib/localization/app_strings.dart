@@ -1199,6 +1199,133 @@ class AppStrings {
   String get trainingCallBody => _text(
       'আমাদের সাপোর্ট টিমকে ফোন করুন, আমরা ধাপে ধাপে দেখিয়ে দেব:',
       'Call our support team and we will walk you through it:');
+
+  // ---- Training-call slot booking ------------------------------------------
+  String get onboardingCallTitle => _text('যোগাযোগ করুন', 'Talk to us');
+  String get onboardingCallBody => _text(
+      'সুবিধামতো সময় বেছে নিন, আমাদের টিম ফোন করে অ্যাপ শিখিয়ে দেবে।',
+      'Pick a time and our team will call to show you the app.');
+  String get slotBookButton => _text('স্লট বুক করুন', 'Book a slot');
+  String get slotScreenTitle => _text('ট্রেনিং কল বুক করুন', 'Book a training call');
+  String get slotIntro => _text(
+      'আমাদের টিম আপনাকে ফোন করে ধাপে ধাপে অ্যাপ ব্যবহার শিখিয়ে দেবে। সুবিধামতো দিন ও সময় বেছে নিন।',
+      'Our team will call and walk you through the app. Pick a day and time that suits you.');
+  String get slotPickDay => _text('দিন বেছে নিন', 'Pick a day');
+  String get slotPickTime => _text('সময় বেছে নিন', 'Pick a time');
+  String get slotPhoneLabel => _text('যে নম্বরে কল করব', 'Number to call');
+  String get slotNoteLabel =>
+      _text('কিছু জানাতে চাইলে (ঐচ্ছিক)', 'Anything we should know (optional)');
+  String get slotNoteHint => _text(
+      'যেমন: বিক্রি ও বাকির হিসাব শিখতে চাই', 'e.g. I want to learn sales and dues');
+  String get slotPhoneInvalid =>
+      _text('সঠিক মোবাইল নম্বর দিন', 'Enter a valid mobile number');
+  String get slotToday => _text('আজ', 'Today');
+  String get slotTomorrow => _text('আগামীকাল', 'Tomorrow');
+  String get slotFull => _text('পূর্ণ', 'Full');
+  String slotFreeCount(int n) => _text(
+      '${NumberFormatter.formatIntToBengali(n)}টি জায়গা খালি',
+      '$n ${n == 1 ? 'place' : 'places'} left');
+  String get slotDayFull =>
+      _text('এই দিনের সব স্লট পূর্ণ', 'Every slot on this day is full');
+  String get slotNoneTitle =>
+      _text('এখন কোনো স্লট খালি নেই', 'No free slots right now');
+  String get slotNoneBody => _text(
+      'পরে আবার দেখুন, অথবা সরাসরি আমাদের ফোন করুন।',
+      'Check again later, or call us directly.');
+  String get slotCallUs => _text('ফোন করুন', 'Call us');
+  String get slotOfflineTitle =>
+      _text('ইন্টারনেট সংযোগ প্রয়োজন', 'Internet connection needed');
+  String get slotOfflineBody => _text(
+      'স্লট দেখতে ও বুক করতে ইন্টারনেট চালু করুন।',
+      'Turn on the internet to see and book slots.');
+  String get slotRetry => _text('আবার চেষ্টা করুন', 'Try again');
+  String get slotBookedSnack => _text(
+      'স্লট বুক হয়েছে। নির্ধারিত সময়ে আমরা আপনাকে কল করব।',
+      'Slot booked. We will call you at that time.');
+  String get slotAlreadyBooked => _text(
+      'আপনার একটি বুকিং আগে থেকেই আছে', 'You already have a booking');
+  String get slotTakenSnack => _text(
+      'এই স্লটটি এইমাত্র পূর্ণ হয়ে গেছে, অন্য সময় বেছে নিন',
+      'That slot just filled up, please pick another time');
+  String get slotGoneSnack => _text(
+      'এই স্লটটি আর পাওয়া যাচ্ছে না, অন্য সময় বেছে নিন',
+      'That slot is no longer available, please pick another time');
+  String get slotYourBooking => _text('আপনার ট্রেনিং কল', 'Your training call');
+  String get slotStatusRequested =>
+      _text('অপেক্ষমাণ — আমরা নিশ্চিত করে কল করব', 'Pending — we will confirm and call');
+  String get slotStatusScheduled => _text('নিশ্চিত হয়েছে', 'Confirmed');
+  String get slotStatusPending => _text('অপেক্ষমাণ', 'Pending');
+  String slotCallAt(String when) =>
+      _text('কলের সময়: $when', 'Call time: $when');
+  String get slotCancelBooking => _text('বুকিং বাতিল করুন', 'Cancel booking');
+  String get slotCancelConfirmTitle =>
+      _text('বুকিং বাতিল করবেন?', 'Cancel the booking?');
+  String get slotCancelConfirmBody => _text(
+      'পরে চাইলে আবার নতুন স্লট বুক করতে পারবেন।',
+      'You can book a new slot again later.');
+  String get slotCancelKeep => _text('না', 'No');
+  String get slotCancelYes => _text('বাতিল করুন', 'Cancel it');
+  String get slotCancelledSnack =>
+      _text('বুকিং বাতিল হয়েছে', 'Booking cancelled');
+  String get slotCancelFailed => _text(
+      'বাতিল করা যায়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন।',
+      'Could not cancel. Turn on the internet and try again.');
+
+  static const _bnWeekdays = ['সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি', 'রবি'];
+  static const _enWeekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  static const _enMonths = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  /// "রবি" / "Sun".
+  String weekdayShort(DateTime d) =>
+      (isEnglish ? _enWeekdays : _bnWeekdays)[d.weekday - 1];
+
+  /// "১৫ ডিসে" / "15 Dec".
+  String dayMonth(DateTime d) => isEnglish
+      ? '${d.day} ${_enMonths[d.month - 1]}'
+      : NumberFormatter.formatBanglaDate(d);
+
+  /// One clock time: "সকাল ১০টা", "বিকেল ৩:৩০" / "10:00 AM".
+  String clockTime(int minutes) {
+    final h = minutes ~/ 60;
+    final m = minutes % 60;
+    final h12 = h % 12 == 0 ? 12 : h % 12;
+    if (isEnglish) {
+      return '$h12:${m.toString().padLeft(2, '0')} ${h < 12 ? 'AM' : 'PM'}';
+    }
+    final period = h < 5
+        ? 'রাত'
+        : h < 12
+            ? 'সকাল'
+            : h < 15
+                ? 'দুপুর'
+                : h < 18
+                    ? 'বিকেল'
+                    : h < 20
+                        ? 'সন্ধ্যা'
+                        : 'রাত';
+    final hour = NumberFormatter.formatIntToBengali(h12);
+    final time = m == 0
+        ? '$hourটা'
+        : '$hour:${NumberFormatter.englishToBengali(m.toString().padLeft(2, '0'))}';
+    return '$period $time';
+  }
+
+  /// "সকাল ১০টা – দুপুর ১২টা", "বিকেল ৩টা – ৫টা" / "10:00 AM – 12:00 PM".
+  String slotWindow(int start, int end) {
+    final a = clockTime(start);
+    final b = clockTime(end);
+    if (isEnglish) return '$a – $b';
+    final pa = a.split(' ').first;
+    final pb = b.split(' ').first;
+    return pa == pb ? '$a – ${b.substring(pb.length + 1)}' : '$a – $b';
+  }
+
+  /// "রবি, ১৫ ডিসে · বিকেল ৩টা – ৫টা".
+  String slotWhen(DateTime day, int start, int end) =>
+      '${weekdayShort(day)}, ${dayMonth(day)} · ${slotWindow(start, end)}';
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

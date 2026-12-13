@@ -2,10 +2,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wavezly/config/database_config.dart';
 import 'package:wavezly/config/supabase_config.dart';
 import 'package:wavezly/services/dashboard_service.dart';
+import 'package:wavezly/services/training_booking_service.dart';
 import 'package:wavezly/services/user_service.dart';
 
 /// The getting-started steps shown on Home, in carousel order.
-enum OnboardingStep { firstProduct, firstSale, firstDue, shopProfile, backup }
+/// [trainingCall] ("যোগাযোগ করুন › স্লট বুক করুন") comes first, so a new
+/// shop sees the offer of a guided call before anything else.
+enum OnboardingStep {
+  trainingCall,
+  firstProduct,
+  firstSale,
+  firstDue,
+  shopProfile,
+  backup,
+}
 
 /// Which [OnboardingStep]s are done, computed from the user's real data.
 class OnboardingProgress {
@@ -31,17 +41,22 @@ class OnboardingProgressService {
   OnboardingProgressService({
     DashboardService? dashboardService,
     UserService? userService,
+    TrainingBookingService? trainingBookingService,
   })  : _dashboardService = dashboardService ?? DashboardService(),
-        _userService = userService ?? UserService();
+        _userService = userService ?? UserService(),
+        _trainingBookingService =
+            trainingBookingService ?? TrainingBookingService();
 
   final DashboardService _dashboardService;
   final UserService _userService;
+  final TrainingBookingService _trainingBookingService;
 
   Future<OnboardingProgress> load() async {
     final userId = SupabaseConfig.client.auth.currentUser?.id;
     if (userId == null) return const OnboardingProgress({});
 
     final done = <OnboardingStep>{};
+    if (await _hasBookedTrainingCall()) done.add(OnboardingStep.trainingCall);
     if (await _hasRow('products', userId)) {
       done.add(OnboardingStep.firstProduct);
     }
@@ -54,6 +69,17 @@ class OnboardingProgressService {
       done.add(OnboardingStep.backup);
     }
     return OnboardingProgress(done);
+  }
+
+  /// Done once any training call was booked. Bounded: it can hit the network.
+  Future<bool> _hasBookedTrainingCall() async {
+    try {
+      return await _trainingBookingService
+          .hasEverBooked()
+          .timeout(const Duration(seconds: 4));
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<bool> _hasRow(String table, String userId) async {

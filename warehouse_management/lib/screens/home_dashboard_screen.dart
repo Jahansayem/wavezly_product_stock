@@ -38,6 +38,7 @@ import 'package:wavezly/services/permission_service.dart';
 import 'package:wavezly/services/user_service.dart';
 import 'package:wavezly/sync/sync_service.dart';
 import 'package:wavezly/utils/color_palette.dart';
+import 'package:wavezly/screens/training/training_slot_booking_screen.dart';
 import 'package:wavezly/utils/number_formatter.dart';
 import 'package:wavezly/utils/support_launcher.dart';
 import 'package:wavezly/widgets/hk/hk.dart';
@@ -369,8 +370,15 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     await _push(ProfileEditScreen(initialProfile: profile));
   }
 
+  Future<void> _openSlotBooking() async {
+    await openTrainingSlotBooking(context);
+    if (mounted) _loadOnboarding();
+  }
+
   void _onOnboardingAction(OnboardingStep step) {
     switch (step) {
+      case OnboardingStep.trainingCall:
+        _openSlotBooking();
       case OnboardingStep.firstProduct:
         if (!PermissionGate.allows(permission: AppPermission.stock)) {
           return _showNoPermission();
@@ -767,6 +775,12 @@ class _StepSlide extends StatelessWidget {
     final s = AppStrings.of(context);
     final (HkIcons icon, String title, String body, String action) =
         switch (step) {
+      OnboardingStep.trainingCall => (
+          HkIcons.consult,
+          s.onboardingCallTitle,
+          s.onboardingCallBody,
+          s.slotBookButton,
+        ),
       OnboardingStep.firstProduct => (
           HkIcons.productList,
           s.onboardingProductTitle,
