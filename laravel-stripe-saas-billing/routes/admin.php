@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\BillingAccountController;
 use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\PlanController;
+use App\Http\Controllers\Admin\SmsPackRequestController;
 use App\Http\Controllers\Admin\SubscriptionController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
@@ -62,6 +63,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('billing-accounts/{billingAccount}/cancel', [BillingAccountController::class, 'cancel'])->name('billing-accounts.cancel');
     Route::post('billing-accounts/{billingAccount}/sync-entitlement', [BillingAccountController::class, 'syncEntitlement'])->name('billing-accounts.sync-entitlement');
     Route::post('billing-accounts/{billingAccount}/record-payment', [BillingAccountController::class, 'recordPayment'])->name('billing-accounts.record-payment');
+
+    // SMS packs bought in the Halkhata app
+    Route::get('sms-pack-requests', [SmsPackRequestController::class, 'index'])->name('sms-pack-requests.index');
+    Route::post('sms-pack-requests/{smsPackRequest}/approve', [SmsPackRequestController::class, 'approve'])
+        ->whereUuid('smsPackRequest')->name('sms-pack-requests.approve');
+    Route::post('sms-pack-requests/{smsPackRequest}/reject', [SmsPackRequestController::class, 'reject'])
+        ->whereUuid('smsPackRequest')->name('sms-pack-requests.reject');
 
     // Logs
     Route::get('logs/webhooks', [LogController::class, 'webhooks'])->name('logs.webhooks');

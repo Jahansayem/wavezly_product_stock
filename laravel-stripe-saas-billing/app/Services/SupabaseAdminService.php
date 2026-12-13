@@ -92,6 +92,90 @@ class SupabaseAdminService
             ->throw();
     }
 
+    /**
+     * SMS pack purchase requests from the Halkhata app, newest first, with
+     * the owner's name, phone and shop name.
+     */
+    public function listSmsPackRequests(?string $status = null, int $limit = 100): array
+    {
+        $query = [
+            'select' => 'id,owner_id,submitted_by,pack_id,channel_id,pack_title_bn,sms_count,amount_bdt,transaction_id,status,note,reviewed_at,created_at',
+            'order' => 'created_at.desc',
+            'limit' => $limit,
+        ];
+
+        if ($status !== null && $status !== '') {
+            $query['status'] = 'eq.'.$status;
+        }
+
+        $requests = $this->request()
+            ->get('/rest/v1/sms_pack_requests', $query)
+            ->throw()
+            ->json();
+
+        if (! is_array($requests) || $requests === []) {
+            return [];
+        }
+
+        $ownerIds = collect($requests)->pluck('owner_id')->filter()->unique()->values();
+        $channelIds = collect($requests)->pluck('channel_id')->filter()->unique()->values();
+
+        $owners = collect($this->request()
+            ->get('/rest/v1/profiles', [
+                'select' => 'id,name,phone',
+                'id' => 'in.('.$ownerIds->implode(',').')',
+            ])
+            ->throw()
+            ->json())->keyBy('id');
+
+        $shops = collect($this->request()
+            ->get('/rest/v1/user_business_profiles', [
+                'select' => 'user_id,shop_name',
+                'user_id' => 'in.('.$ownerIds->implode(',').')',
+            ])
+            ->throw()
+            ->json())->keyBy('user_id');
+
+        $channels = collect($this->request()
+            ->get('/rest/v1/subscription_payment_channels', [
+                'select' => 'id,label_bn,account_number',
+                'id' => 'in.('.$channelIds->implode(',').')',
+            ])
+            ->json() ?? [])->keyBy('id');
+
+        return collect($requests)->map(function (array $request) use ($owners, $shops, $channels) {
+            $owner = $owners->get($request['owner_id']);
+            $request['owner_name'] = $owner['name'] ?? null;
+            $request['owner_phone'] = $owner['phone'] ?? null;
+            $request['shop_name'] = $shops->get($request['owner_id'])['shop_name'] ?? null;
+            $request['channel_label'] = $channels->get($request['channel_id'])['label_bn'] ?? null;
+
+            return $request;
+        })->all();
+    }
+
+    /**
+     * Approves a pending SMS pack request and adds its SMS to the owner's
+     * balance. Returns the new balance.
+     */
+    public function approveSmsPackRequest(string $requestId): int
+    {
+        return (int) $this->request()
+            ->post('/rest/v1/rpc/approve_sms_pack_request', ['p_request' => $requestId])
+            ->throw()
+            ->json();
+    }
+
+    public function rejectSmsPackRequest(string $requestId, ?string $note = null): void
+    {
+        $this->request()
+            ->post('/rest/v1/rpc/reject_sms_pack_request', [
+                'p_request' => $requestId,
+                'p_note' => $note,
+            ])
+            ->throw();
+    }
+
     protected function request(): PendingRequest
     {
         $this->ensureConfigured();
